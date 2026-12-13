@@ -6,9 +6,10 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 
 ## Current handoff
 
-- 2026-12-13T03:36:34Z • W00-FE • worker-2/frontend • in progress. FR-01…28 baseline coverage only (S02, S03, S08, S10, S14, S15, S19). No product acceptance.
-- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `a783288fde1a849c9f4ea90a1589931502359335`. Prime holds integration and review; manual ownership until handoff, no automated lease.
-- Next: Use the 112-file canonical build for the separate native/frame, color, locale and focus sample. Inspect live occlusion before classifying fixed-bar screenshots.
+- 2026-12-13T04:33:03Z • W01-FE • Worker 2 / frontend • تسليم الخطط الخمس للمراجعة. Prime هو المراجع المستقل.
+- الفرع `checkpoint/w01-frontend`، نقطة الاستعادة السابقة `ba4a9f3a5afd6605cdbaaf52f5cb1988ce14c02d`. الحالة المرجعية [قرار الجرد](https://github.com/yamanradwan1-rgb/JIWAR/blob/3b0f7c619a0a49b36e255917a09324a16dcb7c35/docs/autonomy/14-status.md) لا حالة W00 التاريخية على هذا الفرع.
+- النطاق: [S04](../../plans/S04.md)، [S10](../../plans/S10.md)، [S14](../../plans/S14.md)، [S15](../../plans/S15.md)، [S19](../../plans/S19.md) وهذا السجل فقط. لا تعديل للمنتج أو إعدادات أو نشر.
+- التالي: يتحقق Prime من الخطط والأدلة وينسّق المزامنة وتحرير الحجز.
 
 ## W00-FE-FRONTEND-01 • 2026-12-13T03:04:36Z • accepted from Prime
 
@@ -87,3 +88,107 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 8. WIP-2 is for Prime to synchronize. No changes to Preview, deployment or product. Recover from the original SHA with separate clean exports and verify IDs before comparing.
 9. Run-02 started at 03:36:04Z with one process; run-03 and supplemental coverage pending. Do not add a repeat to the discovery denominator or represent the original as passing.
 10. Use the 112-file canonical build for the separate native/frame, color, locale and focus sample. Inspect live occlusion before classifying fixed-bar screenshots. Keep manual reservation until handoff.
+
+## W00-FE-FRONTEND-07 • 2026-12-13T03:42:30Z • targeted repeat
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`, WIP-2 `707863d41e01e60c90f42465e7222e36459d3113`, unchanged application and test SHA.
+2. With Prime’s visual observations, checked the item image mapping and image components against the 320 px dark Arabic menu and the artwork itself.
+3. Added the confirmed menu content mismatch to the [audit](../../evidence/W00-frontend.md). No product edits. Only the assigned report and two role records changed.
+4. The two drink tiles both map to the same coffee table image. Water is deliberately assigned an abstract coastal SVG. Both files are present; neither is an excluded property photo.
+5. Run-02: `npm run test:e2e` with the same launcher, one process and 21 selected cases, 03:36:04–03:41:31Z, runner 325.4 s, exit 1. Ten passed, 11 failed, no skips or launch blocks. JSON SHA-256 `58d1fb491607b5b7298f4b25cb1a8761795f1ed5fbb2b89043a7927aabbace6d`.
+6. All 10 photo failures repeated; the remaining timeout was on the hotel dashboard. Retained 11 traces and 11 screenshots plus 54 legacy PNG files privately. Ten other timing cases passed on repeat.
+7. Prime independently reconciled the 270 original cases and evidence counts and is assigned the compiled-build comparison. No product acceptance.
+8. Recovery point WIP-2, originals intact. Run-03 uses its own loopback browser server with the 158 executable and verified absence of the hide-scrollbars flag. No external access or shared Preview.
+9. Run-03, visual matrix, real devices and independent review are not yet verified. Prime approved an additional two-page same-context clock observation with an isolated control.
+10. Inspect the live menu asset paths and decode status, then the native/frame matrix and supplemental clock comparison. Ownership retained pending review.
+
+## W00-FE-FRONTEND-08 • 2026-12-13T03:45:22Z • WIP-3
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`. Rechecked WIP-2 and the current three-file diff; the audit target remains `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`.
+2. Matched every remaining launch-blocked ID with its exact title and source location, verified browser digest and arguments, and checked all 258 original source blob IDs again.
+3. Updated only [the report](../../evidence/W00-frontend.md) and both role records. No product, dependency, lockfile, fixture, pricing or test changes in the tree.
+4. Use a separate browser connection only for the spec that overrides the executable, preserving the scrollbar arguments. The original full-run evidence remains authoritative.
+5. Run-03, 03:41:34–03:44:48Z, `npm run test:e2e` with one process and the exact 12 test titles. 189.8 s, exit 0, 12 passed, no launch blocks, failures or skips. JSON SHA-256 `abb298402fe669066aae54a088e18a429da28c5e2dec95fcc262be6bb5753765`.
+6. Every one of the 33 originally unexpected cases has a separate repeat outcome. No unexercised case remains due to the missing shell; the pinned 159 browser is still unverified.
+7. Prime is checking the one repeated non-photo timeout independently against compiled output. No passing full-run or version substitution claim.
+8. Browser and development servers for the original suite and both repeats have exited. No shared Preview. WIP-3 is local for Prime to synchronize.
+9. Pending: standalone visual sample, independent review and any resulting corrections. Real devices and historical parity remain unavailable.
+10. Compare rendered labels and media assets, focus, live menu and request flows on the checked build after Prime releases the test slot. Return the complete ledger to Prime. No new wave reservation.
+
+## W00-FE-FRONTEND-09 • 2026-12-13T03:48:53Z • resumed sample
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend` at WIP-3 `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Same active assignment, current instructions and handoff reconciled; worktree clean before resumption.
+2. Rechecked decisions, source/target, verification and review boundaries. The full suite and both diagnostics are preserved separately.
+3. Only the [audit](../../evidence/W00-frontend.md) and the assigned role notes may change. Tests, fixtures and product source remain untouched.
+4. Prime released the shared timing slot after the compiled-build comparison. His separate link crawl may overlap the sample. No performance claims.
+5. Prime reports the exact brand case passed in 25,535 ms within 30,000 ms against the checked build. `node surface-matrix.cjs` started on Chromium 158 at 03:45:52Z with 112/112 file hashes checked; 272 viewport records at this checkpoint.
+6. Inspected the first narrow Arabic captures. The showcase displays a broken image with alternative text. The guest promotion and merchant cards render independently of that background.
+7. WIP-3 remains the local recovery point. Prime owns synchronization, independent report review and integration.
+8. Temporary read-only loopback, synthetic data only; no shared Preview or deployment. Matrix and screenshots retained privately.
+9. In progress; no physical-device or end-to-end production proof. Preserve the first-run failures.
+10. Check responsive screenshots, menu image decodes and the guest/staff comparison; report defects rather than changing the product. No role or wave transition.
+
+## W00-FE-FRONTEND-10 • 2026-12-13T03:52:46Z • Chromium observation
+
+1. Worker 2 / frontend, W00-FE v1. Measured the compiled baseline under the existing single reservation on `checkpoint/w00-frontend` at `433937ec3d60a51d2b88de17f4d8d6f93e878dff`.
+2. Rechecked RTL/LTR and theme changes across showcase, guest, staff, restaurant, cashier and merchant views plus campaign and dining screens. Reviewed the menu, property photo fallback, staff queue, confirmation wording and both campaign screenshots.
+3. Changed only the assigned audit and worker records. No product code, tests, fixtures, database or configuration edits.
+4. Do not count the matrix as extra tests, the original test run as a pass or unchanged fixtures as delivery. The same-context observation uses a distinct guest control.
+5. Private `node surface-matrix.cjs chromium` sample 03:45:52–03:52:14Z; 328/328 cells, 32 captures, no omitted cells, 28 axe scans (9 incomplete), 146 keyboard stops sampled. Raw log SHA-256 `048ee0b2938d897137a295dbb9d2b72f194f2bcf5f194b28c05d6eb02001e718`.
+6. The showcase retained two broken images at every sampled size and theme; the guest pool caption remained over a blank panel. Two drinks share a coffee photo, water uses the illustration. At 320 px the English occasion label splits. The same-context promotion stayed stale until reload.
+7. Prime notified of the clock and Chromium evidence for independent verification; no acceptance or integration yet.
+8. 112-file build unchanged, loopback only. WIP-3 remains the recovery point. No shared Preview.
+9. Firefox and WebKit samples, 320 px settled-layout verification, target size and incomplete-rule triage pending; no real handset or field data.
+10. Verify the narrow header with direct and rotated loads plus menu tap actionability, then inspect the other engines’ actual screenshots.
+
+## W00-FE-FRONTEND-11 • 2026-12-13T03:59:57Z • W00-FE review handoff
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`, recovery point `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Checked all three browser ledgers, separate diagnostic records and the reviewer’s observations.
+2. Reviewed the Arabic reset, WebKit color transitions, 320 px gift shortcuts, direct and resized headers, menu actions and guest vs staff results against the demo source and FR-04/06/11/21.
+3. Only the [W00-FE audit](../../evidence/W00-frontend.md) and both assigned role records changed. No runtime, tests, dependencies, historical screenshots, fixture or database writes in the repository.
+4. Keep first failures and supplemental evidence separate. Three Arabic reloads reverted to English as implemented, not as a future acceptance choice. The transient theme issue needs a motion-aware check, not a blanket Safari conclusion.
+5. Private `bash matrix.sh` ended 03:57:07Z, exit 0. Firefox 159.0 and WebKit 27.2 each observed 48/48 planned cells in addition to Chromium’s 328. `bash w4-themes.sh` and `bash w4-followups.sh` ended 03:59:04Z, exit 0. All 124 evidence index entries hash-checked; manifest SHA-256 `991858493e1e79bea025e536188c76ec80fe0532917ed9c7ca462c09b5d73d8b`.
+6. Every showcase cell had a broken image. The 320 px Arabic gift shortcut orphaned one letter; the header settled to three lines, not seven. The cashier subheading in reduced-motion WebKit briefly measured 1.11:1, recovering to 12.51:1. All six menu buttons passed trial-tap and hit checks twice.
+7. Prime verified prior IDs and visual samples and flagged the Arabic reload and WebKit transition. Recorded source and controlled comparisons for review on `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. This is local evidence, not hosted CI.
+8. All new test servers exited. The 112 compiled files verified before and after the probes. No shared Preview or deployment. Earlier evidence retained; revert only documentation via review if needed.
+9. Pending reviewer decision, final integration validation and checkpoint synchronization by Prime. Pinned Chromium, Edge, real devices, assistive technology, approved photo rights, historic image parity and operational acceptance remain open.
+10. Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
+
+## W01-FE-01 • 2026-12-13T04:17:28Z • استلام التخطيط
+
+1. استلمت من Prime بعد إغلاق W00 للجرد وحده وتحرير W00-I-R. تحققت من تسليم الواجهة والمراجعة ومن القرار والملحق وS02 والحجوزات عند `3b0f7c6`.
+2. W01-FE على `checkpoint/w01-frontend`: استكمال الحقول الـ18 في كل بطاقة ضمن النطاق أعلاه. أعدت قراءة تعليمات المشروع، البند 11، بطاقات الدراسة وشروط المتطلبات والوثيقتين الأصليتين. المطلوب خطة قابلة للدحض، لا إقرار نتيجة مسبقة.
+3. لا تعديلات في المنتج أو الاختبارات أو المعاينة. يقتصر التغيير الأول على هذا السجل. الملاحظات البحثية الخاصة تبقى خارج Git.
+4. نفرّق بين القياس التاريخي، القرار الملزم، التجربة المقترحة والقرار المؤجل. لا يُورث نجاح بصري أو وظيفي من العرض.
+5. `git status -sb` نظيف عند `9f52840`؛ تطابقت الشجرة `3f86335e5f4d78542f032d42ddf4f1684a8d0913` مع الالتزام المنشور `b484f4d5ced769444b7b842681921ae111fd6f25`. نجح `git switch --no-track -c checkpoint/w01-frontend b484f4d`. لا فروق بمصادر المنتج أو المدخلات المعتمدة.
+6. لا فشل جديد أو إعادة اختبار للمنتج؛ تبقى حدود W00 والإخفاقات الأصلية قائمة.
+7. المراجع Prime؛ أرفض غياب قرار مؤجل أو مرجع أصلي أو معيار رفض واسترداد، أو خلط تحقق الجرد بالجاهزية التشغيلية.
+8. نقطة الرجوع شجرة الفرع المنشور عند البداية، يراجع أي تراجع محدود عن الوثائق دون مسح عمل أحدث. لا تغيير لبيانات أو خدمة.
+9. لا تأكيد لدوام التخزين الخاص أو نشر معاينة أو سياسة تجارية. يقتصر التعليق على الجزء الذي يحتاج القرار.
+10. إعداد S04 وS10 أولاً، ثم S14 وS15 وS19. يبقى الحجز اليدوي واحداً حتى التسليم. يراجع Prime ويرفع كل نقطة حفظ.
+
+## W01-FE-02 • 2026-12-13T04:23:46Z • نقطة أولى: S04 وS10
+
+1. W01-FE، فرع `checkpoint/w01-frontend`، نقطة أولى من الأساس المنشور `b484f4d5ced769444b7b842681921ae111fd6f25`. راجعت قرار W00 النهائي والتكليف وعقد القبول v1 المتاح للقراءة.
+2. [S04](../../plans/S04.md): عنوان خاص واحد وإبقاء SHA الفعلي ظاهراً عند تعذر التحديث. [S10](../../plans/S10.md): إسناد مستقل عن القبول، انتقالات الخدمة وعهدة الوردية وTWL-001…018 عبر سياقات مستقلة.
+3. التغيير محصور بالبطاقتين وهذا السجل. لا تغيير للمنتج أو الديمو أو الاختبارات. حالة البطاقتين PLANNED، لا نتائج تنفيذية.
+4. أبقيت سؤال المزوّد والنقل مفتوحاً. افترضت أوقاتاً وكميات وحدوداً مختبرية قابلة للتغيير قبل التجربة؛ لا التزام فندقي أو تجاري. فرّقت بين مسودة جديدة مقصودة وإعادة المحاولة تحت مفتاح آخر.
+5. Python 3.12.16 وGit 2.56.1، مدقق خاص للبطاقات و`git diff --check`: 36/36 حقلاً، 15/15 إحالة مطلوبة من FR وNFR عبر البطاقتين، وجميع معرّفات المناشف الـ18. تطابقت الروابط المحلية ومواضع Git الثابتة ومراجع المصادر المفتوحة في البحث.
+6. أخطأت النسخة الأولى من فاحص المعرّفات مع واو العطف قبل NFR. صححت حدود النص اللاتيني وأعدت الفحص. رُفضت ثلاث عينات خاصة: إسقاط حقل ورابط مفقود وتعطيل حالة الاسترداد. لا فحص واجهة جديد في مهمة وثائق.
+7. بصمتا SHA-256: S04 `8d8c5c408d01595039c64ebd62be27878ed4415765cba0155e29a9094fa1e903`، S10 `18a04016b1601a422e437ed39e86afc996c59e92016720d58d103148dfd5be9a`. المراجعة المستقلة والمزامنة لـPrime.
+8. لا معاينة، لا تغيير إعدادات أو هوية، لا ترحيل. الاسترجاع بمراجعة الفرق المحدود مقابل الأساس لا إرجاع أعمال الآخرين.
+9. لا دليل بعد على هوية معاينة أو استرداد مشترك أو طلب مناشف مُخزّن. ينتظر الأول W03 والآخر W11–13.
+10. يستمر الحجز نفسه لتنظيم قياس الحملات والتجربة ثنائية اللغة والإضافات المعطّلة؛ لا بدء لمهمة ثانية.
+
+## W01-FE-03 • 2026-12-13T04:33:03Z • تسليم الخطط الخمس للمراجعة
+
+1. W01-FE على `checkpoint/w01-frontend`. أخبرني Prime بمزامنة النقطة الأولى؛ تحققت محلياً من تطابق شجرتي `ba4a9f3` و`7ca0bcd` بالبصمة `7d359a03971a1040fe9ce4159a69f829ab9f013a`. أبقيت الأصل المحلي كما هو.
+2. قابلت الخطط الخمس مع عقد القبول v1 المنشور عند `1eb03944d09948737528a49e3a07157ef604b628` وبصمتي الوثيقتين. لا خلاف مع فصل العرض في S24. [S14](../../plans/S14.md) تميز الظهور والإسناد والتسليم، [S15](../../plans/S15.md) تعالج الهوية واللغة والتحول والذاكرة، و[S19](../../plans/S19.md) تفصل تسليم الهدية عن استعمال القسيمة وتبقي النواة مستقلة.
+3. هذه النقطة تغيّر البطاقات الثلاث الأخيرة وهذا السجل فقط. التغيير الكامل منذ بداية الحجز محصور بالبطاقات الخمس وملف الدور. لا تغيير لاختبارات أو مصدر أو إعداد.
+4. الحدود الرقمية تجارب مقترحة، لا حقوق أو ضمانات: عتبة مشاهدة، نافذة إسناد، ميزانية عرض وتجربة غلاف عام. تبقى الشبكة الخارجية مغلقة والهدايا مستقلة والمال مؤجلاً. لا تخزين مطلوب لمعاملات غير متصلة.
+5. مدقق Python 3.12.16 خاص و`git diff --check`: تطابق 90/90 حقلاً و36/36 علاقة دراسة بمتطلب مباشر، فئات السماح والرفض والتزامن والاسترداد، TWL-001…018 بالترتيب، OP-01…13 وBIZ-01…08، الرحلات الخمس وملفات التفعيل الأربعة. فُحصت أهداف الروابط محلياً وفي كائنات Git وطوبقت 26 وجهة أولية فريدة مع سجل مراجعة المصادر.
+6. صححت في الفاحص احتساب العناوين الفرعية وقراءة اسم الملف الافتراضي قبل توثيق النتائج. أعادت مراجعة الأمثلة، لا المنتج، نسبة النقر 2/3، التحويل 2/3 ثم 1/3، وقيمة 12,000 ومتوسط 6,000 وخصومات 1,000 فلس. تطابق حساب التباين من الألوان المقاسة 1.11:1 ثم 12.51:1. رُفضت سبعة أمثلة مضادة للبنية والحساب.
+7. مرجع خاص من 12 ملفاً ببصمة بيان SHA-256 `f28008d5259c559387241e29930c5113c04899c712c954d967a015a9d17558b6`. يُراجع Prime صلة الأدلة بالخطط ومحتواها مستقلاً. لم يُنفذ اختبار منتج أو CI جديد في هذه المهمة.
+8. لا نشر أو إنشاء معاينة أو اتصال بشريك أو معاملة. لا حاجة لترحيل بيانات. الرجوع بمراجعة الفرق عن النقطة السابقة دون مسح عمل أحدث.
+9. تظل الكروت PLANNED. قرارات الأجهزة والأصل البصري ومدة التفضيل والإذن والتشغيل والشراكات والقياس الميداني تتطلب بواباتها المذكورة، ولا يثبتها تحقق المستند.
+10. تسليم W01-FE للمراجعة والمزامنة عبر Prime. الحجز معروض للتحرير عند الإقرار. لا مراجعة مستقلة لبطاقات الخادم قبل حجز منفصل والتحقق من رأسها وفتح ملف دور المراجع.
