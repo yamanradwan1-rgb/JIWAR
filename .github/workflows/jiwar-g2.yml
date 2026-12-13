@@ -19,6 +19,7 @@ on:
       - 'package*.json'
       - 'tsconfig*.json'
       - 'vite.config.*'
+      - 'vite.office.config.ts'
       - 'eslint.config.*'
       - 'index.html'
       - 'public/**'
@@ -87,9 +88,11 @@ jobs:
               done
             '
       - run: npm run build
-      - name: Confirm application entry point and unchanged lock
+      - run: npm run build:office
+      - name: Confirm application entry points and unchanged lock
         run: |
           test -s dist/index.html
+          test -s build/office/apps/hotel-web/index.html
           git diff --exit-code HEAD -- package.json package-lock.json
       - name: Discover browser cases only (not a browser run)
         run: |

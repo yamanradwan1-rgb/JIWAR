@@ -1,0 +1,43 @@
+.jo-office [data-session=active] .jsb-action {
+  min-height: 44px; inline-size: fit-content; background: var(--surface); color: var(--text);
+  border-color: var(--border-strong); padding: 8px 14px;
+}
+.jo-office [data-session=active] .jsb-action:hover { background: var(--surface-muted); }
+.jo-hint { color: var(--muted); font-size: 13px; }
+.jo, .jo form, .jo-history { display: grid; min-width: 0; gap: 22px; }
+.jo { padding-block: 22px; border-block-start: 1px solid var(--border); }
+.jo h2 { font-size: clamp(21px, 2.5vw, 28px); font-weight: 600; }
+.jo-head, .jo-actions, .jo-state, .jo-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.jo-head { justify-content: space-between; }
+.jo-actions { align-items: end; }
+.jo-state { font-size: 13px; color: var(--muted); margin-top: 5px; }
+.jo-state strong { font-weight: 600; color: var(--gold-ink); }
+.jo-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
+.jo fieldset { margin: 0; min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 20px; }
+.jo legend { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; padding: 0 6px; color: var(--text); }
+.jo fieldset p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+.jo fieldset p:not(:last-child) { margin-bottom: 16px; }
+.jo fieldset p:last-child { margin-top: 14px; }
+.jo-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.jo label { font-size: 13px; }
+.jo .ji-field :is(input,textarea,select) { font-size: 16px; }
+.jo .ji-field :is([readonly],:disabled) { opacity: 1; color: var(--text); background: var(--bg); }
+.jo textarea { line-height: 1.65; resize: vertical; }
+.jo input[type=color] { padding: 3px 6px; cursor: pointer; }
+.jo button:disabled { opacity: 1; cursor: not-allowed; color: var(--muted); border-color: var(--border); background: var(--bg); }
+.jo-notice { justify-content: space-between; padding: 16px; background: var(--warning-bg); color: var(--warning); border-radius: 10px; }
+.jo-notice p { max-width: 62ch; }
+.jo-history { padding-top: 18px; border-top: 1px solid var(--border); gap: 12px; }
+.jo-history input { max-inline-size: 12rem; }
+@media (max-width: 960px) {
+  .jo-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .jo fieldset { padding: 16px; }
+  .jo fieldset:first-child .jo-pairs { grid-template-columns: 1fr; }
+  .jo-actions > *, .jo-head button, .jo-notice button { width: 100%; }
+  .jo-history input { max-inline-size: none; }
+}
+@media (max-width: 375px) {
+  .jo-pairs { grid-template-columns: 1fr; }
+}
