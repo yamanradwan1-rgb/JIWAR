@@ -9,9 +9,10 @@ import tempfile
 import time
 
 from actions import active, exact_input, release, validate_pass
-from common import COMMAND, LEASE, MAX_ATTEMPTS, digest, need, nonce, observe_time, policy
+from common import (COMMAND, LEASE, MAX_ATTEMPTS, MAX_TICK, deadline, digest, need, nonce,
+                    observe_time, policy)
 from ledger import opened, store_evidence
-from source import validate_base
+from source import conflict, validate_base
 
 
 def smoke(root, raw, delayed):
@@ -51,10 +52,15 @@ def reserve(ledger, request):
         task = data['tasks'][request['task']]
         need(task['state'] == 'DONE' and task['reviewer'] == request['actor'], 'ACTOR')
         need(task['active_run'] is None, 'IN_FLIGHT')
+        for key in data['pending_confirmations']:
+            other = data['tasks'][key]
+            if other['active_run'] is not None:
+                need(task['reviewer'] != other['reviewer']
+                     and not conflict(task['paths'], other['paths']), 'CONFLICT')
         validate_pass(ledger, task, request)
         need(task['confirm_attempt'] < MAX_ATTEMPTS, 'ATTEMPTS')
         task.update(confirm_attempt=task['confirm_attempt'] + 1, lease=nonce(),
-                    expires_ms=now + LEASE, next='reconcile if confirmation is interrupted')
+                    expires_ms=deadline(now + LEASE), next='reconcile if confirmation is interrupted')
     else:
         need(data['mode'] == 'ACTIVE', 'FROZEN')
         task = active(ledger, request)
@@ -124,7 +130,11 @@ def finish(ledger, request, trial):
         task['first_failure'] = task['first_failure'] or key
         if outcome == 'TIMEOUT' and task['attempt'] < MAX_ATTEMPTS:
             delay = (500 << (task['attempt'] - 1)) + secrets.randbelow(250)
-            task.update(state='RETRY', retry_after_ms=now + delay, next='recheck after backoff')
+            # If this lease will end first, a fresh lease must still fit after expiry.
+            if now + delay < task['expires_ms'] or task['expires_ms'] + LEASE <= MAX_TICK:
+                task.update(state='RETRY', retry_after_ms=now + delay, next='recheck after backoff')
+            else:
+                release(task, 'BLOCKED', 'retain timeout at the clock boundary', 'CLOCK_LIMIT')
         else:
             release(task, 'BLOCKED', 'inspect first failure; no automatic rerun', outcome)
     return {'state': task['state'], 'outcome': outcome, 'evidence': key,

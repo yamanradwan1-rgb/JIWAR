@@ -12,6 +12,7 @@ SCHEMA = 1
 COMMAND = 'fixture-v1'
 LEASE = 60_000
 MAX_LEASE = 300_000
+MAX_TICK = (1 << 53) - 1
 MAX_ATTEMPTS = 3
 MAX_INPUT = 65_536
 HASH = re.compile('[0-9a-f]{64}')
@@ -128,10 +129,16 @@ def policy():
     return digest(pack({n: digest((root / (n + '.py')).read_bytes()) for n in names}))
 
 
+def deadline(tick):
+    # Never issue a lease that the strictly bounded manual clock cannot expire.
+    need(type(tick) is int and 0 <= tick <= MAX_TICK, 'CLOCK')
+    return tick
+
+
 def observe_time(data, request, *, persist=False):
     if data['clock'] == 'manual':
         now = request.get('now_ms', data['now_ms'])
-        need(type(now) is int and 0 <= now < 2**53, 'CLOCK')
+        deadline(now)
     else:
         need('now_ms' not in request, 'CLOCK')
         now, mono = time.time_ns() // 1_000_000, time.monotonic_ns() // 1_000_000

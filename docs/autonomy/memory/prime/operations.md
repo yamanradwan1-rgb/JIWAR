@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:45:56Z · Private reservation log ready for external review · Prime / operations · W02-D-01B, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · WIP on the P-05 policy. Four additional source and role-boundary faults reproduced and corrected.
-- Next: Freeze the register independently. Repeat after supervisor remediation and wait for Worker 2 review before any reliance.
+- 2026-12-13T05:54:57Z · Corrections exercised, independent gate open · Prime / operations · W02-P-06B, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Exact ten-file candidate P-06. Keep D-01 unchanged; policy-bound clients must recheck, not reuse past results.
+- Next: Review the frozen third-party probes on fresh exports before evaluating the supervised local gate.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -235,3 +235,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Private register remains optional and untrusted pending independent review. Continue existing supervised records with no second authority. No unattended operation or live handoff yet.
 9. Storage and recovery reenactments reproduced 40/40 and 31/31 respectively at P-05, but review identified stale exhausted pointers and an unreachable manual deadline. No signoff or live authority transfer.
 10. Publish this WIP separately. Return to supervisor correction using original negative controls. Repeat the desk package on the new policy and arrange separate review.
+
+## W02-P-06A-operations · 2026-12-13T05:46:55Z · Review returned three recovery defects
+
+1. Read AGENTS, NFR-09.allow and S01 again. At 66056a8a07b6487cd29bb92c3c66ee409c546351 Prime reproduced 40/40 and 31/31 with no source drift. Recovery summary digest babbaa8d84c9d6da274c687491d853aa7e071cab0987a6e990bf2675b942749f. The last full-run numbers are not acceptance.
+2. Require no active verification pointers after isolated expiry reconciliation, even at attempt 3. Do not lose immutable source, receipts, last_checkpoint or first_failure. All deadlines must fit the clock and every overlapping confirmation must be fenced.
+3. Prime resumes operations on checkpoint/w02-supervisor at ccc4df6ae6bb95adf9a9371728b30746f463b8bf. No worker test edits. New test-only recovery edge module keeps the existing core suite separate.
+4. Independent reviewer demonstrated third expiry after prior PASS or runner interruption left non-null active source markers. Prime reproduced both on a new P-05 export: 4 and 2 stale fields respectively, no fourth claim or authority.
+5. A manual clock close to the exact integer limit could allocate an inaccessible expiry. Include claim, renewal, confirmation and timeout. Keep the final representable reconciliation legal. No implication for actual wall-clock drift.
+6. A separate independent HOLD test exposed simultaneous pending confirmation leases with a common reviewer or a colliding path set. Reconcile the previous fence even after expiry; keep a non-conflicting control to reject unnecessary serialization.
+7. Storage review also challenged weak test oracles. No observed duplicate in the real traces. Return oracle corrections to their author only after review handoff; never make the implementation author the sole evaluator.
+8. Maintain P-05 history and preserve red cases. A new policy invalidates old rehearsals. Repeat register checks without using it as real authority.
+9. No automatic release, merge, public deployment, external customer data or hosted challenge. No three-role cloud survival claim.
+10. Write focused controls first, then fix the shared time and confirmation guards, rerun all suites, and resolve review against the exact final policy.
+
+## W02-P-06B-operations · 2026-12-13T05:54:57Z · Corrections exercised, independent gate open
+
+1. Read AGENTS and evidence again at local ccc4df6ae6bb95adf9a9371728b30746f463b8bf. D-01 synchronized and fetched as a0b623673be96725efb01936fa4f721ca73c180f. Review return e951c1a68e15e0c71d52686426b001b999c1871f on the storage branch.
+2. Preserve all earlier cases; close stale terminal references, reject unreachable leases and preserve overlapping confirmation fences until reviewed isolation.
+3. Amend supervisor actions, common, runner, test entry and separate edge controls. Contract 1.3 SHA256 bb4314f28bf5960e2076eb8a5d8c69f340666826f0037f2d384dd8894f7b5827. No register, worker or product changes.
+4. Refuse impossible deadlines before acceptance. Quarantine interrupted final confirmation and block unreachable retries without discarding the first failure. Keep disjoint reviewers and reservations independent.
+5. Ran test_supervisor.py in isolated interpreters: 10/11 red on the old policy, 11/11 after correction, 37/37 in 130.458s. Three further window probes exposed a misleading ready task, backoff after the last feasible lease and terminal HOLD. The same probes now show BLOCKED, BLOCKED and QUARANTINED. Final 39/39 in 142.640s; 483 calls, 85 denials, 17 intentional exits, no skips.
+6. Checked 1,564 local files, digest 5e1c60060654adf059968fa13038022c7472c75b957846b2b0ce3d610190379c. Only two deliberate corruption cases mismatch. Ten-file input list fd853cf4b4a8143daaa9d7912703820eaee93cb1264ff6a556fb6958f7398bd6 rechecked. Unchanged desk passed 14/14 in 17.160s against that input.
+7. Independent re-evaluation remains mandatory. Probe review 6aa15b7bee49ecdbf5a9186fd2885c71900a028c returned storage assertions; corrected S-06 frozen separately. No acceptance from operation counts alone.
+8. Rollback by retaining immutable D-01 and P-05. Recreate experimental state per version, never substitute a changed policy into a prior run.
+9. No change to actual authority or hosting. This is not cross-host recovery, a trusted clock, an unattended launch or a product measurement.
+10. Hand exact P-06 to both workers, record GitHub checkpoint, run corrected storage and existing recovery probes, and await separate reviews.

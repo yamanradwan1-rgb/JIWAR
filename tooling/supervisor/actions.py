@@ -1,6 +1,6 @@
 """Single-transaction commands. No arbitrary actions, scripts, Git writes or network."""
-from common import (ACTORS, COMMAND, LEASE, MAX_ATTEMPTS, MAX_LEASE, NAME, SHA,
-                    fields, matches, need, nonce, observe_time)
+from common import (ACTORS, COMMAND, LEASE, MAX_ATTEMPTS, MAX_LEASE, MAX_TICK, NAME, SHA,
+                    deadline, fields, matches, need, nonce, observe_time)
 from ledger import read_evidence, store_evidence
 from source import conflict, path_ok, read_candidate, verify_history
 
@@ -90,7 +90,8 @@ def status(ledger, request):
         'epoch': data['epoch'], 'head': ledger.head, 'mode': data['mode'], 'now_ms': now,
         'schema': data['schema'], 'command': data['command'], 'policy': data['policy'],
         'events': len(ledger.events), 'pending_confirmations': data['pending_confirmations'],
-        'ready': sorted(k for k, t in data['tasks'].items() if eligible(data, t)),
+        'ready': sorted(k for k, t in data['tasks'].items()
+                        if now + LEASE <= MAX_TICK and eligible(data, t)),
         'tasks': {k: {**t, 'expired': expired(t, now)} for k, t in data['tasks'].items()},
     }
 
@@ -122,9 +123,11 @@ def reconcile_confirmation(ledger, request):
     })
     t.update(active_run=None, lease=None, expires_ms=None, next='review the interrupted confirmation')
     t['confirm_interruption'] = t['confirm_interruption'] or key
-    if t['confirm_attempt'] >= MAX_ATTEMPTS:
+    exhausted = t['confirm_attempt'] >= MAX_ATTEMPTS
+    if exhausted or data['now_ms'] + LEASE > MAX_TICK:
         data['mode'] = 'QUARANTINED'
-        t['blocked_reason'] = 'CONFIRM_ATTEMPTS'
+        t['blocked_reason'] = 'CONFIRM_ATTEMPTS' if exhausted else 'CLOCK_LIMIT'
+        t['next'] = 'retain original evidence for manual reconciliation'
     return {'mode': data['mode'], 'interruption': key}
 
 
@@ -141,11 +144,15 @@ def reconcile(ledger, request, t):
         t['first_failure'] = t['first_failure'] or key
     if t['attempt'] >= MAX_ATTEMPTS:
         release(t, 'BLOCKED', 'inspect exhausted attempt budget', 'ATTEMPTS')
+    elif data['now_ms'] + LEASE > MAX_TICK:
+        release(t, 'BLOCKED', 'retain the final lease history', 'CLOCK_LIMIT')
     else:
         # A timed-out command cannot evade its backoff by expiring the lease.
         after = t['retry_after_ms']
         release(t, 'READY', 'obtain a new lease and checkpoint again')
-        t.update(checkpoint=None, target=None, tested=None, evidence=None, retry_after_ms=after)
+        t['retry_after_ms'] = after
+    # A terminal block also ends the generation. Keep history, not live pointers.
+    t.update(checkpoint=None, target=None, tested=None, evidence=None)
     return {'state': t['state'], 'generation': t['generation']}
 
 
@@ -204,6 +211,7 @@ def apply(ledger, request):
         tasks = data['tasks'].values()
         need(any(t['state'] == 'DONE' for t in tasks)
              and not any(t['state'] == 'RUNNING' for t in tasks), 'STATE')
+        deadline(now + LEASE)  # A transfer must allow at least one confirmation.
         data['mode'] = 'SEALED'
         return {'mode': 'SEALED'}
     t = data['tasks'].get(request['task'])
@@ -211,7 +219,7 @@ def apply(ledger, request):
     if op == 'claim':
         need(t['owner'] == request['actor'], 'ACTOR')
         need(eligible(data, t), 'CONFLICT')
-        t.update(state='CLAIMED', lease=nonce(), expires_ms=now + LEASE, claimed_ms=now,
+        t.update(state='CLAIMED', lease=nonce(), expires_ms=deadline(now + LEASE), claimed_ms=now,
                  heartbeat_ms=now, progress_ms=now, generation=t['generation'] + 1,
                  next='checkpoint a direct child of the planned base')
         return {key: t[key] for key in ('lease', 'generation', 'expires_ms')}
@@ -219,7 +227,8 @@ def apply(ledger, request):
         return reconcile(ledger, request, t)
     t = active(ledger, request, review=(op == 'review'))
     if op == 'heartbeat':
-        t.update(heartbeat_ms=now, expires_ms=min(now + LEASE, t['claimed_ms'] + MAX_LEASE))
+        until = deadline(min(now + LEASE, t['claimed_ms'] + MAX_LEASE))
+        t.update(heartbeat_ms=now, expires_ms=until)
         return {'expires_ms': t['expires_ms'], 'heartbeat_ms': now}
     if op == 'progress':
         value = request['next']

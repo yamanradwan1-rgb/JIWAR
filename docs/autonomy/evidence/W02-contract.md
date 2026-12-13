@@ -204,3 +204,38 @@ the failure, compare the ledger bytes, then restore the original and prove
 a single eligible claim. Include an intact control. This whole-store check
 is specific to the tiny supervised fixtures. It is not the verification
 strategy for real project histories or an availability guarantee.
+
+## Recovery amendment 1.3 · closed generations, finite clocks and HOLD
+
+[Original review return](https://github.com/yamanradwan1-rgb/JIWAR/blob/e951c1a68e15e0c71d52686426b001b999c1871f/docs/autonomy/memory/worker-1/review.md).
+Preserve all earlier controls. No previous success transfers to this policy.
+
+- An isolated reconciliation of expired execution always clears
+  `checkpoint`, `target`, `tested`, `evidence`, `active_run` and `lease`,
+  including terminal BLOCKED after three starts. Keep `last_checkpoint`,
+  indexed artifacts, receipts, generations, attempt count and any
+  `first_failure`. A failed test with a current result is distinct from an
+  expired generation. An earlier successful receipt is still history only.
+- Manual ticks are exact integers from zero through 2^53−1. A claim,
+  extension, confirmation or seal that would require an expiry outside
+  that range must fail with CLOCK before accepting the change. The final
+  representable expiry is legal. Never book another attempt if even a new
+  lease after expiry cannot reach its retry deadline. Preserve the timeout
+  proof. Where no valid new lease fits, reconciliation ends in BLOCKED or
+  confirmation quarantine with CLOCK_LIMIT, not an unreachable reservation.
+  Attempts already exhausted retain their more specific reason. Projected
+  status cannot offer a claim that cannot fit. This is a manual test-clock
+  boundary, not a guarantee of trusted time on another machine.
+- In HOLD a live confirmation occupies the **reviewer** and all reserved
+  paths. An interrupted one remains fenced, including after expiry until
+  checked reconciliation. Reject another task's confirmation with CONFLICT
+  for the same reviewer or overlapping paths, including directory prefixes.
+  Do not consume its attempt. A distinct reviewer and disjoint paths can
+  proceed. Keep the entire destination on hold until all confirmations pass.
+  An unfinished execution from the old epoch has an already-expired
+  reconciliation token, not a new executable lease.
+
+The single author entry now loads a local test-only
+[edge module](../../../tooling/supervisor/recovery_edges.py). The ordered
+source list includes ten Python files; the runtime fingerprint covers the
+eight execution modules. Keep the exact external probe versions separate.

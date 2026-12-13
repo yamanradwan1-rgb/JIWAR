@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import runpy
 import sqlite3
 import subprocess
 import sys
@@ -22,7 +23,10 @@ def hashes(root):
             for p in root.rglob('*') if p.is_file()}
 
 
-class Trial(unittest.TestCase):
+RecoveryEdges = runpy.run_path(str(CLI.with_name('recovery_edges.py')))['RecoveryEdges']
+
+
+class Trial(RecoveryEdges, unittest.TestCase):
     def setUp(self):
         self.root = RUN / self._testMethodName
         self.root.mkdir()

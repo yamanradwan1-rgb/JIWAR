@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:40:49Z · Storage author released; independent implementation review · Prime / lead · W02-L3, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Assign Worker 1 W02-P-R on the exact P-05 implementation only. Worker 2 retains recovery authorship. Prime holds the separate private-operator register.
-- Next: Confirm storage publication, freeze the recovery report and give Worker 2 a single independent storage-probe review.
+- 2026-12-13T05:52:14Z · Separate corrections after two review returns · Prime / lead · W02-L4, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Worker 1 W02-S corrections on checkpoint/w02-storage; Worker 2 W02-D-R on checkpoint/w02-recovery; Prime W02-P-06 corrections only.
+- Next: Freeze P-06, require a fresh storage author run, then separate desk and probe reviews without reassigning concurrent work.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -248,3 +248,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep earlier worktrees and snapshots unchanged. Use fresh private exports and isolated disposable processes for all retests.
 9. No authorized merge or provider deployment. Local verification is not evidence of hosting, account isolation, business results or human approvals.
 10. Send W02-P-R to the original Worker 1, reconcile final recovery counts, and keep supervised serial ordering while the real reservation register is unreviewed.
+
+## W02-L4-lead · 2026-12-13T05:52:14Z · Separate corrections after two review returns
+
+1. Reconciled references, frozen source and actual review handoffs. Recovery W02-R-03 ebf1a40532bcaeafd9d63379d072de467ad6c72a and storage W02-S-05 4ca69fd8274f6d8bbb80735a878265d3aab9e7d4 remain separate. Prime independently reran 31/31 and 40/40 on P-05 only.
+2. The first independent implementation review returned three defects despite 26/26 and 11 supplementary successes. Verified the publication at e951c1a68e15e0c71d52686426b001b999c1871f. Do not transfer approval from an earlier policy.
+3. Worker 1 released implementation review and resumed W02-S author correction from f912366. Same storage scripts, own operations log and storage evidence only. Distinguish infrastructure failures from semantic conflict, require exact event count, actor and task after the winning review.
+4. Worker 2 returned the storage probes at local 41f9b9d. Unmodified 40/40 did not prove that those tests rejected duplicate effects or wrong refusal codes. All five deliberately incorrect projections were admitted by the prior tests; actual ledger histories did not show duplicates.
+5. Prime independently matched 15 source indexes (4,483 entries), the 940-file storage rerun, the 22-entry review and its three private indexes. All remain private. Do not count index entries as test cases.
+6. After releasing W02-S-R, Worker 2 now holds W02-D-R for the scoped operator register only, from a0b623673be96725efb01936fa4f721ca73c180f. Only the personal review log is writable for this task. Recheck the full policy before a verdict.
+7. Prime reproduced the three implementation issues. The revised source will add bounded edge cases under its own reviewed tooling directory, no alteration of the two external probe suites or product checks.
+8. Preserve all first outcomes, do not start a second authority on stale state and never substitute publication for validation. The register is a proposal, not an approval system.
+9. No public preview, hosting, access policy or integration change, no additional agents or claims about cloud continuity.
+10. Next separate reviews: supervisor and recovery authoring by Worker 1 after releasing storage authorship; strengthened storage probes by Worker 2 after desk review. Maintain only one reservation per worker.
