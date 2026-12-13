@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:19:13Z · Acceptance structure checked, product unverified · Prime / architecture · W01-P-A2, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · S24 and five machine-readable collections on 3b0f7c6. WIP awaiting independent review.
-- Next: Prepare the remaining Prime studies and a separate read-only handoff for Worker 1.
+- 2026-12-13T04:29:20Z · Three planning studies and the public-asset baseline checked · Prime / architecture · W01-P-A4, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · S01, S03 and S08 are PLANNED. No service, legal permission or technical rollout was started.
+- Next: Prepare S05, S18 and S20 and reference the affected acceptance cases.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -78,3 +78,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Rollback by restoring the original planning snapshot without touching source or product records. A new source digest or changed acceptance criteria require review and an explicit new version.
 9. These tests verify traceability, not adequacy of a policy, a real phone, server enforcement, database isolation or delivery. Independent review remains a separate step.
 10. Cross-reference S03, S08 and the other assigned studies. Keep the proposed role assignments distinct from supervisor leases, actual reviewers and evidence.
+
+## W01-P-A3-architecture · 2026-12-13T04:22:29Z · Resumed source and scope reconciliation
+
+1. Read the startup guidance, latest decision and status, scope, role history, worktrees, study cards and current reservations after resumption. Same three roles; neither worker has a competing reservation here.
+2. Revalidate traceability before deriving narrower operating decisions. W01-P-01 is a draft, never a product sign-off.
+3. Assigned only the architecture record and Prime’s S01, S03 and S08 studies in this group. Keep other lanes separate and preserve the original policy questions.
+4. Use the original four acceptance profiles. Separate commercial permission, technical rollout and authorization. Reserve engineering state for a tightly scoped single-host W02 experiment, not the product database.
+5. At 04:21:51 UTC the authorized GitHub ref matched the fetched commit 1eb03944d09948737528a49e3a07157ef604b628 and the local tree 9f6c68eb0cdec65bb7277a44ca8d168a095d335d. Re-ran python3 -I -O docs/autonomy/acceptance/check-v1.py: 25 rejected changes, 40 cards, product unverified.
+6. Known limits persist: no verified cross-host recovery, unknown image licence chains, no operational data path and no authority to change protection settings.
+7. Worker 1 to review the complete immutable assignment after W01 authorship. No self-approval.
+8. Return to the checked W01-P-01 tree for comparison. Do not erase other work or discard later branch updates.
+9. Local clean status is not proof of durable infrastructure. W02 must simulate process loss in isolated fixtures only.
+10. Map existing routes against actor and property types; classify existing media evidence without fetching or publishing any new image.
+
+## W01-P-A4-architecture · 2026-12-13T04:29:20Z · Three planning studies and the public-asset baseline checked
+
+1. Mapped the mandatory S01, S03 and S08 questions to actual recovery evidence, PRD sections 4–5 and 14–16, source routes, ten actor groups, scope settings, original asset files and documented approval limitations.
+2. Each study retains the original question and adds eighteen independently checkable sections. No new use of media is authorized. The local supervision design must demonstrate nine independent recovery groups with process interruption.
+3. Changed the three study files, this role record and a non-executable asset inventory in acceptance. No source, tests, build configuration, media or credentials changed.
+4. Compare a single-host transactional ledger to native coordination and distributed history, project hotel policy separately from authorization, and keep purpose-specific copy accounting distinct from legal approval.
+5. Python 3.12.16 isolated study checks: 54 fields, 18 retrieved primary references and rejection of 15 altered structures. The public S08 inventory replay matched 68 files and two runs of the same private derivation matched 3,339,290 bytes and 21 excluded references. The optimized acceptance verifier still rejected 25 mutations.
+6. Corrected a possible misinterpretation: the guide identifies the brand font hash as a reference TTF, not the served WOFF2. Four embedded poster payloads differ from the standalone files. Rejected all six negative inventory controls including an invented grant.
+7. Inventory SHA-256 08e24feea477e6a1480b4459705db0a3a88183ce4afea191c1608f2ab7470a2c. Worker 1 must verify independently; these checks do not grant approval to use photos.
+8. Compare only these files against W01-P-01. Conditional proposals are reversible, no operator, account, service, schema or runtime changes.
+9. Unknown storage durability, controlled test isolation, provider choice, actual guest-data processing and property media remain unverified or blocked. A W02 trial is not hotel capacity evidence.
+10. Finish the remaining five assigned studies with the same rejection standard, keep S18 deferred and request independent review of the bounded final snapshot.

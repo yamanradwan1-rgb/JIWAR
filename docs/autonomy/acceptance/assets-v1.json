@@ -1,0 +1,484 @@
+{
+  "version": "W01-asset-inventory-v1",
+  "snapshot": "f3ab5182dfe1de64e681cf0b9f6ae8843041031f",
+  "decision": "NO_NEW_USE_AUTHORIZED",
+  "scope": "Tracked public directory only. No rights inferred from presence or content equality. See S08.",
+  "basisCounts": {
+    "brand-manifest": 33,
+    "composite": 4,
+    "font-licence": 1,
+    "font-woff2": 1,
+    "manifest": 1,
+    "other-artwork": 2,
+    "pexels": 12,
+    "regional-derivative": 2,
+    "social-manifest": 1,
+    "unsplash": 11
+  },
+  "excludedPropertyReferences": [
+    "aerial-mobile.webp",
+    "aerial.webp",
+    "arrival-mobile.webp",
+    "arrival.webp",
+    "bacchus.webp",
+    "beach-bar.webp",
+    "double-room.webp",
+    "events.webp",
+    "family.webp",
+    "hero-mobile.webp",
+    "hero.webp",
+    "lobby.webp",
+    "pool-bar.webp",
+    "pool-mobile.webp",
+    "pool.webp",
+    "room.webp",
+    "spectrum.webp",
+    "suite.webp",
+    "sunset-mobile.webp",
+    "sunset.webp",
+    "terrace.webp"
+  ],
+  "files": [
+    {
+      "path": "public/brand/app-icon-1024.png",
+      "bytes": 29927,
+      "sha256": "070ce2a55c0b32d50d3a9e6ce4242ce90aac2d7336d9081d685c324ae4acc7b1",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/app-icon-master.svg",
+      "bytes": 500,
+      "sha256": "75a12019c8552cd23bb5da1e56d1f35752dfa46e6cf5ada692e57fe27381b8ee",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/apple-touch-icon.png",
+      "bytes": 4959,
+      "sha256": "22a4479e60cec21f5af8f89cab978ea5fa4fa9f1787fc22de4dac2b63a35af08",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-ar-mono-light.svg",
+      "bytes": 5196,
+      "sha256": "2acbac45a71f2906f2f0bc0c7a1d73470a682d7edaad6a859193245f7e0e099d",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-ar-mono-slate.svg",
+      "bytes": 5196,
+      "sha256": "34e79c6b9669ead97a1950cdf88cb897c5ee994e6314c0a4d9f273c484f68088",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-ar-primary.svg",
+      "bytes": 5196,
+      "sha256": "a88ab54e850987e76ab007d15ca8e119c5ccd2847ff55090cb6a2a161342f5e8",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-ar-reversed.svg",
+      "bytes": 5196,
+      "sha256": "69143929b8e9372fc6880fcfd80662ce95f99e59e8512bac5e24c62f549c8858",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-en-mono-light.svg",
+      "bytes": 3028,
+      "sha256": "56b18ce8c0399c001af7fdac95cc9d6ed393993074d1f79dd0502c6d4f86287b",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-en-mono-slate.svg",
+      "bytes": 3028,
+      "sha256": "8115c560e2b924e16ab006daaaae0a7d562977454e5231b4d537c62c61c4016f",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-en-primary.svg",
+      "bytes": 3028,
+      "sha256": "6d6e48152528cedbd759540acf79c6fcf7b7151e009f87a901b3da41caeb00ef",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/compact-en-reversed.svg",
+      "bytes": 3028,
+      "sha256": "3e4606d6cd99fa7d66c998536467fde2e908dfa74132f7ab47737dd3378a382c",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon-16.png",
+      "bytes": 584,
+      "sha256": "6f29399a92b79f7b04e1bc085adb45e2421283cd40e2452a54b242b2185c119a",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon-32.png",
+      "bytes": 1177,
+      "sha256": "fc2d1ac8a8c7c52d6db1811c99c089ccf8e067109225e8e4ffe52e1ddbbb82d3",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon-dark-16.png",
+      "bytes": 718,
+      "sha256": "d9591226dc21486e45e379c730bc6eaa0fe0e8f2b36addb53a2607b47ef19ec6",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon-dark-32.png",
+      "bytes": 1538,
+      "sha256": "c3518a62b06fe0e27a3548c4b8665200b1bdc59f2887d2416a38c5f5df52f221",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon-dark.svg",
+      "bytes": 425,
+      "sha256": "a0f33d333802abe264ec095a101e36db65203d59b449a391f304c02870c613f2",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/favicon.svg",
+      "bytes": 425,
+      "sha256": "e7a71a1af0daa21f6fbd83dd08b30a72dbdedc601cb23094da69b28383f9da25",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/horizontal-mono-light.svg",
+      "bytes": 7872,
+      "sha256": "6571b4f89f40a704a3d1b0d069da918c8e0daa5501c69d95b391ef61d0a9aa26",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/horizontal-mono-slate.svg",
+      "bytes": 7872,
+      "sha256": "b994e3de8f4816b932c5469c0be300962e2c908683c4dad8c291cab833541718",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/horizontal-primary.svg",
+      "bytes": 7872,
+      "sha256": "d1e73591cdf5b4187b2ed491b805fd312b05fa7a3a7c299b8a808c6f3c0a38c1",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/horizontal-reversed.svg",
+      "bytes": 7872,
+      "sha256": "8f8561fa1e5c27a059deae71013fb48c156850b6ec8479ac53f5b750cd4d8de1",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/icon-192.png",
+      "bytes": 5182,
+      "sha256": "86bcdcacac8f1d8283611ac75b399aedce763dc6fc82913b888992acbcdfa5c5",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/icon-512.png",
+      "bytes": 14330,
+      "sha256": "dc2e2a621984d8779147a0984947b2198f0058915341bb9e55f4fa5b0b7d1e05",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/manifest.json",
+      "bytes": 10583,
+      "sha256": "65716987ededb408d5a5359825c889349fa5198f93de5e6a40d82fe0ef0ba612",
+      "basis": "manifest"
+    },
+    {
+      "path": "public/brand/social-preview.png",
+      "bytes": 15466,
+      "sha256": "d0b464ed3ef6caf43e11bd51972023252b5c83824c69a10e83ac978820fb31d8",
+      "basis": "social-manifest"
+    },
+    {
+      "path": "public/brand/stacked-mono-light.svg",
+      "bytes": 7812,
+      "sha256": "52c402163fde3a0e7116216a81e7d5720d5ea3522cfe5279a0be25124794d74e",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/stacked-mono-slate.svg",
+      "bytes": 7812,
+      "sha256": "2858bdc4d896d606ded1fb14ef7847c99caed0afb98332426a2ee2d845a1cfd5",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/stacked-primary.svg",
+      "bytes": 7812,
+      "sha256": "c98be9e2f151e9c5215886f57d060bf0c7efb4b766d176d814080d5657518512",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/stacked-reversed.svg",
+      "bytes": 7812,
+      "sha256": "41a5c375fc031265a1414009bf5a37abdd873962d9ba372c8114bc41a02bb6f0",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/threshold-mono-light.svg",
+      "bytes": 447,
+      "sha256": "a14df442e1f3f1af6cd6883beb374d8aa6ae8f559ba8e886bcaf4da28704ffbb",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/threshold-mono-slate.svg",
+      "bytes": 447,
+      "sha256": "b1c9f1b7b03c07a37b325bca74e46e860e3911160200315dbb0e1794d61330e2",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/threshold-primary.svg",
+      "bytes": 447,
+      "sha256": "9dbf2446e63ac1dd80a1dc2695a2f5b20c5205072a170375e75258212462389a",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/threshold-reversed.svg",
+      "bytes": 447,
+      "sha256": "f72036d46cc58314fdd9b2b7958a2f557000a7422dbe3bb1f9c3247d454cc1ac",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/wordmark-ar.svg",
+      "bytes": 4898,
+      "sha256": "1d7bf9f7905baecb96d110369ab5c09d5a2b65f1f9ccd2bf731d60ade7300f36",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/brand/wordmark-en.svg",
+      "bytes": 2729,
+      "sha256": "e1a8cc380df57671c8505a0e16ca24b7183537ef8bba31dabb641104f0ed23ab",
+      "basis": "brand-manifest"
+    },
+    {
+      "path": "public/fonts/LICENSE-Alexandria.txt",
+      "bytes": 4390,
+      "sha256": "f26bcd4d98e9f5b035f52df3760c9fa3daa1ae7d253f1453c7435e9f8241c2ed",
+      "basis": "font-licence"
+    },
+    {
+      "path": "public/fonts/alexandria-variable.woff2",
+      "bytes": 126424,
+      "sha256": "e628ce442e4144a9ea749e17e28b01d425e91aeb09f7f11120b1339571eae784",
+      "basis": "font-woff2"
+    },
+    {
+      "path": "public/images/guest/birthday-cake.webp",
+      "bytes": 17624,
+      "sha256": "5266944063765b8408846b3c6ada0372ce760faa7554dca990b9780893ae8a4e",
+      "basis": "unsplash",
+      "sourceId": "RvhOW5o-U2g"
+    },
+    {
+      "path": "public/images/guest/breakfast.webp",
+      "bytes": 189602,
+      "sha256": "c12e2fa7d4f3bb618d0a91077d6f732eaa9adde5af02bc0d2af9374ea42a8ce5",
+      "basis": "unsplash",
+      "sourceId": "GVRx818XpEA"
+    },
+    {
+      "path": "public/images/guest/chocolate.webp",
+      "bytes": 57306,
+      "sha256": "9067cb8f4c266bb11dcdf585c71621b320269b4121aff8aef713c7a56b1eafe5",
+      "basis": "unsplash",
+      "sourceId": "NOhJmWEuTKw"
+    },
+    {
+      "path": "public/images/guest/coffee.webp",
+      "bytes": 83220,
+      "sha256": "747fa289aa6d003989642314e30f221d85e4fde764cb747c5738941dd559c000",
+      "basis": "unsplash",
+      "sourceId": "t3fml85WJv4"
+    },
+    {
+      "path": "public/images/guest/dead-sea-landscape.webp",
+      "bytes": 74772,
+      "sha256": "f2dd19d4578181f774134cbb094b68f1c0e66866d45d5a18fe1a0afde889d26d",
+      "basis": "regional-derivative",
+      "sourceId": "Deadsea.Jordan.jpg"
+    },
+    {
+      "path": "public/images/guest/dead-sea-sunset.webp",
+      "bytes": 81386,
+      "sha256": "5842b2beb1d660eb00e6811cbf1c3d6438736907e9cb1ed8ea96c1bbf5a904e5",
+      "basis": "unsplash",
+      "sourceId": "HqtIHpAPsNc"
+    },
+    {
+      "path": "public/images/guest/dining.webp",
+      "bytes": 133740,
+      "sha256": "e030d554539dbfd4fdc3faf1cbd316fb872d6e88c582fefb363c8326f64927df",
+      "basis": "unsplash",
+      "sourceId": "8yVzy_DL_eY"
+    },
+    {
+      "path": "public/images/guest/gift-box.webp",
+      "bytes": 54162,
+      "sha256": "d83f362d7b339c40e8787bbfccff09dd29b20aa0787b60f8761c5348cd4724be",
+      "basis": "unsplash",
+      "sourceId": "IsOQu4nML-Y"
+    },
+    {
+      "path": "public/images/guest/mezze.webp",
+      "bytes": 87472,
+      "sha256": "afd0ea2dfd9e183359901ac803f029effc76be575e001b847961d3025bfeae5a",
+      "basis": "unsplash",
+      "sourceId": "8GL78h6Y6RU"
+    },
+    {
+      "path": "public/images/guest/rose-bouquet.webp",
+      "bytes": 57786,
+      "sha256": "8f14f6fa94a029986cc79b3d91bca56f5ab202d99d528f34466e647ada8e395a",
+      "basis": "unsplash",
+      "sourceId": "P2qynBU8j4Y"
+    },
+    {
+      "path": "public/images/guest/soft-bouquet.webp",
+      "bytes": 32938,
+      "sha256": "8a1946e2db2900bbb24b547db545713f56eea43998c004aad054e92866144ba2",
+      "basis": "unsplash",
+      "sourceId": "xgMgYVWFm0k"
+    },
+    {
+      "path": "public/images/guest/towels.webp",
+      "bytes": 36148,
+      "sha256": "dde668ee90c276f09a7dbb2dac9f7242928687e9d484066364a3bccc8fa54d14",
+      "basis": "unsplash",
+      "sourceId": "UXiShDk0-u0"
+    },
+    {
+      "path": "public/images/jiwar-fallback.svg",
+      "bytes": 480,
+      "sha256": "6af96a6ccc45af26f5c41f8c78e406136d37e49f7396606a5004d4ab9ca2fb3a",
+      "basis": "other-artwork"
+    },
+    {
+      "path": "public/images/merchant/birthday-cake.jpg",
+      "bytes": 74964,
+      "sha256": "2b2aff41cbacb97d09d6764d6b393a38154fcab9acfed507a687c02539db7ca6",
+      "basis": "pexels",
+      "sourceId": "4110012"
+    },
+    {
+      "path": "public/images/merchant/celebration-set.jpg",
+      "bytes": 49414,
+      "sha256": "543188fab4f708f3ffca1c172c72125b002e427b165a660fb1de15fbe5032c94",
+      "basis": "pexels",
+      "sourceId": "35871153"
+    },
+    {
+      "path": "public/images/merchant/floral-box.jpg",
+      "bytes": 131872,
+      "sha256": "ddd6851982da2f9af25f0495b29c7938fba66ae4b58791ce0a09dc3f5c5ad676",
+      "basis": "pexels",
+      "sourceId": "31870268"
+    },
+    {
+      "path": "public/images/merchant/ivory-roses.jpg",
+      "bytes": 84022,
+      "sha256": "02cc2629ec74f38c434fa5d50a6e69c4f88cc0285c81676600156f3d9b278c53",
+      "basis": "pexels",
+      "sourceId": "8305330"
+    },
+    {
+      "path": "public/images/merchant/keepsake-gift.jpg",
+      "bytes": 58467,
+      "sha256": "6a935ce38f8eb9147da80b26f8b1330cf3113c2afc6650b8434fa57a72002bf7",
+      "basis": "pexels",
+      "sourceId": "5485990"
+    },
+    {
+      "path": "public/images/merchant/macaron-box.jpg",
+      "bytes": 122034,
+      "sha256": "aa6fcdcc80e5befffbbb484531ef13630e138e7553b68f0be7e646d7f5b187b0",
+      "basis": "pexels",
+      "sourceId": "4721991"
+    },
+    {
+      "path": "public/images/merchant/truffle-box-context.jpg",
+      "bytes": 162761,
+      "sha256": "87c1d71e2778ca78eb5c497beb5fffe6a8d68576a6e3d051b0b08b4da3e3be5f",
+      "basis": "pexels",
+      "sourceId": "9159719"
+    },
+    {
+      "path": "public/images/merchant/truffle-box.jpg",
+      "bytes": 116045,
+      "sha256": "8e14788a7d4cb55bd73bd483fafa496137e516e74b334fe3c229c05a25ed9021",
+      "basis": "pexels",
+      "sourceId": "9159719"
+    },
+    {
+      "path": "public/images/promotions/breakfast-ar.svg",
+      "bytes": 135305,
+      "sha256": "63fdb5e862d391719ea332205a5f8904a2ff44201491bd401976a42db27c999e",
+      "basis": "composite",
+      "embeddedWebpSha256": "19ac1389cac03b10aa5d8073266e8e9e369eabc21c37278f4acb1026333f980e",
+      "declaredInput": "guest/breakfast.webp"
+    },
+    {
+      "path": "public/images/promotions/breakfast-en.svg",
+      "bytes": 148317,
+      "sha256": "5528512a10cb5999ada36288ee67ac170a1e600bcdbb6dadd421bcd2a367126d",
+      "basis": "composite",
+      "embeddedWebpSha256": "d9844c37257fffb456858f937a05ba5be3738a1f4967fb8fead88c3834674abd",
+      "declaredInput": "guest/breakfast.webp"
+    },
+    {
+      "path": "public/images/promotions/drinks-ar.svg",
+      "bytes": 101949,
+      "sha256": "6a56ad6c5bd9db7dbcdf291ad22b6eb09ecb2cb788bd654719a2bca09d7f9005",
+      "basis": "composite",
+      "embeddedWebpSha256": "fa548ded541d492f0cf5e54d54a3d557a8a0be1363ba8e13f657e692df40b57d",
+      "declaredInput": "guest/coffee.webp"
+    },
+    {
+      "path": "public/images/promotions/drinks-en.svg",
+      "bytes": 106077,
+      "sha256": "f164631e688ce75fa257c54c5e21764be96254f2f79f5e1bc4c5082d1ac6d31e",
+      "basis": "composite",
+      "embeddedWebpSha256": "65b9f8ede796a0e27bc5439dee72adb392009141aa80004c2f44c6ec9575fac6",
+      "declaredInput": "guest/coffee.webp"
+    },
+    {
+      "path": "public/images/restaurant/candlelight.jpg",
+      "bytes": 65218,
+      "sha256": "ebcc998c2c2745231f448c47509e39dbecefd56f144a686b572e270963522111",
+      "basis": "pexels",
+      "sourceId": "30420679"
+    },
+    {
+      "path": "public/images/restaurant/courtyard.jpg",
+      "bytes": 289662,
+      "sha256": "97d7b4941de688f86dc0e081b58aa3de97f40070121dddf6b9bb75487c01a382",
+      "basis": "pexels",
+      "sourceId": "20336659"
+    },
+    {
+      "path": "public/images/restaurant/grill.jpg",
+      "bytes": 164412,
+      "sha256": "858473e4af9d94b308f2a25ab73df182299f4915b439e1ea388c438da0dccff0",
+      "basis": "pexels",
+      "sourceId": "14969612"
+    },
+    {
+      "path": "public/images/restaurant/mezze.jpg",
+      "bytes": 133263,
+      "sha256": "254391ab4a74a4b71aee70dc6aa0ab1127a6ad8f0b25250c353cce878808b219",
+      "basis": "pexels",
+      "sourceId": "29253299"
+    },
+    {
+      "path": "public/images/showcase/dead-sea-coast.webp",
+      "bytes": 166772,
+      "sha256": "d8925b82845b880681acfe08da22e54906bd1fe525928ba30c309a9029ca333e",
+      "basis": "regional-derivative",
+      "sourceId": "Deadsea.Jordan.jpg"
+    },
+    {
+      "path": "public/jiwar-mark.svg",
+      "bytes": 425,
+      "sha256": "e7a71a1af0daa21f6fbd83dd08b30a72dbdedc601cb23094da69b28383f9da25",
+      "basis": "other-artwork"
+    }
+  ]
+}
