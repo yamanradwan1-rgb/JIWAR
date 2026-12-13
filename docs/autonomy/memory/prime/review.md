@@ -164,3 +164,7 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 ### 2026-12-13 12:44 UTC · recovery/g2-w03-integration
 
 G2-W04-BE-R · 7083d78: independent rerun 18/18 supplied and 31 additional business decisions. See [protocol and limits](../../evidence/W04-boundaries.md). Accept only deterministic intent / policy / transaction-port scope, not database persistence or the operational towel journey. Next front-end integration 2ee9ebb and browser evidence.
+
+### G2-W04-FE-R · 2026-12-13 12:51 UTC · recovery/g2-w03-integration
+
+[Independent review](../../evidence/W04-integrated.md) of 2ee9ebb with 213efdf9. Confirmed original discovery identities, unchanged protected tests, byte-identical compiled output to worker, same-entry locale correction and continued no-send disclosure. Accept scoped correction. Retain 255 passed / 10 absent imagery / 12 environment-blocked, no unified green. Independent scrollbar follow-up and route budgets not credited here. Next client and scoped PostgreSQL preparation; no hosted login or data approval.
