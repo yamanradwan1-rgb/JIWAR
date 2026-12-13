@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:10:33Z · Protocol 1 frozen for independent testing · Prime / operations · W02-P-02, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Supervised synthetic CLI contract only; the first invocation is red.
-- Next: Build a transactional ledger and finite verifier, then exercise them with isolated synthetic Git fixtures.
+- 2026-12-13T05:19:52Z · Local supervisor implementation available for independent trials · Prime / operations · W02-P-03, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Protocol b97dfcdc2cd98295d49d6fd05476420c5f10370d fetched at 05:11:29 UTC. No product edits.
+- Next: Freeze a checked source tree, then supply it to both external probe authors without merging.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -144,3 +144,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Retain the isolated baseline and original red result. No writes to an external repository for synthetic fixtures, no sensitive deployment wiring and no real team restart.
 9. Unattended use, active directory isolation, off-host private recovery and protected authorization remain unsatisfied. No launch decision.
 10. Implement the protocol, validate command and resource bounds and release a tested immutable source snapshot for the two external drivers.
+
+## W02-P-03-operations · 2026-12-13T05:19:52Z · Local supervisor implementation available for independent trials
+
+1. Reconciled local d8ef6ff with the published protocol tree 7d6e06763a28a2b421c5078b7f127e2e10c57465. Worker 1’s volume-only W02-S-01 was separately fetched at 856a36a86ea106ad02a0aac77aed31cb9db7bd0f, 05:16:39 UTC.
+2. Require transactional ownership and event pairs, exact Git source and evidence binding, finite tests outside the lock, bounded retry, independent review and a one-way restore held until reverified.
+3. Implemented eight local modules and one author test driver under tooling/supervisor. Added the operating notes and this record. No Git writes by the actual CLI, no arbitrary command, credentials, messages or external service.
+4. Separate manual and wall-clock rehearsals. Real subprocess exit before and after commit plus a separate exit after RUNNING; synthetic child timeout 750ms. Interrupted ambiguous runs cannot pass. Recovery needs a sealed source, a new epoch and independent recheck.
+5. Python 3.12.16 with -I -B, SQLite 3.53.1. First disposable full lifecycle passed. First suite 13/13 in 21.975s; after added guards and five controls, final 18/18 in 37.119s. All nine input files unchanged across the second run.
+6. Observed 186 CLI requests in the latter fixture, 52 deliberate refusals and three intended exits. Deliberate altered evidence and corrupted backup were both refused. No unidentified digest mismatches. Original missing-CLI baseline retained.
+7. SHA-256 of the ordered nine-source manifest: 4ea569efd41f94d22a7c05954e947e74cbef3ae5b3e813298075a6ff019ab67c. Combined trace digest of the second run: edb5e31d28d66ec3fc3f6023f5a613a120f30f7fd13b6296be77cdca5cea169d.
+8. Keep all trial roots, including failures, private. Recover only into a fresh location with matching source and evidence; contact an operator instead of guessing after interrupted transfer fencing.
+9. Not an approved scheduler, independent identity, whole-host recovery or live product test. A shared account can still alter both an untrusted digest and its contents. No unattended operation.
+10. Hand the same immutable source to both external authors. Accept only their measured, independently replayed outcomes after correction. Any input edit invalidates its prior run.
