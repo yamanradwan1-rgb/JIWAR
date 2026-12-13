@@ -65,7 +65,7 @@ export async function withDatabase(
   const adminLogin = { ...options, user: 'jiwar_test_admin', password: adminPw };
   const control = (command: 'start' | 'stop') => pg('pg_ctl', ['-D', cluster, '-w', '-t', '15',
     ...(command === 'start' ? ['-l', join(root, 'server.log'), '-o',
-      `-h ${host} -p ${port} -c unix_socket_directories='' -c max_connections=30`] : ['-m', 'fast']),
+      `-h ${host} -p ${port} -c unix_socket_directories='' -c max_connections=30`] : ['-m', 'smart']),
     command]);
   let pools: Pools | undefined;
   const open = () => pools = {

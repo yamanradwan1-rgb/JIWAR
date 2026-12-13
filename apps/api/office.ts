@@ -4,12 +4,15 @@ import { Buffer } from 'node:buffer';
 import { TextDecoder } from 'node:util';
 import { URL } from 'node:url';
 import type { Pool } from 'pg';
+import { reception } from '../../modules/stays/index.ts';
+import type { ReceptionViewV1 } from '../../packages/contracts/src/stays.ts';
 import { inspectSession, endSession } from '../../modules/identity/index.ts';
 import { readProperty, changeProperty, type PropertyScope } from '../../modules/properties/index.ts';
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
 const sessionPath='/api/v1/staff/session';
+const receptionPath='/api/v1/staff/reception';
 const propertyPath='/api/v1/staff/property';
 const cookieName='__Host-jiwar-staff';
 const attributes='; Path=/; Secure; HttpOnly; SameSite=Strict';
@@ -74,7 +77,7 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    if(req.url!==sessionPath && req.url!==propertyPath) return stop(res,404);
+    if(req.url!==sessionPath && req.url!==propertyPath && req.url!==receptionPath) return stop(res,404);
     if(req.method!=='POST') return stop(res,405);
     if(!(req.socket instanceof TLSSocket) || req.headers.host!==expected.host || req.headers.origin!==origin ||
         (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')) return stop(res,403);
@@ -84,14 +87,16 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:SessionViewV1|PropertyViewV1;
+    let view:SessionViewV1|PropertyViewV1|ReceptionViewV1;
     if(req.url===sessionPath) {
       if(Object.keys(data).length!==1 || (data.action!=='inspect' && data.action!=='sign_out')) return stop(res,400);
       view=data.action==='inspect' ? await inspectSession(runtime,handle,'staff',true) : await endSession(runtime,handle,'staff');
       // A stale inspection must never clear a newer sign-in. Clear only on confirmed sign-out.
       if(data.action==='sign_out' && view.kind==='signed_out') res.setHeader('Set-Cookie',cookieName+'=; Max-Age=0'+attributes);
     } else {
-      try { view=await propertyAction(runtime,scope,handle,data); }
+      try {
+        view=req.url===receptionPath ? await reception(runtime,handle,scope,data) : await propertyAction(runtime,scope,handle,data);
+      }
       catch { view={kind:data.kind==='read'?'unavailable':'unknown'}; }
     }
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});

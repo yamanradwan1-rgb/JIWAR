@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import type { ReceptionViewV1 } from '../../packages/contracts/src/stays.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer, request } from 'node:https';
@@ -100,6 +102,35 @@ test('office rejects incompatible method, origin and media type; invalid request
       assert.deepEqual(responses.map(r=>r.status),[404,404,405,403,415,400,413,400]);
       for(const reply of responses) assert.equal(reply.view,null);
       assert.equal((await admin.query('SELECT * FROM jiwar.property_revisions')).rowCount,0);
+    });
+  });
+});
+
+test('reception needs its own live grant, reconciles repeats, and returns a location without a personal proof',async()=>{
+  await withDatabase(async({admin,issuer,runtime})=>{
+    await admin.query(`INSERT INTO jiwar.organizations VALUES ('sea');
+      INSERT INTO jiwar.properties VALUES ('sea','resort','Asia/Amman')`);
+    const clerk=await staff(admin,issuer);
+    const register={kind:'register',label:'106',operationId:randomUUID()};
+    await loopback(runtime,async post=>{
+      const send=async(body:unknown)=>(await post('reception',body,clerk.cookie)).view;
+      assert.deepEqual((await post('reception',register)).view,{kind:'signed_out'});
+      assert.deepEqual(await send(register),{kind:'denied'});
+      await admin.query(`INSERT INTO jiwar.staff_grants(org_id,property_id,department_id,subject_id,revision,active,
+        valid_from_ms,valid_until_ms,shift_from_ms,shift_until_ms,can_manage_stays)
+        VALUES ('sea','resort','reception',$1,1,true,0,9999999999999,0,9999999999999,true)`,[clerk.id]);
+      assert.deepEqual(await send({...register,propertyId:'other'}),{kind:'invalid'});
+      assert.deepEqual(await send(register),{kind:'changed',revision:1});
+      assert.deepEqual(await send(register),{kind:'replayed',revision:1});
+      const result=await send({kind:'read',label:'106'}) as ReceptionViewV1;
+      assert.ok(result.kind==='room');
+      assert.deepEqual(Object.keys(result.room).sort(),['label','locator','revision','roomId','stay']);
+      assert.equal(result.room.stay,null);
+      assert.notEqual(result.room.roomId,result.room.locator);
+      await admin.query("UPDATE jiwar.staff_grants SET active=false WHERE department_id='reception'");
+      assert.deepEqual(await send(register),{kind:'denied'});
+      assert.deepEqual(await send({kind:'read',label:'106'}),{kind:'denied'});
+      assert.equal((await admin.query('SELECT * FROM jiwar.reception_events')).rowCount,1);
     });
   });
 });

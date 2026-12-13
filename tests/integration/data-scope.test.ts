@@ -1,3 +1,4 @@
+import { Client } from 'pg';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { migrate } from '../../packages/database/src/migrate.ts';
@@ -121,4 +122,21 @@ test('a swallowed SQL failure never becomes acknowledgement; reject drift in app
     await assert.rejects(migrate(admin), /history differs/);
     assert.equal((await admin.query("SELECT * FROM jiwar.migrations WHERE digest = 'changed'")).rowCount, 1);
   });
+});
+
+test('disposable server waits for a slow client to close without interrupting the session',async()=>{
+  const failures:unknown[]=[];
+  let closed:Promise<void>|undefined;
+  await withDatabase(async({runtime})=>{
+    // A Pool can resolve end() while an idle client's final handshake is still
+    // in flight. Keep one independent lab connection alive through that window.
+    const peer=new Client(runtime.options);
+    peer.on('error',error=>failures.push(error.message));
+    await peer.connect();
+    closed=new Promise<void>((resolve,reject)=>{
+      setTimeout(()=>peer.end().then(resolve,reject),250);
+    });
+  });
+  await closed;
+  assert.deepEqual(failures,[]);
 });
