@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:10:26Z · First supervised handoff pilot reserved · Prime / operations · W02-H, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · W02-H on reviewed O-01. Prime owns only this role record and W02-handoff.md. Worker 1 reviews the result after authorship release.
-- Next: Test a read from a new process with the anchored head, document the procedure and submit one verified pair before release.
+- 2026-12-13T06:13:24Z · Pilot handed off, code gate still open · Prime / operations · W02-H-D, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Prime / operations released. H-01 at 16c366ccce97752c2d84f16705d5547e8ae1af03. Previous manual reservations for W02 remain separate.
+- Next: Keep the operator ledger and independent anchor private. The integration role reconciles the package.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -300,3 +300,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Stop on any drift. Do not initialize a second authority or auto-recover expired work.
 9. No independent OS identity, off-host durability or authorization to change remote settings.
 10. Verify status again before handoff. Do not mark the substantive review complete just because a commit was handed off.
+
+## W02-H-D-operations · 2026-12-13T06:13:24Z · Pilot handed off, code gate still open
+
+1. Local 4381e3a634d2292204c9593f61d510a2126b28ed, canonical 16c366ccce97752c2d84f16705d5547e8ae1af03, tree 9e86206afac069a543e6d9c0540c2d6dee8070b0. Fetched at 06:12:05 UTC.
+2. Verified the current anchored read, exact branch, scope and independent three-role source restoration before submitting the documentation handoff.
+3. Only the W02-H report and operations record changed. No code.
+4. One supervised operator submitted handoff after GitHub verification; no replay.
+5. Confirmed the third durable event in a separate process, generation one, HANDED_OFF, no retained authority.
+6. Read under a superseded pin returned CONFLICT. The current pin matched and SQLite integrity passed. Neither read changed any state bytes.
+7. Git sources were paired separately; the register does not confer approval. Worker 1 reviews the public result.
+8. The preceding pilot can be inspected by its original operator. Never recreate lost authority from Git.
+9. First real supervised transfer is evidence of one controlled handoff only. Earlier worker assignments were not retroactively entered.
+10. Release operations after the pilot. Summarize all three lanes in a separately supervised manual gate before further adoption.

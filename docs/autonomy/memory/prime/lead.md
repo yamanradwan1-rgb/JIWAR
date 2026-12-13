@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:02:59Z · Scheduling return and scoped retest · Prime / lead · W02-L5, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Only Prime edits tooling/acceptance/supervisor_order.py, desk and supervisor evidence and its two records. Runtime frozen. Worker 1 S-07/S-08 operations, Worker 2 S-R2 review.
-- Next: Hold publication of any closure. Require an exact EXPIRED result, preserved event order and real CLI negative before advancing.
+- 2026-12-13T06:30:33Z · Recovery probe correction required · Prime / lead · W02-L7, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · P-R2 and S-R2 accepted within their narrow boundaries. R-04 author rerun preserved. No automatic phase transition.
+- Next: Worker 2 corrects only recovery checks; Worker 1 finishes the frozen R-R1 review. Prime audits evidence and preserves a return checkpoint.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -274,3 +274,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Fresh order suite tests accepted before, refused at and after expiry, plus stale generation, using unchanged ledger functions, the real smoke child, and controlled operation order. Worker 1 independently reviews this with P-06 later. No production hooks or free command settings.
 9. At the role-size threshold stop opening further desk assignments and archive the author record with a linked immutable revision. Retain all distant and recent evidence without copying raw logs into Git.
 10. Keep the first outcome and every corrective iteration. Do not authorize integration, second authorities, hosting, new team members or public previews.
+
+## W02-L6-lead · 2026-12-13T06:13:24Z · Three authors handed off; reviews and gate recheck active
+
+1. Reconciled the checked-in pilot report, three worktrees and current reviewer digests. All existing task records remain local, with separate controlled public summaries.
+2. Worker 1 released S-08 at b072f9cb8368c697e61f8981edc669abff51b041 after three predeclared fresh pairs and targeted error controls. Prime matched its source and hash-checked 12 evidence lists with 993 entries.
+3. The original 39/40 and isolated 40/40 remain on S-07. Faults tied to wrong reasons were reproduced independently and S-08 reruns separately. Guards recognize 12 valid and 61 deliberately invalid projections in both modes.
+4. Worker 2 resumed S-R2 after static checks and waiting for S-08. Full clean review, all original denials and new expiry control required; no authority to change S-08.
+5. Worker 1 received P-R2 covering the unchanged P-06 runtime, separate O-01 order test, public H-01 scope and new independent probes under S01. No approval of own storage work.
+6. R-03 review must follow P-R2 separately. Guard long role files through linked archival before registering a new task, rather than weakening the file limit.
+7. Pilot W02-H handed off and released. Its external head and ability to read status were checked; only the public report is part of the handoff. No ordinary role switch crosses a live reservation.
+8. Manual Prime W02-I scope is the status, S01 decision, W02 reconciliation evidence, and own role transition notes. No source edits. The single operator pilot is not unattended.
+9. Product, branch policy, host loss, live traffic, capacity and private preview are not here approved.
+10. Re-run the corrected storage suite, compare immutable source trees and collect independent verdicts. Keep the release and deployment boundaries unchanged.
+
+## W02-L7-lead · 2026-12-13T06:30:33Z · Recovery probe correction required
+
+1. At H-01, verify the new local and public scope against the original owner restrictions. No role may push except Prime. No merge or deployment.
+2. Reviewed the three frozen subjects and exact public recovery recheck 2c33a47db8ab6fd56121638afae39f912f1b5bc0. Its role archive is an exact byte copy of the prior canonical review, not a replacement for earlier failures.
+3. Worker 1 completed P-R2 and independently checked the frozen R-03 pair on P-06 after release. Its new assignment is W02-R-R1 only, including archival of its prior review.
+4. Worker 2 released S-R2, reran R-03 against P-06 as R-04 and preserved raw strict comparison differences. Source and ledger policy unchanged.
+5. Return the recovery probe to Worker 2, role QA, W02-R-05, after R-04 handoff. Worker 1 may review but not author the correction.
+6. Allowed files are the recovery probe and cases, a focused assertion helper, recovery evidence and the author QA log. No edits to application code, runner policy or supervisor.
+7. Require exact denial shape and cause, one accepted approval, binding to source, reviewer and evidence, confirmation/reconciliation consistency and precise fault exits.
+8. No automatic waiver for a crash read error: the approved run has no such failure. Preserve a STORAGE or BUSY error for investigation rather than attributing it to a journal.
+9. No branch settings, additional worker, live site, private hosting or remote integration change. Review the next bounded interface only as planning while this gate remains open.
+10. Save the failed gate itself and require separate independent reruns and stored-effect checks before any change to the decision.

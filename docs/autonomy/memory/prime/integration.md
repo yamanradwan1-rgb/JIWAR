@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:14:07Z · Inventory evidence reconciled; no additional branch merge · Prime / integration · W00-I-D5, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · c4f1219 and supplemental artifact digest 3b020073 independently reviewed. W00-I closing record.
-- Next: Verify a single-parent checkpoint, then use fresh W01 branches per the assigned lane tips.
+- 2026-12-13T06:30:33Z · Return checkpoint before correction · Prime / integration · W02-I3, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · The real three-run ledgers agree. Independent perturbations exposed incomplete checks. Manual supervised decision: RETURN for the probe, not a runtime regression.
+- Next: Keep H-01 frozen and compare the corrected export on P-06. Do not trust a passing count without reviewing negative controls.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -100,3 +100,42 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No merge or movement of main or integration. Use the previous Prime canonical c4f1219 plus the linked lane evidence to recover if this report needs correction.
 9. Nothing here enables unlicensed assets, real identities, customer domains, operating workflows or live money. No private preview has been created.
 10. Run the same scope checks on the final tree and begin the next planning wave from the explicitly recorded verified tips.
+
+## W02-I-integration · 2026-12-13T06:13:24Z · Reconciliation intake, not a branch merge
+
+1. Read AGENTS, latest owner restrictions, decisions, status, role records, S01, roadmap, NFR-09 and verification and handoff rules. Main and integration remain at the initial baseline.
+2. Prior W00 handoff was inventory only; W01 covered planning, not product. W02 requires a bounded local recovery decision, not a claim of cloud continuity.
+3. Active documents only: 14-status, plans/S01, evidence/W02-result, Prime transition and integration records. No product, deployment, worker or acceptance test edits.
+4. No Git merge. Use direct comparisons between frozen local objects and GitHub canonical trees, then separately export each subject or probe. Other branches remain independent.
+5. Manual handoff after the W02-H pilot, with its operator lock closed. Only this role edits the result. Worker 1 and Worker 2 evaluate independent components.
+6. Retain prior refusals and timing misses. A new immutable input must not inherit the earlier result.
+7. Check counts, event ordering, first failure, fresh storage and recovery runs, role ownership and untested dimensions before deciding readiness.
+8. Restore by making a separate verified export of the H-01, S-08 and R-03 roles. Do not copy an old ledger over live work.
+9. Do not imply protected CI, external hosted preview, a working hotel transaction or release suitability. The original browser result is still red.
+10. Proceed to independent validation and summarize verified scope and remaining gates.
+
+## W02-I2-integration · 2026-12-13T06:23:30Z · Independent gate results, recovery review open
+
+1. Checked H-01 and O-01 against P-06. Supervised operator handoff only. No Git merge; candidate consists of separate exports of identical tooling.
+2. Worker 2 S-R2 public e6927a244e7ec95e7155baa01470767a0f28ae17, Worker 1 P-R2 public a0c0735ac6179ce2031dd3dd4048652ab65fcfa6. Re-read exact canonical objects after publication.
+3. S-08 on P-06: 40 of 40 for reviewer and 40 of 40 for Prime. Retained 39 of 40 on the previous suite. A missed overlap is not accepted or silently retried.
+4. Two separate trace audits compared 62 history reads each with their stored event sequence and 120 contention writes with restored data. Two changed links in the deliberate damage case explained, not normalized away.
+5. P-R2: 39 author, 7 order, 26 independent. Seven indexes rebound 2672 files. An initial private audit stopped at a directory alias; verified the specific synthetic link target and excluded the link itself, without following it.
+6. Read back W2 candidate-04 summary 451018504e006b4210be152a738eda71e33062f0166880fd5b640dc41764cfc2 and 1437 paired calls. Confirmed 70 repeated identical receipts and 41 content-bound proofs. Review pending.
+7. Raw comparison with the prior policy reported a difference, retained. Checked 67 case 09 status projections: only the final eight next-action texts differed across policies. Both current-policy runs match in all ten compared fields.
+8. The third interrupted confirmation leaves QUARANTINED, no ready task or live lease and 22 events. The new text requests manual reconciliation rather than another attempt.
+9. Restoration: re-read independent canonical and local trees before archiving. Never reuse a prior pass or move the live register back in time.
+10. Keep the desk and private evidence separate. Review only a public-safe, bounded decision after the recovery probe handoffs.
+
+## W02-I3-integration · 2026-12-13T06:30:33Z · Return checkpoint before correction
+
+1. Read the role and reviewer materials and the exact branch heads; original integration and main remain unchanged. This is a public-safe report only.
+2. Selected 14-status, S01, W02-result and the three Prime transition logs. A first insertion guard stopped at repeated W01 headings; a full timestamp identified the correct boundary and all prior dated entries remain.
+3. Read completed synthetic SQLite copies without writes. In each of three runs: 35 databases, 356 events, 101 references including four intentional damage fixtures. Event-chain integrity, tip and all observed history prefixes matched.
+4. Checked 623 status heads, 357 history views, 214 unique writes with request receipts, 70 replays, 23 approvals, one reviewer rejection, four confirmations and four confirmation interruptions in each run.
+5. The observed behavior is not the same as test sensitivity. The reviewer reproduced false passes on changed approval counts, wrong refusal types, race causes and confirm / interrupted proof binding.
+6. Checked 130 operation and denial-reason pairs per run against explicit case multisets. A STORAGE substitution in each slot failed this separate check. No claim about ordering within a multiset.
+7. The probe author must capture the actual winning request rather than pin a race slot. Distinct prior outcomes in the strict comparator remain red and documented.
+8. No changes to supervisor, desk, application or baseline tests. Check all verified GitHub object links, content scope, acceptance-v1 integrity and exact committed tree before publication.
+9. Rollback is a separate export from H-01 and the corresponding worker checkpoints, never a destructive reset. Do not recover an operator lease from a public record.
+10. Keep the gate open. Reconstruct the corrected source from the reviewed worker checkpoint, rerun the entire suite and compare both traces and stored results before a new disposition.
