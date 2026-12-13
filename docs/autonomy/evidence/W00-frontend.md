@@ -183,6 +183,17 @@ name onto three lines. The full-page screenshot also contains the fixed
 bottom bar in mid-capture; that artifact alone cannot prove a blocked
 control. Verify live keyboard and touch reachability before changing it.
 
+The menu has a separate **content mismatch**, not a missing-file error.
+[The drink fixtures](../../../src/features/hotel-commerce/seed.ts) assign
+both iced coffee and fresh mint tea to the same local `coffee.webp`, a
+table setting with juice, a cup, metal pots and a croissant. This is not
+the distinct breakfast asset. Sparkling water explicitly selects
+`jiwar-fallback.svg`, an abstract coastal scene. The
+[menu card](../../../src/features/guest/anywhere-dining.tsx) uses the item
+name as alternative text. Use accurate, rights-cleared item images or
+an explicitly generic, decorative fallback with the item name in text.
+Check the content, not just the image's HTTP status and dimensions.
+
 On the Arabic 390 px cashier screen, the reference remains left-to-right
 inside a right-to-left form; the sample disclosure distinguishes review
 from actual redemption. In the English mobile towel confirmation, the
@@ -257,10 +268,46 @@ outcomes.
   There is no earlier comparable full cloud run here to establish which
   defects, if any, are new. The baseline has unresolved failures.
 
-### Follow-up status
+### Targeted diagnostics
 
-Run-02 is rechecking the 21 cases that reached an assertion or test
-deadline; run-03 will exercise the 12 launch-blocked tests. Each uses its
-own fresh export, locked dependencies, the same case IDs and one process.
-Neither replaces the original result. The separate three-engine build
-sample and independent review are pending.
+Each diagnostic uses another clean export, with the original test and
+configuration files untouched. `npm ci --offline --no-audit --no-fund`
+installed 182 packages in each. Both matched the original 258 source blobs
+and discovery list. Export the exact selected titles to a private test
+list and compare discovery, IDs, source lines and actual reports. Use the
+same test command with `--workers=1 --test-list="$SELECTION"`. There were
+no timeout changes, approved image updates or fixture replacements.
+
+**Run-02** (325.4 s, exit 1): all 21 previously executed failures reached
+test bodies; 10 passed and 11 failed, with no skips or launch blocks. All
+ten photo failures reproduced. Ten timing cases passed on repeat; those
+results do not erase the original failures. The remaining case,
+[brand artwork at line 93](../../../tests/e2e/brand-identity.spec.ts),
+reached its 30 s deadline in run-01. On this cold repeat it instead hit
+the 5 s main-heading wait on the hotel dashboard while the loading
+screen was still present. The trace shows two hotel module requests
+lasting 4.22 and 4.89 s. This is not a failed geometry assertion. An
+independent compiled-build comparison is pending.
+
+Run-02 retained 11 traces, 11 failure screenshots and 54 legacy PNG files.
+Report SHA-256: `58d1fb491607b5b7298f4b25cb1a8761795f1ed5fbb2b89043a7927aabbace6d`.
+
+**Run-03** (189.8 s, exit 0): all 12 previously launch-blocked cases
+executed and passed, no skips. A temporary Playwright `launchServer`
+bound only to loopback used the same hashed Chromium 158 executable and
+the spec's `ignoreDefaultArgs: ['--hide-scrollbars']`. The helper verified
+the actual version and absence of the flag before allowing the runner to
+connect; it did not install 158 under a 159 alias. The original tests
+exercised 25 routes in both the iframe and native layout, plus language,
+theme, wheel, keyboard, navigation cleanup and emulated touch.
+Report SHA-256: `abb298402fe669066aae54a088e18a429da28c5e2dec95fcc262be6bb5753765`.
+
+All 33 originally unexpected cases now have separate, ID-matched
+diagnostic outcomes. None remains unexercised because of the missing
+browser. **This is not a green full run** or evidence for the pinned
+Chromium 159. Retain the cold-development failures and repeat the
+protected suite on the approved browser before relying on it.
+
+### Separate build sample
+
+Pending. Not part of the 270-test denominator.
