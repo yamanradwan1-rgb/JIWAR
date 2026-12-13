@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:58:05Z · Supervised rehearsal checked · Prime / integration · W02-I6, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Recovery correction 453a62a9783197fa552029be99edd75e8bd162f3 and independent review f97c77ae4e06c29cae00a20f7ed0cfa9b03f172b verified. Decision limited to the pinned local test harness.
-- Next: Publish and fetch the scoped result, then prepare a local build rehearsal. Do not merge branches.
+- 2026-12-13T07:12:01Z · Checked author handoff · Prime / integration · W03-C3, W03-C · NFR-10 / S04 (acceptance v1).
+- checkpoint/w03-ci · Two clean builds agree; Worker 1 review required. No eligible trial before independent checks.
+- Next: Synchronize the exact W03-C checkpoint, release the reservation after proof and request separate review.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -178,3 +178,42 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Recreated seven source refs independently and checked strict Git integrity. No transfer of the active task ledger, clock or privileges. Stop and reconcile before any handoff if the current independent head is unknown.
 9. The operator read passed on a fresh invocation. A stale read remained a conflict without mutating state. This is supervised evidence only, not independent infrastructure or automatic cloud recovery.
 10. Release the old read-only roles. No production, hosted Preview, branch setting or integration change. The next scope is build, provenance and private in-process inspection only.
+
+## W03-C1-integration · 2026-12-13T07:00:38Z · Local rehearsal intake
+
+1. Prime owns W03-C, Worker 1 owns W03-G, Worker 2 owns W03-V. Reviewed the exact I-03 tree, AGENTS, current decisions, W02 recovery, S04, acceptance NFR-10, verification and handoff. All three are isolated first-generation reservations.
+2. Live desk status matched its separately recorded head with six events, counting three older W02-H events. A stale read was rejected. Real identities and clocks still require operator supervision.
+3. Checkpoint branches start directly at the last verified canonical revision of each lane. No Git merges, change to main or integration, policy change, CI network job or deploy. Role files are distinct.
+4. Only this log, W03-build.md, W03-contract.md and tooling/ci/{inputs,build,test_build}.py assigned here. Worker 1 separately owns artifact gate and Worker 2 private access simulation.
+5. Revalidated acceptance v1 with optimized Python: 55 structural mutations refused, not a product pass. Source candidate stays fixed to f3ab5182dfe1de64e681cf0b9f6ae8843041031f, not the task branch.
+6. Measure all 258 input files, lock, npm offline clean install, typecheck, lint, build, inventory of 270 tests and output of 112 files. Only a successful build receipt, never a browser or project verdict.
+7. Deny an alternate revision, changed lock or code, non-clean source, incomplete steps, build error, stale artifacts, or reusing the run namespace. Check exact files before and after, keeping first failures separate.
+8. Operator supplies a new private run, pinned local Git objects and the reviewed evaluator digest. No secrets, new dependencies, app edits, live checks, arbitrary branch execution or hosted preview.
+9. Restore by using a new workspace from the verified baseline. Do not retry an uncertain result into the same namespace or overwrite previous evidence.
+10. Reviewing an artifact is not authority to release it. Real branch protection, distinct trusted identities, one private shared preview and the full product gate remain unresolved.
+
+## W03-C2-integration · 2026-12-13T07:04:22Z · First build rejected
+
+1. Prime, W03-C, NFR-10. Began with no builder present (CLI unavailable, exit 2). Git source has 258 ordinary blobs matching the reviewed package lock and tree.
+2. Froze only build.py and inputs.py for the first private invocation. Runner manifest 97a4ba607af7e40d2623cc2e73fac4e74be81be442c218b2d1f3a5fb373d4079.
+3. Command: python3 -I -B build.py REPO CACHE PRIVATE REVISION RUN RUNNER. Source came from pinned Git objects, not the selected worktree files.
+4. The first execution returned CHANGED in 12.417 s. npm reported 182 installed packages and the expected installed lock, but no stage or result was accepted.
+5. An isolated regular-file control reproduced the rejection with identical bytes. Only the access time changed on reading a file. Saved the first diagnostics privately.
+6. Recheck the file descriptor and path against device, inode, type and permissions, owner, group, link count, length and nanosecond modification and change times. Reading is not a write.
+7. Repeated the same access-time control: the frozen first version refused unchanged bytes; the replacement accepted them. Per-file digests and exact manifest checks remain mandatory.
+8. Preserve the direct program exit separately before reading diagnostic files. A missing or incomplete check remains ineligible regardless of the command exit.
+9. Started a distinct private execution with runner manifest 483773493a0629fd7c274b15f976318deb3908201bb31782b729eab072461e5b. No conclusion from a running command.
+10. Keep original integration and source refs unchanged. No shared environment, GitHub CI runner, deployment or automatic approval.
+
+## W03-C3-integration · 2026-12-13T07:12:01Z · Checked author handoff
+
+1. Prime W03-C, NFR-10. Frozen two-file runner manifest 483773493a0629fd7c274b15f976318deb3908201bb31782b729eab072461e5b, same fixed source f3ab518. Original access-time failure retained.
+2. First corrected private run completed in 98.934 s, 597364 KiB maximum child RSS. Reconciled 258 source files, package lock, all 182 installed versions with locked integrity metadata, each command and its output digests.
+3. npm ci offline, typecheck, lint, build and list succeeded. ESLint 9.39.5 warning retained. Pinned 112 files and a list of 270 cases, not 270 passes. Historical browser failures remain open.
+4. Author controls: 19/19 optimized and 19/19 normal. A real empty-content cache yielded npm ENOTCACHED and exit 1 without typecheck or result. No overwrite on replay. No secret or deployment path.
+5. Readbacks use independent private code, not the candidate modules. Summary ea05ebfeb7c8949df5a26a3cc6bb0d9d9836aedf130984b1d8788d296ea01ec5. This is not an independent reviewer verdict.
+6. Ran the documented shell block from another fresh export of all three files. Build and 19 checks passed in 105.333 s total. All 114 nonreceipt files matched the first result; only run ID differed in the receipt.
+7. The second private summary f3895c63e06a6d4e1609d4e395bdbb8668a37ebeba1719402b2a7c69d91f8aca matched the separate readback. All three contract examples matched the frozen interface.
+8. Worker 1 saw correct refusals for absent and unreviewed input, not a positive review. Reviewer needs an independent clean run and new controls before a supervised positive pairing.
+9. At inspection, main and integration were still the original demo. No hosted workflow added, identities remain local, and no account or branch controls changed. Current release remains blocked.
+10. Use this verified candidate or discard the entire run for a new one on any ambiguity. G and V still need their own reviews. Never authorize operation from an earlier receipt.
