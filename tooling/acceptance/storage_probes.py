@@ -6,7 +6,7 @@ The first mode measures this filesystem only. Never supply an unreviewed CLI.
 Use --guards-only without a destination for synthetic oracle checks (no subject).
 """
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier, Lock
+from threading import Barrier, Event, Lock
 from contextlib import closing, contextmanager, ExitStack
 from hashlib import sha256
 from pathlib import Path
@@ -333,7 +333,30 @@ class Channel:
             self.report["refused"] += int(code != 0 and not fault)
             f.write(encode(event) + b"\n")
 
-    def invoke(self, request, expected=True, *, fault=None, target=None, gate=None):
+    @contextmanager
+    def pending(self, request):
+        """Open one competing CLI. Hold its stdin until the caller observes RUNNING."""
+        ready, release, cancel = Event(), Event(), Event()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            job = pool.submit(self.invoke, request, standby=(ready, release, cancel))
+
+            def submit():
+                check(not release.is_set(), "duplicate input release")
+                release.set()
+                reply = job.result(timeout=LIMIT + 5)
+                check(reply is not None, "inconclusive: competitor input expired")
+                return reply
+
+            try:
+                check(ready.wait(timeout=LIMIT), "inconclusive: competitor did not open")
+                yield submit
+            finally:
+                if not release.is_set():
+                    cancel.set()
+                    release.set()  # EOF, never a late claim after an inconclusive observation.
+                job.result(timeout=LIMIT + 5)
+
+    def invoke(self, request, expected=True, *, fault=None, target=None, gate=None, standby=None):
         args = [*self.command, str(target or self.state)]
         if fault:
             args.extend(["--fault", fault])
@@ -343,6 +366,13 @@ class Channel:
             try:
                 if gate:
                     gate.wait(timeout=LIMIT)
+                if standby:
+                    ready, release, cancel = standby
+                    ready.set()
+                    if not release.wait(timeout=LIMIT) or cancel.is_set():
+                        proc.communicate(b"", timeout=LIMIT)
+                        check(proc.returncode != 0, "empty request accepted")
+                        return None
                 start = clock()
                 raw, err = proc.communicate(req + b"\n", timeout=LIMIT)
                 ms = (clock() - start) / 1e6
@@ -408,6 +438,50 @@ def inputs(target):
     return {f.name: digest(f.read_bytes()) for f in names}
 
 
+def window_examples(compare, good, bad):
+    prefix = [dict(seq=1, op="init")]
+    verify = dict(epoch="sample", task="A", actor="worker-1", op="verify")
+    start = dict(verify, op="verify:start", at_ms=0, seq=2)
+    rival = dict(epoch="sample", task="B", actor="worker-2", op="claim", now_ms=60_001)
+    claim = dict(rival, at_ms=60_001, seq=3)
+    finish = dict(verify, at_ms=60_001, seq=4)
+    order = [*prefix, start, claim]
+    good.append((compare, (prefix, order, verify, rival, True)))
+    local = dict(rival, now_ms=0)
+    timely, timed_out = dict(claim, now_ms=0, at_ms=0), dict(finish, at_ms=0)
+    good.append((compare, (prefix, [*prefix, start, timely, timed_out], verify, local, False)))
+    missed = [*prefix, start, dict(timed_out, seq=3), dict(timely, seq=4)]
+    bad.append((compare, (prefix, missed, verify, local, False)))
+    for wrong in (prefix, [*prefix, start], [*prefix, dict(claim, seq=2), dict(start, seq=3)],
+                  [*order, finish], [*order, dict(claim, seq=4)], [*prefix, start, finish],
+                  [*prefix, start, dict(claim, at_ms=0)], [dict(prefix[0], op="old"), start, claim]):
+        bad.append((compare, (prefix, wrong, verify, rival, True)))
+
+
+def expiry_examples(cases, good, bad):
+    expired, reset = cases["expect_expired"], cases["expect_reset"]
+    grant, fresh = dict(lease="old", generation=1), dict(lease="new", generation=2)
+    reply = dict(ok=False, error="EXPIRED")
+    row = dict(grant, state="RUNNING", expired=True, attempt=1, checkpoint="sha",
+               tested=None, evidence=None)
+    cleared = dict(row, state="READY", last_checkpoint="sha", checkpoint=None, lease=None,
+                   target=None, active_run=None)
+    held = dict(cleared, **fresh, state="CLAIMED", expired=False)
+    args = (Channel.denied_as, reply, row, grant, "sha")
+    good.extend([(expired, args), (reset, (cleared, grant, "sha")),
+                 (reset, (held, grant, "sha", fresh))])
+    for error in ("BUSY", "ACTOR", "STORAGE"):
+        bad.append((expired, (Channel.denied_as, dict(reply, error=error), row, grant, "sha")))
+    for key in ("receipt", "lease", "evidence", "outcome"):
+        bad.append((expired, (Channel.denied_as, dict(reply, **{key: "x"}), row, grant, "sha")))
+    for key in ("expired", "lease", "checkpoint", "tested", "evidence", "attempt", "generation"):
+        bad.append((expired, (Channel.denied_as, reply, dict(row, **{key: "x"}), grant, "sha")))
+    for key in ("last_checkpoint", "active_run", "lease", "tested", "target", "evidence"):
+        bad.append((reset, (dict(cleared, **{key: "old"}), grant, "sha")))
+    for grant2 in (grant, dict(fresh, generation=3), dict(fresh, lease="old")):
+        bad.append((reset, (dict(held, **grant2), grant, "sha", grant2)))
+
+
 def oracle_checks(cases):
     """Exercise helpers without modifying a ledger or inflating the real case count."""
     append, approval = cases["expect_append"], cases["expect_approval"]
@@ -436,6 +510,8 @@ def oracle_checks(cases):
     for error in ("BUSY", "REQUEST_CONFLICT"):
         good.append((Channel.denied_as, (dict(ok=False, error=error), error)))
         bad.append((Channel.denied_as, (dict(ok=False, error="ACTOR"), error)))
+    window_examples(cases["expect_window"], good, bad)
+    expiry_examples(cases, good, bad)
     for fn, args in good:
         fn(*args)
     for fn, args in bad:

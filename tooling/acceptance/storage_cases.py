@@ -441,35 +441,86 @@ def late_review(t):
           "approval not idempotent")
 
 
+def expect_window(before, after, verification, rival, expiry):
+    """Check the ordered durable effects, not which thread returned first."""
+    start = dict(verification, op="verify:start")
+    steps = [start, rival] if expiry else [start, rival, verification]
+    check(after[:len(before)] == before, "overlap prefix changed")
+    check([e["op"] for e in after[len(before):]] == [step["op"] for step in steps],
+          "inconclusive: start/competing claim/finish window not established")
+    for index, request in enumerate(steps, len(before)):
+        expect_append(after[:index], after[:index + 1], [request])
+        expected_clock = rival["now_ms"] if index > len(before) else 0
+        check(after[index]["at_ms"] == expected_clock, "overlap clock")
+
+
+def expect_expired(deny, answer, task_row, grant, sha):
+    deny(answer, "EXPIRED")
+    check(not {"outcome", "evidence", "sha"} & answer.keys(), "denial provided result")
+    check(task_row["state"] == "RUNNING" and task_row["expired"] is True and
+          task_row["lease"] == grant["lease"] and task_row["generation"] == grant["generation"]
+          and task_row["attempt"] == 1 and task_row["checkpoint"] == sha and
+          task_row["tested"] is None and task_row["evidence"] is None, "late result active")
+
+
+def expect_reset(task_row, grant, sha, fresh=None):
+    check(task_row["last_checkpoint"] == sha and task_row["attempt"] == 1 and
+          all(task_row[key] is None for key in ("active_run", "target", "checkpoint",
+                                                "tested", "evidence")), "active result inherited")
+    if fresh is None:
+        check(task_row["state"] == "READY" and task_row["lease"] is None and
+              task_row["generation"] == grant["generation"], "not reconciled")
+    else:
+        check(task_row["state"] == "CLAIMED" and not task_row["expired"] and fresh["lease"] and
+              task_row["lease"] == fresh["lease"] != grant["lease"] and
+              task_row["generation"] == fresh["generation"] == grant["generation"] + 1,
+              "reissue not exactly once")
+
+
+def finish_expiry(t, grant, sha, after):
+    reconcile = t.command_for(grant, "reconcile", PRIME, observed="isolated")
+    t.invoke(reconcile)
+    recovered = t.history()
+    expect_append(after, recovered, [reconcile])
+    expect_reset(t.snapshot(), grant, sha)
+    claim = t.claim()
+    fresh = t.invoke(claim)
+    expect_append(recovered, t.history(), [claim])
+    expect_reset(t.snapshot(), grant, sha, fresh)
+
+
 def running(t, expiry=False):
-    """Require observed overlap, not an inferred latency limit or polling success."""
+    """The observer reduces scheduling noise; only the recorded order can prove overlap."""
     t.init(task(), task("B", REVIEWER))
     grant, sha = t.staged()
     verification = t.command_for(grant, "verify", sha=sha)
-    seen = False
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        job = pool.submit(t.invoke, verification, not expiry, fault="timeout")
-        for _ in range(8):
-            if job.done():
-                break
-            if t.snapshot()["state"] == "RUNNING":
-                seen = True
-                t.invoke(dict(t.claim("B", REVIEWER), now_ms=60_001 if expiry else 0))
-                break
-        answer = job.result(timeout=LIMIT)
+    rival = dict(t.claim("B", REVIEWER), now_ms=60_001 if expiry else 0)
+    competitor = None
+    with t.transport.pending(rival) as submit:
+        before = t.history()
+        check([e["op"] for e in before] == ["init", "plan", "claim", "checkpoint"],
+              "unexpected history before verification")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            job = pool.submit(t.invoke, verification, None, fault="timeout")
+            for _ in range(8):
+                if job.done():
+                    break
+                if t.snapshot()["state"] == "RUNNING":
+                    competitor = submit()
+                    break
+            answer = job.result(timeout=LIMIT)
+    after = t.history()
+    check(competitor is not None, "inconclusive: missed RUNNING; no competing claim sent")
+    expect_window(before, after, verification, rival, expiry)
+    b = t.snapshot("B")
+    check(b["state"] == "CLAIMED" and b["lease"] == competitor["lease"] and
+          b["generation"] == competitor["generation"], "competing claim mismatch")
     if expiry:
-        check(seen and not answer["ok"] and t.snapshot()["expired"] and
-              t.snapshot()["evidence"] is None, "late verification accepted")
-        t.invoke(t.command_for(grant, "reconcile", PRIME, observed="isolated"))
-        check(t.invoke(t.claim())["generation"] > grant["generation"], "reissue after expiry")
-        return
-    check(answer["outcome"] == "TIMEOUT", "timeout not observed")
-    events = t.history()
-    b = [i for i, event in enumerate(events) if event["op"] == "claim" and event["task"] == "B"]
-    check(seen and len(b) == 1 and any(e["task"] == "A" for e in events[b[0]+1:]),
-          "inconclusive: no independent claim captured inside RUNNING window")
-    check(t.snapshot()["state"] == "RETRY" and t.snapshot("B")["state"] == "CLAIMED",
-          "overlap changed task")
+        expect_expired(t.transport.denied_as, answer, t.snapshot(), grant, sha)
+        finish_expiry(t, grant, sha, after)
+    else:
+        check(answer["ok"] and answer["outcome"] == "TIMEOUT" and
+              t.snapshot()["state"] == "RETRY", "timeout not observed")
 
 
 def orphan(t):
