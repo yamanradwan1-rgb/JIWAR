@@ -1,3 +1,5 @@
+import jsQR from 'jsqr';
+import type { RoomCardViewV1 } from '../../packages/contracts/src/room-card.ts';
 import { randomUUID } from 'node:crypto';
 import type { ReceptionViewV1 } from '../../packages/contracts/src/stays.ts';
 import assert from 'node:assert/strict';
@@ -23,7 +25,7 @@ const publish={kind:'publish',expectedRevision:0,profile};
 type Reply={status:number;view:unknown;cleared:boolean};
 type Options={method?:string;headers?:Record<string,string>;raw?:string};
 type Post=(route:string,body:unknown,cookie?:string,options?:Options)=>Promise<Reply>;
-async function loopback(runtime:Pool,body:(post:Post)=>Promise<void>) {
+async function loopback(runtime:Pool,body:(post:Post,origin:string)=>Promise<void>) {
   const tls=await certificate();
   const server=createServer(tls);
   server.listen(0,host);
@@ -47,7 +49,7 @@ async function loopback(runtime:Pool,body:(post:Post)=>Promise<void>) {
     const cleared=response.headers['set-cookie']?.[0]?.includes('Max-Age=0')??false;
     return {status:response.statusCode!,view:raw?JSON.parse(raw):null,cleared};
   };
-  try {await body(post);}
+  try {await body(post,origin);}
   finally {await new Promise<void>(resolve=>server.close(()=>resolve()));}
 }
 
@@ -131,6 +133,59 @@ test('reception needs its own live grant, reconciles repeats, and returns a loca
       assert.deepEqual(await send(register),{kind:'denied'});
       assert.deepEqual(await send({kind:'read',label:'106'}),{kind:'denied'});
       assert.equal((await admin.query('SELECT * FROM jiwar.reception_events')).rowCount,1);
+    });
+  });
+});
+
+test('room card encodes only an authorized current public locator, never proof, and rotation blocks reprinting an obsolete code',async()=>{
+  await withDatabase(async({admin,issuer,runtime})=>{
+    await admin.query(`INSERT INTO jiwar.organizations VALUES ('sea');
+      INSERT INTO jiwar.properties VALUES ('sea','resort','Asia/Amman')`);
+    const clerk=await staff(admin,issuer), office=await staff(admin,issuer);
+    await admin.query(`INSERT INTO jiwar.staff_grants(org_id,property_id,department_id,subject_id,revision,active,
+      valid_from_ms,valid_until_ms,shift_from_ms,shift_until_ms,can_manage_stays)
+      VALUES ('sea','resort','reception',$1,1,true,0,9999999999999,0,9999999999999,true)`,[clerk.id]);
+    await loopback(runtime,async (post,origin)=>{
+      const send=async(body:unknown)=>(await post('reception',body,clerk.cookie)).view;
+      assert.deepEqual(await send({kind:'register',label:'D-7',operationId:randomUUID()}),{kind:'changed',revision:1});
+      let prior='';
+      for(let revision=1;revision<=2;revision++) {
+        const result=await send({kind:'read',label:'D-7'}) as ReceptionViewV1;
+        assert.ok(result.kind==='room');
+        const {label,roomId,locator}=result.room;
+        const body={label,revision,locator};
+        assert.deepEqual((await post('room-code',body,office.cookie)).view,{kind:'denied'});
+        assert.deepEqual((await post('room-code',{...body,identity:'not used'},clerk.cookie)).view,{kind:'invalid'});
+        const response=await post('room-code',body,clerk.cookie);
+        assert.equal(response.status,200);
+        const card=response.view as RoomCardViewV1;
+        assert.ok(card.kind==='card');
+        assert.deepEqual(Object.keys(card).sort(),['href','kind','rows']);
+        assert.equal(card.href,origin+'/guest/room/'+locator);
+        assert.notEqual(card.href,prior);
+        prior=card.href;
+        const size=card.rows.length;
+        assert.ok(size>=29 && size<=185);
+        const scale=6,width=size*scale;
+        const rgba=new Uint8ClampedArray(width*width*4).fill(255);
+        for(const [y,row] of card.rows.entries()){
+          assert.ok(/^[01]+$/.test(row) && row.length===size && row.startsWith('0000') && row.endsWith('0000'));
+          if(y<4||y>=size-4) assert.equal(row.includes('1'),false);
+          for(let x=0;x<size;x++) if(row[x]==='1') {
+            for(let i=0;i<scale;i++)for(let j=0;j<scale;j++){
+              const index=((y*scale+i)*width+x*scale+j)*4;
+              rgba.fill(0,index,index+3);
+            }
+          }
+        }
+        assert.equal(jsQR(rgba,width,width)?.data,card.href);
+        if(revision===1){
+          assert.deepEqual(await send({kind:'rotate',roomId,expectedRevision:1,operationId:randomUUID()}),
+            {kind:'changed',revision:2});
+          assert.deepEqual((await post('room-code',body,clerk.cookie)).view,{kind:'conflict'});
+        }
+      }
+      assert.equal((await admin.query('SELECT * FROM jiwar.reception_events')).rowCount,2);
     });
   });
 });

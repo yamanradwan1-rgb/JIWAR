@@ -1,3 +1,5 @@
+import { roomCode } from './room-code.ts';
+import type { RoomCardViewV1 } from '../../packages/contracts/src/room-card.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { TLSSocket } from 'node:tls';
 import { Buffer } from 'node:buffer';
@@ -12,6 +14,7 @@ import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
 const sessionPath='/api/v1/staff/session';
+const cardPath='/api/v1/staff/room-code';
 const receptionPath='/api/v1/staff/reception';
 const propertyPath='/api/v1/staff/property';
 const cookieName='__Host-jiwar-staff';
@@ -77,7 +80,7 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    if(req.url!==sessionPath && req.url!==propertyPath && req.url!==receptionPath) return stop(res,404);
+    if(req.url!==sessionPath && req.url!==propertyPath && req.url!==receptionPath && req.url!==cardPath) return stop(res,404);
     if(req.method!=='POST') return stop(res,405);
     if(!(req.socket instanceof TLSSocket) || req.headers.host!==expected.host || req.headers.origin!==origin ||
         (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')) return stop(res,403);
@@ -87,12 +90,15 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:SessionViewV1|PropertyViewV1|ReceptionViewV1;
+    let view:SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1;
     if(req.url===sessionPath) {
       if(Object.keys(data).length!==1 || (data.action!=='inspect' && data.action!=='sign_out')) return stop(res,400);
       view=data.action==='inspect' ? await inspectSession(runtime,handle,'staff',true) : await endSession(runtime,handle,'staff');
       // A stale inspection must never clear a newer sign-in. Clear only on confirmed sign-out.
       if(data.action==='sign_out' && view.kind==='signed_out') res.setHeader('Set-Cookie',cookieName+'=; Max-Age=0'+attributes);
+    } else if(req.url===cardPath) {
+      try { view=await roomCode(runtime,scope,handle,origin,data); }
+      catch { view={kind:'unavailable'}; }
     } else {
       try {
         view=req.url===receptionPath ? await reception(runtime,handle,scope,data) : await propertyAction(runtime,scope,handle,data);
