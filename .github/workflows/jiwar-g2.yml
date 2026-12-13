@@ -8,6 +8,7 @@ on:
       - '.github/workflows/jiwar-g2.yml'
       - 'src/**'
       - 'modules/**'
+      - 'database/**'
       - 'packages/**'
       - 'apps/**'
       - 'tooling/**'
@@ -55,6 +56,36 @@ jobs:
       - run: npm run lint
       - run: npm run test:boundaries
       - run: npm run test:contracts
+      - name: Test disposable PostgreSQL 17 clusters without external networking
+        timeout-minutes: 7
+        run: |
+          set -eu
+          # Official postgres:17.12-bookworm, linux/amd64. No credentials, socket or runner environment passed through.
+          image='postgres@sha256:c7a16500f728a9c09731e772f228ee7a29615585e8019772f05b620522f62d03'
+          lab="$(mktemp -d "$RUNNER_TEMP/jiwar-pg.XXXXXXXX")"
+          mkdir -p "$lab/tests"
+          cp -R -- database modules packages package.json node_modules "$lab/"
+          cp -R -- tests/integration "$lab/tests/"
+          if test -d apps/api; then mkdir "$lab/apps"; cp -R -- apps/api "$lab/apps/"; fi
+          chmod -R a+rX "$lab"
+          docker run --rm --network none --read-only --user postgres --cap-drop ALL \
+            --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=512m \
+            --mount type=bind,src="$lab",dst=/work,readonly \
+            --mount type=bind,src="$(command -v node)",dst=/usr/local/bin/node,readonly \
+            --workdir /work --env JIWAR_PG_BIN=/usr/lib/postgresql/17/bin \
+            --entrypoint /bin/sh "$image" -eu -c '
+              test "$(node -v)" = v24.24.0
+              "$JIWAR_PG_BIN/postgres" --version | grep -F "(PostgreSQL) 17.12"
+              openssl version
+              rc=0
+              node --test --test-reporter=tap --test-concurrency=1 tests/integration/*.test.ts >/tmp/pg.tap || rc=$?
+              grep -E "^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )" /tmp/pg.tap
+              test "$rc" = 0
+              grep -Eq "^# pass [1-9][0-9]*$" /tmp/pg.tap
+              for count in fail cancelled skipped todo; do
+                grep -Fxq "# $count 0" /tmp/pg.tap
+              done
+            '
       - run: npm run build
       - name: Confirm application entry point and unchanged lock
         run: |
