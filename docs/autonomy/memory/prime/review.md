@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:26:23Z · Storage audit verified; client proof blocked · Prime / review · W00-I-R2, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Worker 1 W00-TOOLS 6a3f02a; canonical 06b403e.
-- Next: Verify the remaining browser inventory and its first-run classifications.
+- 2026-12-13T03:39:49Z · First browser inventory verified, not a passing suite · Prime / review · W00-I-R3, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Worker 2 source 707863d; canonical 74c15fb. All first-run IDs reconciled.
+- Next: Preserve all first outcomes, then inspect process-isolated repeats, compiled-build comparison and responsive sample.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -48,3 +48,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No preview. Restore from the archived source and newly authenticated packages, never by attaching to retained service state.
 9. Independent PostgreSQL clients, session checkout, privilege separation, contention and crash recovery still need a permitted test service. Do not treat standalone mode as equivalent.
 10. Return to Worker 2 browser evidence while retaining W00-I. Verify the 270-case inventory and distinguish first outcomes from all supplemental attempts.
+
+## W00-I-R3-review · 2026-12-13T03:39:49Z · First browser inventory verified, not a passing suite
+
+1. Resumed W00-I review after the source inventory. Read actual test definitions, previous evidence, the browser launcher and raw results for f3ab518, not just the author summary.
+2. Verify 270 test identities, one outcome per case, original artifacts and causes. No author judgment accepted in place of trace and screenshot checks.
+3. Read Worker 2 W00-FE-WIP2, private JSON and 33 trace archives. Reconciliation code and screenshots remain private. No modifications to tests, timeouts, media or project settings.
+4. Group launch blocks separately from failures after entering the test body. Preserve single-process repeats as diagnostics, not retroactive baseline passes.
+5. Independent tuple check of case ID, source path, line, column and title against the original discovery. Exactly 270 attempts, 237 passed, 29 failed and 4 timedOut overall, no skips/retries. Preserved 33 traces, 21 failure screenshots and 377 legacy PNG files.
+6. Of 33 unexpected outcomes, 12 did not launch, 10 failed image requirements, 11 timed out or exceeded assertion deadlines. Initial private classifier missed the 390px mobile pool candidate; checked the actual srcSet, source line 34 and trace, then included both variants. All dispositions match the author.
+7. Raw report 71483937e3dd69c649cbe1fc501a5d63ba22c6b981e645847740b8cf667a38e1. Reviewed the 320px showcase and Arabic menu, 390px Arabic cashier and English towel confirmation, and Arabic dark hotel request view. Confirmed missing hero, split English word, sample-only success and wrapped property name.
+8. Keep the original media requirement red. Test artifacts do not belong in public Git. No preview or deploy. Recreate the source from f3ab518 and use an independent build/output directory for any diagnostic.
+9. The historical photo references returned status 200 with an HTML payload, not WebP. A passing empty manifest check supplies no evidence of photo rights. A fixed bar in a full-page screenshot does not establish a live obstruction.
+10. Retain W00-I. Compare any repeated non-photo failures against the exact build with a separate single worker, then verify the static surface and browser matrix.

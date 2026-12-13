@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:26:23Z · Six checkpoints verified · Prime / operations · W00-I-O2, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Private branch ledger reconciled against six canonical objects and remote-tracking refs.
-- Next: Carry forward verified commit and tested-tree pairs for the ongoing browser run.
+- 2026-12-13T03:40:45Z · Nine checkpoints verified · Prime / operations · W00-I-O3, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Canonical integrated 1ceb91c, frontend 74c15fb, backend f7d4675.
+- Next: Verify the combined record as another isolated checkpoint before the supplemental handoff.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -66,3 +66,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No new deployment, site, protected-branch change, business data or active database. Main and integration remain at f3ab518. Preserve the baseline bundle independently of working directories.
 9. This checks remote Git durability of the sanitized checkpoint only. Host loss recovery of private evidence is still unverified and belongs to S01.
 10. Retain exclusive synchronization through W00-I. Before each next advance compare live branches again, including any unexpected external updates.
+
+## W00-I-O3-operations · 2026-12-13T03:40:45Z · Nine checkpoints verified
+
+1. Reconciled references after the combined rebuild. Read-only inspection and GitHub synchronization only; no repository settings change authorized.
+2. Check owner, repository visibility, Pages, current heads and both source trees immediately before each publication; require zero active workflow/deployment links.
+3. The operational journal remains private. Each canonical object and the local working SHA share one tree; no personal data in any new content.
+4. Three GitHub deployment-related endpoints were unavailable to the narrow connector read tool. Used the public repository metadata API to verify workflows, environments and deployment counts directly.
+5. Public API preflights at 03:30:50Z, 03:37:17Z and 03:38:52Z returned zero for all three. Owner confirmation covers external integration and task-branch deployment wiring. No GitHub Pages site detected.
+6. No force, deletion or overwrite. Branch-specific compare-and-set and a separate native fetch reproduced each canonical commit and its intended local tree.
+7. W00-I-WIP2 at 03:31:43Z: 1ceb91caf558a0c5c544a4dae26a442d63318fa9; W00-FE-WIP2 at 03:38:19Z: 74c15fb44f8933e0b64d19e2326dd96615adafea; W00-I-A-R at 03:39:40Z: f7d4675a04c00cb908c7ae8c7829e5112474868e.
+8. Main and integration still match f3ab518. The checkpoint/w00-integrated branch is not the integration branch. No hosted preview or production transaction.
+9. W03 protection and private runtime durability remain separate requirements. Remote source evidence alone does not establish either.
+10. Preserve these references and restore from the verified canonical tip in any future clean worktree. Continue oldest checkpoint first.

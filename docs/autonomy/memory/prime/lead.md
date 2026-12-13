@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:20:14Z · InProgress · Prime / lead · W00-I-L1, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · At bbdac61; W00-P and W00-BE reviewed, W00-FE WIP and W00-TOOLS active.
-- Next: Inspect the remaining browser evidence and isolated runtime provenance before W00 closure.
+- 2026-12-13T03:33:59Z · Source and regression reconciliation continuing · Prime / lead · W00-I-L2, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · 7a008dc, canonical 1ceb91c. W00-TOOLS received; W00-FE browser run still active.
+- Next: Audit source coupling and independently reconcile all first outcomes. No implementation or W01 promotion.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -53,3 +53,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No preview or main/integration merge. Retain all immutable checkpoint refs for recovery.
 9. No legal or financial authority inferred from demo behavior. Source baseline is verified but independent runtime persistence, UI coverage and future capacity remain unproven.
 10. Next: classify first-run failures, complete the runtime audit and cross-check integrated evidence. Keep assignments until explicit handoff.
+
+## W00-I-L2-lead · 2026-12-13T03:33:59Z · Source and regression reconciliation continuing
+
+1. Reviewed the W00 assignment, agency boundaries, decisions, requirements, original PRD and current role queue. Reconciled the clean integrated branch and verified local recovery bundle.
+2. Prime retains one W00-I reservation covering its own records, shared W00 evidence, status and S02. No partner file ownership was taken.
+3. Worker 1 completed W00-BE, reviewed W00-P, handed over W00-TOOLS and prepared official references privately. Worker 2 records the unchanged full browser matrix on its own export.
+4. Hold the standalone surface crawl until Worker 2's controlled browser repeats finish. Reuse the locked toolchain for a lightweight source graph and count module edges instead of assuming a clean architecture from a passing compile.
+5. Fresh git diff confirms zero changes between 7a008dc and the published 1ceb91c. Tool evidence reviewed. Original 270 titles and positions reconcile to 270 unique IDs provided by Worker 2.
+6. Two historical standalone audit programs lack their original JSON baselines, Edge is unavailable, and the customer-domain reference collector is outside scope. Do not recreate historical inputs from current results.
+7. Worker 2 will independently review Prime's integrated evidence. Prime verifies frontend results directly against all original identifiers and preserves failures, without accepting its own consolidation.
+8. Checkpoint W00-I-WIP2 fetched at 03:31:43Z: 1ceb91caf558a0c5c544a4dae26a442d63318fa9, tree 71fbdc529dde72c8868a5ba4fb5255adb8f87200. Recovery by verified Git tree, no preview changes.
+9. The lack of a supported PostgreSQL service remains separate from the static analysis and browser inventory. No test thresholds changed.
+10. Continue the W00-I architecture portion with the Prime architecture record, then return to W00-I review. No additional implementation lane begins.

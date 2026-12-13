@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 
 ## Current handoff
 
-- 2026-12-13T03:14:03Z • W00-FE • worker-2/frontend • in progress. FR-01…28 baseline coverage only (S02, S03, S08, S10, S14, S15, S19). No product acceptance.
-- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Prime holds integration and review; manual ownership until handoff, no automated lease.
-- Next: Verify actual visuals, accessibility and the towel/locale behavior on the canonical production-format build.
+- 2026-12-13T03:36:34Z • W00-FE • worker-2/frontend • in progress. FR-01…28 baseline coverage only (S02, S03, S08, S10, S14, S15, S19). No product acceptance.
+- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `a783288fde1a849c9f4ea90a1589931502359335`. Prime holds integration and review; manual ownership until handoff, no automated lease.
+- Next: Use the 112-file canonical build for the separate native/frame, color, locale and focus sample. Inspect live occlusion before classifying fixed-bar screenshots.
 
 ## W00-FE-FRONTEND-01 • 2026-12-13T03:04:36Z • accepted from Prime
 
@@ -48,3 +48,42 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 8. WIP-1 is local for Prime to synchronize. No Preview, no database and no deployment; use the unmodified source fingerprint above for recovery.
 9. A working browser smoke test does not prove application acceptance, physical device behavior or long-term artifact retention.
 10. Verify actual visuals, accessibility and the towel/locale behavior on the canonical production-format build. Keep the task assigned until final review.
+
+## W00-FE-FRONTEND-04 • 2026-12-13T03:19:07Z • resume and review
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`; resumed at clean WIP-1 above. Base unchanged. Prime retained responsibility for review.
+2. Re-read AGENTS.md, decisions, status, handoff, role records, roadmap, requirements, verification, safety and relevant study cards. Rechecked visual sampling targets, build digest, selected browser engines and the read-only scope for early study research.
+3. Only assigned role notes at this step. The WIP report and tracked application, config and test sources remain unchanged.
+4. W00-FE remains the sole reservation. Prime permits private read-only study research while tests run; this does not open W01 or authorize any hosting.
+5. `git status --short --branch`, `git rev-parse HEAD` and a relative link check passed. Correction to entry 03: WIP-1 has **32**, not 30, relative link occurrences: 24 in the report and 4 in each role record. All resolve.
+6. The original 270-case run remains active. No new run, final totals or first-run reclassification yet.
+7. Prime independently checked the route inventory, fallback browser hash and discovery digest and flagged the count above. This is preliminary review only.
+8. No shared Preview, publication or mutable server data. Recover at WIP-1; retain first-run evidence privately.
+9. Remote synchronization is Prime's responsibility. No assumptions about CI, durable storage, licensing, device validation or operational behavior.
+10. Compare actual browser UI and interactions from the canonical output without changing the underlying tests. Return the result to Prime; keep this reservation until review.
+
+## W00-FE-FRONTEND-05 • 2026-12-13T03:31:50Z • characterization in progress
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`, after WIP-1, same audited base.
+2. Reviewed the original browser screenshots for native Arabic dark dining at 320 px, Arabic cashier at 390 px, Arabic dark hotel requests and framed guest home, English mobile towel confirmation and the English 320 px showcase.
+3. Updated [the report](../../evidence/W00-frontend.md) and both role records, still uncommitted. Research notes for future study assignments remain private and non-authoritative.
+4. Recorded fallback contrast, word break, phone header and receipt observations; distinguish fixed bar capture from live focus obstruction. Measured file sizes across the 112 canonical dist files with Python gzip level 6.
+5. `npm ci --offline --no-audit --no-fund` in two new disposable exports installed 182 packages each. Both matched 258/258 source blob IDs and the previous 270-case list digest. JSON discovery supplied 270 unique name/ID pairs. Loopback browser smoke verified Chromium 158.0.8127.0 without the hide-scrollbars flag.
+6. Broken hero and dark secondary fallback are visible at 320 px. Missing approved assets remain the pre-existing dependency. No comparison against an earlier adequate screenshot set exists.
+7. Prime reserved the separate link census and reported unchanged build and discovery hashes on the combined docs tree. This is neither suite acceptance nor an independent review of the final report.
+8. No shared Preview or operational data. Recover at WIP-1, verify the original run has finished before another launch on the same port.
+9. Shared host load varies. Do not merge or discard first-run failures after a repeat; no real-device, historical or cloud CI acceptance.
+10. Sample eleven viewports on each of six primary destinations in Chromium and two on the supplemental routes, then verify the independent-context towel flow and focus. Prime reviews. Keep assignment until handoff.
+
+## W00-FE-FRONTEND-06 • 2026-12-13T03:36:34Z • WIP-2
+
+1. Worker 2 / frontend, W00-FE v1 on `checkpoint/w00-frontend`. WIP-1 anchor above; original application SHA unchanged.
+2. Reconciled all 16 specs and 270 unique names, IDs and line numbers with the original discovery, including direct reads of the three photo failure locations and the scrollbar launch override.
+3. Updated [the report](../../evidence/W00-frontend.md) and role records only. The original exported application still matches 258/258 source blobs.
+4. Separate runner dispositions from failure causes. The reduced-motion case fails on the initial showcase image assertion, so is a photo failure, not proof that reduced motion is broken.
+5. Run-01, command in report, 03:08:05–03:35:50Z, 1,661.7 s runner duration, exit 1. **270 attempted, 237 passed, 33 unexpected, 0 skipped, 0 retried.** Of these 258 entered test bodies, with 21 failures; 12 blocked at launch.
+6. Inspected all 33 original failure traces. Ten image/decode failures matched HTML responses for absent private media; six test and five assertion deadlines are separate. Preserved 21 runner screenshots and 377 legacy PNGs privately. Raw report SHA-256 `71483937e3dd69c649cbe1fc501a5d63ba22c6b981e645847740b8cf667a38e1`.
+7. Sent classification and evidence references for Prime's verification. No new regression inferred and no independent sign-off yet.
+8. WIP-2 is for Prime to synchronize. No changes to Preview, deployment or product. Recover from the original SHA with separate clean exports and verify IDs before comparing.
+9. Run-02 started at 03:36:04Z with one process; run-03 and supplemental coverage pending. Do not add a repeat to the discovery denominator or represent the original as passing.
+10. Use the 112-file canonical build for the separate native/frame, color, locale and focus sample. Inspect live occlusion before classifying fixed-bar screenshots. Keep manual reservation until handoff.

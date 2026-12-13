@@ -12,6 +12,7 @@ together: discovery and planning are not product verification.
 | W00-BE | Worker 1 → Prime | checkpoint/w00-backend; worker-1 records and W00-backend report/probes only | Same source; trace rules, data, pricing, isolation, consistency and dependency gaps. Probes are not green production tests. |
 | W00-FE | Worker 2 → Prime | checkpoint/w00-frontend; worker-2 records and W00-frontend report only | Same source; actual browser results with first failures, separate asset diagnosis, route/RTL/theme/accessibility audit. No changes to tests or product. |
 | W00-TOOLS | Worker 1 → Prime | checkpoint/w00-backend; worker-1 operations and W00-tools only | After W00-P review. Verify isolated PostgreSQL availability and clean restart without system changes, real data or business schema. |
+| W00-I-A-R | Worker 1 → Prime | checkpoint/w00-backend; worker-1 review only | Reproduce the [source graph](W00-architecture.md) with another parser, include Vite glob matches, detect input drift and distinguish type-only cycles. |
 | W00-I | Prime → Worker 2 | checkpoint/w00-integrated; reviewed W00 tips, shared evidence/status and S02 only | Three reports, exact source reconciliation, independent review, closure or explicit blockers and verified checkpoint. |
 
 ## Next eligible queue
@@ -21,6 +22,9 @@ exclusive: Prime S01–03, S05, S08, S18, S20, S22–23; Worker 1 S06–07, S09,
 S16–17, S21; Worker 2 S04, S10, S14–15, S19. Worker 1 reviews Prime, Worker 2 reviews
 Worker 1, Prime reviews Worker 2. Each lane stays on its own new branch.
 Prime owns FR/NFR traceability, evidence links, conflict decisions, and shared indexes.
+Reserve S24 for the newly confirmed conflict between the historical no-write
+simulation test and the operational stored-receipt requirement. Keep both sets
+of expectations verifiable and prevent deployment of a simulated fallback.
 Include positive, negative, concurrency and recovery criteria, official sources, case
 studies and explicit deferrals. W01 cannot convert a plan into a completed experiment.
 

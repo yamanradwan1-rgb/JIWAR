@@ -150,8 +150,117 @@ CI=1 PLAYWRIGHT_JSON_OUTPUT_NAME="$RUN/report.json" npm run test:e2e -- \
 The ordinary Vite server binds strictly to loopback. Retain traces,
 screenshots and original failures privately. No shared Preview or deployment.
 
-### First-run status
+### Scope of the browser inventory
 
-In progress. Do not infer a pass count or classify all failures as missing
-photography. Reconcile the final JSON against discovery and the individual
-failure traces before closing W00-FE.
+Every discovered case is in [tests/e2e](../../../tests/e2e). In particular,
+`phase01.spec.ts` contains 44 English and 15 Arabic desktop routes, 24
+secondary desktop checks, 35 narrow routes, 45 responsive checks and 2
+shared behavior checks. A test can inspect many routes or both languages;
+the count is **cases**, not pages, state permutations or unique screenshots.
+The four local-store tests run in a browser. There is no separate unit,
+database-backed integration or operational journey suite in this baseline.
+
+The five standalone utilities do not add cases to the Playwright total:
+
+- `guest-device-audit.mjs` and `presentation-audit.mjs` read historical
+  crawl files absent here. The latter requires 241 original routes and
+  101 original framed routes. Do not regenerate a supposed baseline
+  from the version under test.
+- `surface-audit.mjs` is a separate breadth-first link census. A new crawl
+  cannot certify historical parity or reach states that require input.
+- `inspect-layout.mjs` selects Microsoft Edge, not available here.
+  `reference-review.mjs` targets an external presentation, outside this
+  local baseline. Neither was used to claim a pass.
+
+### Visual checks and asset footprint
+
+In the first run, a 320 px English showcase screenshot shows the broken
+hero image and a dark-on-dark fallback in the property thumbnail. The
+three-column gift shortcut breaks “occasions” mid-word. This remains a
+layout issue even when the document itself has no horizontal overflow.
+At 320 px in Arabic dark mode, the guest menu header wraps the property
+name onto three lines. The full-page screenshot also contains the fixed
+bottom bar in mid-capture; that artifact alone cannot prove a blocked
+control. Verify live keyboard and touch reachability before changing it.
+
+On the Arabic 390 px cashier screen, the reference remains left-to-right
+inside a right-to-left form; the sample disclosure distinguishes review
+from actual redemption. In the English mobile towel confirmation, the
+success icon sits above a disclosure that **nothing was sent**. Keep the
+distinction explicit in demo mode and reserve operational success for a
+server receipt. Arabic dark staff screens show the request tab, filters
+and empty state. The framed Arabic guest campaign and its hotel context
+are separate from the native staff layout.
+
+The 112-file build from Prime was checked against its manifest before
+measurement. All 35 JavaScript chunks total 968,322 bytes (294,132 bytes
+compressed separately with gzip level 6), the entry chunk 323,686
+(103,661); all eight CSS files total 253,777 (47,476). The variable
+Alexandria font is 126,424 bytes. These are **file sizes**, not initial
+network transfer, cold-start performance or field measurements.
+
+### Full suite, unchanged test sources: run-01
+
+The runner attempted all **270** cases in 1,661.7 s and returned a nonzero
+exit status: **237 passed, 33 unexpected, 0 skipped and 0 retried**.
+Of these, **258 reached the test body** (237 passed and 21 failed). The
+other 12 failed during browser launch and are counted as environment-blocked
+rather than executed assertions. This is one run, not a union of reruns.
+All 270 unique IDs, titles and source lines matched discovery. Playwright
+classified 29 unexpected outcomes as `failed` and four as `timedOut`.
+The failure analysis below uses the actual error messages and traces;
+a case that reports a timeout can still receive the runner label `failed`.
+
+The following rows partition the original run. Spec names omit `.spec.ts`.
+The last three numeric columns are disjoint and sum to the 33 unexpected
+outcomes.
+
+| Spec | Cases | Pass | Photo | Other failure | Launch blocked | What it covers |
+|---|---:|---:|---:|---:|---:|---|
+| `brand-identity` | 7 | 6 | 0 | 1 | 0 | Asset hashes and geometry, typography, palette and clearance |
+| `catalog-consistency` | 4 | 3 | 0 | 1 | 0 | Gift catalog parity, voucher eligibility and unavailable services |
+| `demo-launcher-slot` | 1 | 0 | 0 | 1 | 0 | Single top-bar launcher and narrow layout |
+| `foundation` | 1 | 1 | 0 | 0 | 0 | Guest and staff composition, direction and dialogs |
+| `guest-device` | 20 | 17 | 0 | 3 | 0 | Real iframe rendering, native fallback, state, drafts, history, dialogs and motion |
+| `guest-scrollbar` | 12 | 0 | 0 | 0 | 12 | 25 routes in each mode, theme/locale scroll, keyboard, touch and cleanup |
+| `hotel-photos` | 3 | 1 | 2 | 0 | 0 | Manifest integrity and hero/guide decode requirements |
+| `journeys` | 7 | 6 | 0 | 1 | 0 | Simulated QR, service confirmation, vouchers, cashier, tracking and reset |
+| `legal-footer` | 8 | 7 | 0 | 1 | 0 | Legal links, obsolete controls, locale, width and palette |
+| `modal-focus` | 2 | 2 | 0 | 0 | 0 | Dialog dismissal, restoration and drawer transitions |
+| `phase01` | 165 | 156 | 8 | 1 | 0 | Route rendering, responsive layout, navigation and reduced motion |
+| `phase02-journeys` | 7 | 7 | 0 | 0 | 0 | Hotel dining, campaigns, pricing review, service points and local fulfillment |
+| `phase02-store` | 4 | 3 | 0 | 1 | 0 | Local eligibility, snapshots, duplication, delivery, status and reset |
+| `presentation-experience` | 20 | 19 | 0 | 1 | 0 | Navigation, device, compact arrival, vouchers, inspection and keyboard |
+| `removed-experience` | 6 | 6 | 0 | 0 | 0 | Six presentation destinations; obsolete persona absent |
+| `theme` | 3 | 3 | 0 | 0 | 0 | Persistence, frame inheritance and phone controls |
+
+- **10 photo failures.** The two [hotel photo cases](../../../tests/e2e/hotel-photos.spec.ts)
+  fail at line 34, before reaching the guide assertions. Another 8
+  [Phase 01](../../../tests/e2e/phase01.spec.ts) showcase cases fail on the
+  broken loaded image list (2 desktop cases, 5 responsive widths and 1 reduced-motion case).
+  Each failure has a matching network trace. Vite returned HTTP 200 with
+  **HTML**, not WebP data. A status-only check would miss it. Do not map
+  all 21 absent assets to 21 failed tests.
+- **11 other timeouts:** 6 test deadlines and 5 assertion deadlines.
+  These are not attributed to missing images. Other jobs overlapped the
+  run on this host; that is not proof of the cause. Test duration is not
+  a measure of guest-facing latency.
+- **12 environment blocks.** [The scrollbar spec](../../../tests/e2e/guest-scrollbar.spec.ts)
+  replaces launch options to remove the browser's default hidden-scrollbar
+  flag. This superseded the fallback executable, so all twelve launches
+  looked for the absent pinned shell. No scrollbar assertion ran in this
+  pass.
+- **Evidence:** 33 original failure traces, 21 runner failure screenshots
+  and 377 separately generated legacy PNG files retained privately.
+  Original JSON report SHA-256:
+  `71483937e3dd69c649cbe1fc501a5d63ba22c6b981e645847740b8cf667a38e1`.
+  There is no earlier comparable full cloud run here to establish which
+  defects, if any, are new. The baseline has unresolved failures.
+
+### Follow-up status
+
+Run-02 is rechecking the 21 cases that reached an assertion or test
+deadline; run-03 will exercise the 12 launch-blocked tests. Each uses its
+own fresh export, locked dependencies, the same case IDs and one process.
+Neither replaces the original result. The separate three-engine build
+sample and independent review are pending.

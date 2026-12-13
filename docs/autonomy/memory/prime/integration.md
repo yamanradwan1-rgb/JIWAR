@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:30:08Z · Verified interim evidence and clean rebuild · Prime / integration · W00-I-M2V, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Source at f3ab518; audit content tree 5b07ceedf3c15dec6b9f0756bf28600723e087dd before appending this result.
-- Next: Checkpoint document-only delta, then reconcile Worker 2's original result and helper programs.
+- 2026-12-13T03:40:45Z · First-run report integrated, supplemental review open · Prime / integration · W00-I-M3, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Checkpoint branch 7a008dc, merging f7d4675 and 74c15fb.
+- Next: Verify reports and controlled differential evidence; retain current W00-I reservation.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -61,3 +61,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Recovery is the previous verified tree and private baseline bundle. No preview or application state changes.
 9. This rebuild overlapped the initial browser run from 03:26:35–03:29:55 UTC. Do not infer timing causes or rewrite first failures. Serialize any supplemental route crawl after targeted repeats.
 10. Next: publish only the reviewed documents with an exact parent and tree comparison. Retain W00-I; classify the five standalone scripts separately from test discovery.
+
+## W00-I-M3-integration · 2026-12-13T03:40:45Z · First-run report integrated, supplemental review open
+
+1. W00-I, reread the current baseline, acceptance and review handoffs. Reconciled both new canonical heads against the first combined tree.
+2. Prime owns the shared baseline/status and S02 only, plus its own logs and static dependency audit. No post-baseline product work yet.
+3. Integrated Worker 1’s independent source review, Worker 2’s first-run audit, and the matching role memories without touching either author’s files.
+4. Preserve the failed historical suite. Reserved S24 to separate its explicit no-write fixture contract from a real stored-receipt contract in future migration work.
+5. git merge-tree on both tips followed by git merge --no-ff --no-commit succeeded. Source changes relative to f3ab518: none. Reconciled 270 unique test identities and dispositions; verified all 33 traces and five representative mobile screenshots.
+6. First-run 237 pass, 10 photo assertion failures, 11 other timeouts, 12 environment blocks. No skipped or auto-retried tests. Supplemental results have their own denominator.
+7. Independent review 754be5e, canonical f7d4675, matched 506 expanded references. A ninth glob target was detected, original analyzer rejected drift, and the separate reviewer distinguished type-only and runtime cycle controls.
+8. Canonical 1ceb91c is the previous checkpoint. Test inputs, production-format output, formal configuration and lockfile are unchanged. No preview or schema.
+9. No proof of device behavior, live availability, authenticated workflows, multi-client PostgreSQL or release readiness. The empty media manifest does not establish a license.
+10. Next: finish the independent production-format check of remaining timing cases, inspect the standalone surface census and obtain the integrated review.
