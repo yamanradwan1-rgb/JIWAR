@@ -6,24 +6,32 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- الحالة NOT_STARTED. آخر تحديث فعلي غير مسجل. سجّل الوقت UTC عند أول تشغيل.
-- المهمة والموجة ومعرفات FR والدراسة ومعيار القبول ونسخته:
-- آخر نقطة مثبتة وGit SHA والفرع والمساحة وحجز المهمة ومدته:
-- ما يعمل الآن وما لم يعمل بعد، واسم المستلم والخطوة التالية المحددة:
+- 2026-12-13T03:17:29Z · Audit accepted; browser execution open · Prime / review · W00-I-R1, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · From bbdac61; Worker 1 audit 07d9220, Worker 2 interim a783288.
+- Next: Check final JSON, browser failures and controlled reruns before accepting QA.
 
-## مدخلة زمنية تضاف لكل نقطة حفظ
+## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
-انسخ هذه الفقرة لكل حدث. لا تحذف تاريخ العمل. اختر معرّفاً فريداً وسجّل روابط نسبية سليمة أو مراجع أدلة خاصة منقّحة.
+1. Took over from Prime W00-P and reconciled git status, worktree list, actual tips, active handoff and current owner decisions.
+2. Read AGENTS, status, PRDs and FR criteria, W00, S02, safety and verification. Require unchanged product baseline and first-failure reporting.
+3. This role log only at intake; ownership per [queue](../../evidence/W00-backlog.md). No schema, runtime, deployment or real data.
+4. Keep the two worker tips separate until evidence and scope checks pass. No self-approval of Prime work.
+5. git switch -c checkpoint/w00-integrated yielded clean bbdac61. Original source and 258 hashes already restored. Worker runs not yet accepted.
+6. No new test outcomes in this role. Native push credentials unavailable; connector attribution under review. Keep branch publication pending.
+7. Independent review: Worker 1 on W00-P; Prime on W00-BE/FE; Worker 2 on integration.
+8. No preview. Restore verified W00-P bundle separately and reconcile actual newer commits; no reset.
+9. Separate public-safe evidence from private runtime logs. Hold release and any unsupported criteria.
+10. Next: audit Worker 1 domain evidence, then Worker 2 browser results against actual baseline. Confirm exact tree and rerun the relevant checks before handoff.
 
-1. متى وما سبب التحديث، ومن أي ملف أو دور استلمت؟ ما الذي أعدت التحقق منه؟
-2. الهدف والملفات المسموحة وما قرأته من متطلبات وتبعيات ومعايير النجاح والفشل.
-3. الملفات والمسارات التي تغيرت، الواجهات أو الترحيلات أو البيانات المتأثرة، التغييرات غير المدمجة ومكان حفظها.
-4. القرار ومبرره المختصر والبدائل المستبعدة والافتراضات والدراسات المفتوحة.
-5. أوامر إعادة الإنتاج والإعداد والإصدارات وبيئة الاختبار والبذرة، الحالة قبل وبعد، أعداد النجاح والفشل والتخطي والمدة.
-6. ما فشل، المحاولات وأسبابها ونتائجها، قياسات الأداء والموارد أو المخرجات البصرية حسب الدور.
-7. المراجع المستقل وملاحظاته وتصنيفها وإعادة الاختبار وSHA المختبر ودليل CI أو سبب عدم توفره.
-8. حالة المعاينة الفعلية إن تأثرت، وبصمة نقطة الاستعادة وطريقة التراجع وأثرها على البيانات.
-9. العوائق والمخاطر وما لا يزال غير متحقق، وصاحب القرار ومتى يمكن الاستئناف.
-10. المهمة التالية وأول أمر أو خطوة والنتيجة المتوقعة، ملف المستلم، وحالة تحرير الحجز أو تمديده.
+## W00-I-R1-review · 2026-12-13T03:17:29Z · Audit accepted; browser execution open
 
-[فهرس التشغيل](../../README.md)
+1. Reviewed Worker 1 backend and Worker 2 UI inventory against PRD 1.0, FR-01–28, S02, and original f3ab518. Prime is not accepting its own baseline.
+2. Inspected commerce/store, pricing, presentation routes, legal asset credits and the existing towel journey. Re-read test and handoff rules before executing a separate check.
+3. Wrote this role record only. No product, fixture, acceptance test or dependency changed in the project.
+4. Accept the backend inventory, not the product criteria. Accept only the frontend route/asset inventory for now; the controlled run must finish.
+5. Exported 07d9220 with git archive; npm ci --offline --no-audit --no-fund and eslint --no-ignore on the diagnostic passed. Running node docs/autonomy/evidence/W00-backend-probes.mjs independently returned exit 1 with 15 PASS, 6 FAIL and 3 OPEN_POLICY; byte-identical ac0f5ca6efdf1ae10d8e1798d2232ccaa10f0a6aa92620f721af2fe29a7e98b0.
+6. In the disposable export only, appended a comment to pricing.ts. The guard correctly exited 2 and identified a changed input; restored the original and compared bytes. No weakened criteria.
+7. W00-FE interim review: non-wildcard route declarations independently counted 31 + 20 + 14 + 12. Chromium 158 executable and both 270-case discovery hashes matched the report. Launch override changed paths and executable only.
+8. No preview, no deploy, no durable application writes. Recovery: recreate the export at the exact reviewed SHA, not a newer head.
+9. Open: six business gaps, three policy questions, browser timing, 21 private photo derivatives and device coverage. No field or performance claims.
+10. Keep W00-I reservation. Next compare Worker 2 final JSON with all discovered IDs, confirm classifications and preserve first failures before reviewer handoff.

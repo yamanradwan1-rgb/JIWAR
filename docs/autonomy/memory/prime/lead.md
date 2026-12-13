@@ -6,10 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:10:15Z · Review pending · Prime / lead: scope, dependencies, ownership and recovery gates
-- W00-P · FR-01…28 (inventory, not product acceptance), S01–S03. W00 exit v1: verified snapshot + restore, scoped asset and secret inventory, cloud checks, independent review. No release or deployment.
-- checkpoint/w00-prime @ f3ab5182dfe1de64e681cf0b9f6ae8843041031f; exclusive from assignment through W00 handoff, manual reconciliation before resuming. No automated lease yet.
-- Next: independent review, verify the canonical GitHub checkpoint, then reconcile both W00 audits.
+- 2026-12-13T03:20:14Z · InProgress · Prime / lead · W00-I-L1, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · At bbdac61; W00-P and W00-BE reviewed, W00-FE WIP and W00-TOOLS active.
+- Next: Inspect the remaining browser evidence and isolated runtime provenance before W00 closure.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -36,3 +35,21 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No preview. Retain the original checkout and private verified bundle. Reconcile newer refs before restoring.
 9. Known missing media, browser-version fallback and separate account isolation remain open. No approval for public assets or production.
 10. Next: review this WIP, record synchronization result outside the commit, collect W00-BE and W00-FE, then evaluate W00-I. Manual reservation remains active.
+
+## W00-P-lead-03 · 2026-12-13T03:12:33Z · Handoff
+
+- Local checkpoint bbdac619c6272525309e65b1fcb2e37d12fcc206 verified with git bundle verify, tree bfbb2d9212399893794f47f4777f5ee7cdb74dfe. GitHub branch publication pending approved attribution. No changed source, main, integration or preview.
+- Continue from W00-I with Prime review and integration records. First action: inspect W00-BE at 07d9220, execute independently and compare evidence; Worker 1 reviews W00-P. Keep the original WIP until a verified remote match.
+
+## W00-I-L1-lead · 2026-12-13T03:20:14Z · InProgress
+
+1. Retain the current W00 scope and reservations under the approved three-agent arrangement; reviewed latest decisions and the baseline before status update.
+2. Worker 1 completed the W00-P independent verification. Competing reservations for the same task are not permitted.
+3. Current executive files: 14-status, shared backlog, S02 and this record. A separate worker-1 operations index entry follows the worker’s first matching role checkpoint.
+4. Added W00-TOOLS after W00-P-R1 to establish actual PostgreSQL test runtime availability, not to select a deployment architecture or add a product schema. Worker 2 owns the complete browser baseline.
+5. Confirmed 28 FR labels, 31 wave rows and 23 initial study cards. The full Playwright outcome has not been counted while jobs are in progress.
+6. Worker 1 independently matched 258 original and 112 output hashes. Addressed the low-priority feedback on separating the content of lead and operations records.
+7. Prime reviewed Worker 1 07d9220 and the preliminary frontend inventory a783288; see separate role logs. Worker 2 reviews the W00 integration after final evidence.
+8. No preview or main/integration merge. Retain all immutable checkpoint refs for recovery.
+9. No legal or financial authority inferred from demo behavior. Source baseline is verified but independent runtime persistence, UI coverage and future capacity remain unproven.
+10. Next: classify first-run failures, complete the runtime audit and cross-check integrated evidence. Keep assignments until explicit handoff.

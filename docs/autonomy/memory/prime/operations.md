@@ -6,10 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:10:15Z · Review pending · Prime / operations within W00-P: private snapshot, restore and baseline execution
-- W00-P · FR-01…28 (inventory, not product acceptance), S01–S03. W00 exit v1: verified snapshot + restore, scoped asset and secret inventory, cloud checks, independent review. No release or deployment.
-- checkpoint/w00-prime @ f3ab5182dfe1de64e681cf0b9f6ae8843041031f; exclusive from assignment through W00 handoff, manual reconciliation before resuming. No automated lease yet.
-- Next: independent review, verify the canonical GitHub checkpoint, then reconcile both W00 audits.
+- 2026-12-13T03:17:29Z · Two checkpoints verified · Prime / operations · W00-I-O1, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · From bbdac61; canonical Prime 0d179a5, backend 6a6f728.
+- Next: Verify the next WIP branch, retaining canonical parents and exact tree checks.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -36,3 +35,21 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No preview. Retain the original checkout and private verified bundle. Reconcile newer refs before restoring.
 9. Known missing media, browser-version fallback and separate account isolation remain open. No approval for public assets or production.
 10. Next: review this WIP, record synchronization result outside the commit, collect W00-BE and W00-FE, then evaluate W00-I. Manual reservation remains active.
+
+## W00-P-operations-03 · 2026-12-13T03:12:33Z · Handoff
+
+- Local checkpoint bbdac619c6272525309e65b1fcb2e37d12fcc206 verified with git bundle verify, tree bfbb2d9212399893794f47f4777f5ee7cdb74dfe. GitHub branch publication pending approved attribution. No changed source, main, integration or preview.
+- Continue from W00-I with Prime review and integration records. First action: inspect W00-BE at 07d9220, execute independently and compare evidence; Worker 1 reviews W00-P. Keep the original WIP until a verified remote match.
+
+## W00-I-O1-operations · 2026-12-13T03:17:29Z · Two checkpoints verified
+
+1. W00 scope and original f3ab518 confirmed; read the current safety policy and authorization for GitHub synchronization. No production operation authorized.
+2. Checked the intended public origin, permission and branch history. Verified absence of repository-side deploy configuration and owner confirmation covering these task branches.
+3. Modified this record; raw command logs, working copies, recovery bundles and operation journal remain private.
+4. The native Git client can fetch but cannot authenticate for writing. Use the approved GitHub transport: validate the exact file allowlist, local tree, remote base and metadata before advancing a reference.
+5. Verified canonical Git objects by fetching their exact SHAs; git diff --exit-code against local snapshots yielded no change. Independent branch reads and post-write fetches matched.
+6. An attribution mismatch initially held publication. Preserved non-destructive local mirrors. Resumed only under later explicit authorization for normal commit metadata. A transient review interruption was retried after checking the reference.
+7. W00-P-01 branch checkpoint/w00-prime: 0d179a531447186e0ae17a6db1779027ab38b81c, tree bfbb2d9212399893794f47f4777f5ee7cdb74dfe. W00-BE-01 branch checkpoint/w00-backend: 6a6f72863fa5b7405ed1186ba84b1c953f2c8e99, tree 89e9ec3fd811da9897b4d2caca420c69a6b2c402.
+8. No hosted preview or main/integration updates. Restore by immutable SHA and compare the tree before work resumes.
+9. Do not confuse canonical commit identity with original local snapshot identity. Record the correspondence only after equality checks; no force or automatic rewrites.
+10. Next: verify W00-P-R1 and W00-FE-WIP1 and retain the tested tree for each task.

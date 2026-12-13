@@ -11,6 +11,7 @@ together: discovery and planning are not product verification.
 | W00-P | Prime → Worker 1 | checkpoint/w00-prime; Prime records, shared status and W00 baseline/backlog | Clean origin, recovery drill, inventory, npm checks, 28 FRs / 31 waves / 23 cards, sync preflight. |
 | W00-BE | Worker 1 → Prime | checkpoint/w00-backend; worker-1 records and W00-backend report/probes only | Same source; trace rules, data, pricing, isolation, consistency and dependency gaps. Probes are not green production tests. |
 | W00-FE | Worker 2 → Prime | checkpoint/w00-frontend; worker-2 records and W00-frontend report only | Same source; actual browser results with first failures, separate asset diagnosis, route/RTL/theme/accessibility audit. No changes to tests or product. |
+| W00-TOOLS | Worker 1 → Prime | checkpoint/w00-backend; worker-1 operations and W00-tools only | After W00-P review. Verify isolated PostgreSQL availability and clean restart without system changes, real data or business schema. |
 | W00-I | Prime → Worker 2 | checkpoint/w00-integrated; reviewed W00 tips, shared evidence/status and S02 only | Three reports, exact source reconciliation, independent review, closure or explicit blockers and verified checkpoint. |
 
 ## Next eligible queue
