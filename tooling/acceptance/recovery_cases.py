@@ -2,8 +2,6 @@
 from functools import partial
 import hashlib
 import json
-import subprocess
-import sys
 
 W1, W2 = "worker-1", "worker-2"
 
@@ -17,22 +15,6 @@ def count(events, op, task="A"):
     return sum(item["op"] == op and item["task"] == task for item in events)
 
 
-def prepared(t):
-    t.start(t.job())
-    return t.staged()
-
-
-def resume(t, key="A"):
-    previous = t.task(key)
-    original = previous["lease"]
-    t.ask(t.req("reconcile", key, observed="isolated", now_ms=previous["expires_ms"]))
-    t.task(key, "READY", lease=None)
-    _, claim = t.claim(key)
-    check(claim["generation"] > previous["generation"] and claim["lease"] != original,
-          "fence was reused")
-    return previous["generation"], claim["generation"]
-
-
 def worker_exit(t, staged):
     t.start(t.job())
     _, lease = t.claim(worker=not staged)
@@ -43,7 +25,7 @@ def worker_exit(t, staged):
                    checkpoint=sha if staged else None, evidence=None)
     delayed = t.req("checkpoint", sha=sha)
     t.refuse(t.req("reconcile", observed="isolated", now_ms=lease["expires_ms"] - 1))
-    generations = resume(t)
+    generations = t.resume()
     t.refuse(delayed)
     t.refuse(t.req("progress", lease=prior["lease"], next="Old process"))
     t.record_candidate(sha)
@@ -79,28 +61,6 @@ def supervisor_exit(t, point):
     return {"fault": point, "needed_writer": recovered, "final_claims": 1}
 
 
-# A new process sees only these absolute locations. No task ID, actor, SHA,
-# cursor, expected answer, program state or parent Python imports provided.
-REBUILD = """
-import hashlib, json, pathlib, subprocess, sys
-cli, state, git, repo = sys.argv[1:]
-def call(op):
-    cmd = [sys.executable, '-I', '-B', cli, state]
-    return json.loads(subprocess.check_output(cmd, input=json.dumps({'op':op}).encode(), timeout=10))
-def resolve(ref):
-    return subprocess.check_output([git, '-C', repo, 'rev-parse', ref], timeout=3).decode().strip()
-status = call('status')
-events = call('history')['events']
-last = [e for e in events if e['op']=='review'][-1]
-done = status['tasks'][last['task']]
-failed = pathlib.Path(state, 'evidence', done['first_failure']+'.json').read_bytes()
-todo = {k:v for k,v in status['tasks'].items() if v['state']!='DONE'}
-print(json.dumps({'base':resolve('main'), 'tree':resolve(done['tested']+'^{tree}'),
-  'last_review':last, 'reviewed':done, 'first_failure':hashlib.sha256(failed).hexdigest(),
-  'pending':todo,'head':status['head']}))
-"""
-
-
 def context_reset(t):
     t.start(t.job(), t.job("B", owner=W2, reviewer=W1, deps=["A"]))
     sha = t.staged()
@@ -118,10 +78,7 @@ def context_reset(t):
     t.ask(t.req("progress", "B", next="Check retained fixture", now_ms=when + 1))
     pending = t.task("B", "CLAIMED", next="Check retained fixture")
     events = t.history()
-    cmd = [sys.executable, "-I", "-B", "-c", REBUILD, str(t.cli), str(t.state), "git", str(t.repo)]
-    raw = subprocess.check_output(cmd, cwd=t.root, env=t.env, stdin=subprocess.DEVNULL, timeout=30)
-    record = json.loads(raw)
-    t.record(rebuild_command=cmd, exit=0, output_sha256=hashlib.sha256(raw).hexdigest(), result=record)
+    record = t.rebuild()
     check(record == {"base": t.base, "head": events[-1]["digest"], "tree": t.git("rev-parse", sha+"^{tree}"),
                      "last_review": [e for e in events if e["op"] == "review"][-1],
                      "reviewed": done, "pending": {"B": pending}, "first_failure": first},
@@ -149,11 +106,11 @@ def expiry(t):
     t.refuse(stale)
     t.refuse(t.req("heartbeat", now_ms=end))
     t.refuse(t.req("claim", now_ms=end))
-    generations = resume(t)
+    generations = t.resume()
     t.refuse(stale)
     t.record_candidate(sha)
     t.refuse(t.review(sha, good["evidence"]))
-    t.finish(sha)
+    t.finish(sha, attempt=2)
     t.artifact(good["evidence"])
     return {"generations": generations, "expiry": end, "accepted_reviews": count(t.history(), "review")}
 
@@ -217,7 +174,7 @@ def contenders(t, collision):
 
 
 def diverged(t):
-    sha = prepared(t)
+    sha = t.prepared()
     good = t.verify(sha)["evidence"]
     artifact = t.artifact(good)
     t.git("switch", "-q", "main")
@@ -243,7 +200,7 @@ def arithmetic_failure(t):
 
 
 def timeouts(t):
-    sha = prepared(t)
+    sha = t.prepared()
     now, failures = 0, []
     for attempt in (1, 2, 3):
         receipt = t.verify(sha, outcome="TIMEOUT", now=now, attempt=attempt)
@@ -264,16 +221,36 @@ def timeouts(t):
 
 
 def interrupted_test(t):
-    sha = prepared(t)
+    sha = t.prepared()
     t.ask(t.req("verify", sha=sha), fault="runner-exit", interrupted=True)
     t.task(expected="RUNNING", evidence=None)
     t.refuse(t.req("verify", sha=sha))
     t.refuse(t.review(sha, "0" * 64))
-    generations = resume(t)
+    generations = t.resume()
     t.refuse(t.req("verify", sha=sha))
     t.record_candidate(sha)
-    t.finish(sha)
+    t.artifact(t.task()["first_failure"])
+    t.finish(sha, attempt=2)
     return {"generations": generations, "reviews": count(t.history(), "review")}
+
+
+def mixed_budget(t):
+    """Neither a lapse nor a missing receipt replenishes the three-start budget."""
+    sha = t.prepared()
+    t.verify(sha)
+    t.resume()
+    t.record_candidate(sha)
+    t.ask(t.req("verify", sha=sha), fault="runner-exit", interrupted=True)
+    t.task(expected="RUNNING", attempt=2)
+    t.resume()
+    t.record_candidate(sha)
+    first = t.task()["first_failure"]
+    t.artifact(first)
+    t.verify(sha, outcome="TIMEOUT", attempt=3)
+    t.task(expected="BLOCKED", first_failure=first, retry_after_ms=None, attempt=3)
+    t.refuse(t.req("verify", sha=sha))
+    t.refuse(t.req("claim"))
+    return {"sequence": ["PASS-before-expiry", "INTERRUPTED", "TIMEOUT"], "starts": 3}
 
 
 def conflict(t):
@@ -300,7 +277,7 @@ def conflict(t):
 
 
 def damaged(t, damage):
-    sha = prepared(t)
+    sha = t.prepared()
     previous = None
     if damage == "earlier-failure":
         failed = t.verify(sha, outcome="TIMEOUT")
@@ -387,6 +364,40 @@ def transfer(t):
     return {"sealed_head": head, "confirmed": 2, "generation": receipt["generation"]}
 
 
+def lost_confirmation(t, interruptions):
+    originals, _, _, _ = seal_pair(t)
+    a = originals["A"]
+    proof = dict(sha=a["tested"], evidence=a["evidence"])
+    first = None
+    for start in range(1, interruptions + 1):
+        now = t.status()["now_ms"]
+        t.ask(t.req("confirm", **proof), fault="confirm-exit", interrupted=True)
+        pending = t.task("A", "DONE", confirm_attempt=start, tested=a["tested"],
+                         evidence=a["evidence"], expires_ms=now + 60000)
+        check(t.status()["mode"] == "HOLD" and pending["lease"], "interruption lost fence")
+        t.leases["A"] = pending["lease"]
+        t.refuse(t.req("claim", "D"))
+        t.refuse(t.req("confirm", **proof))
+        due = pending["expires_ms"]
+        t.refuse(t.req("reconcile", observed="isolated", now_ms=due - 1))
+        t.ask(t.req("reconcile", observed="isolated", now_ms=due))
+        first = first or t.task()["confirm_interruption"]
+        t.artifact(first)
+        t.task("A", "DONE", confirm_interruption=first, evidence=a["evidence"], attempt=a["attempt"])
+    if interruptions == 3:
+        check(t.status()["mode"] == "QUARANTINED", "fourth confirmation possible")
+        t.task("A", "DONE", blocked_reason="CONFIRM_ATTEMPTS", confirm_attempt=3,
+               tested=a["tested"], evidence=a["evidence"])
+        t.refuse(t.req("claim", "D"))
+        t.refuse(t.req("confirm", **proof))
+    else:
+        check(t.status()["mode"] == "HOLD", "reconciliation is not review")
+        confirm_all(t, originals)
+        t.task("A", "DONE", confirm_attempt=2, attempt=a["attempt"], confirm_interruption=first)
+    t.artifact(a["evidence"])
+    return {"interruptions": interruptions, "mode": t.status()["mode"]}
+
+
 def untrusted_restore(t):
     originals, _, _, head = seal_pair(t)
     a = originals["A"]
@@ -400,7 +411,7 @@ def untrusted_restore(t):
 
 
 def unindexed(t):
-    sha = prepared(t)
+    sha = t.prepared()
     raw = json.dumps({"outcome": "PASS", "sha": sha}).encode()
     digest = hashlib.sha256(raw).hexdigest()
     directory = t.state / "evidence"
@@ -425,7 +436,7 @@ def system_time(t):
 
 def same_tree(t):
     """Equal tree, different authoring event: a review must still bind the exact commit."""
-    sha = prepared(t)
+    sha = t.prepared()
     t.git("switch", "-qc", "twin", t.base)
     other = t.commit({"fixture/a.json": t.fixture()}, message="Another synthetic revision")
     tree = t.git("rev-parse", sha + "^{tree}")
@@ -469,11 +480,14 @@ CASES = [
     ("07-wrong-total", arithmetic_failure),
     ("07-timeouts", timeouts),
     ("07-unreported-check", interrupted_test),
+    ("07-mixed-budget", mixed_budget),
     ("08-conflict", conflict),
     ("08-altered", partial(damaged, damage="altered")),
     ("08-missing", partial(damaged, damage="missing")),
     ("09-restore", transfer),
     ("09-damaged-hold", untrusted_restore),
+    ("09-confirm-resume", partial(lost_confirmation, interruptions=1)),
+    ("09-confirm-quarantine", partial(lost_confirmation, interruptions=3)),
     ("10-unindexed", unindexed),
     ("10-system-time", system_time),
     ("10-identical-tree", same_tree),

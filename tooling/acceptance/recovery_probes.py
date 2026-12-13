@@ -46,6 +46,28 @@ retry_after_ms
 STATES = set("READY CLAIMED CHECKPOINTED RUNNING RETRY REVIEW BLOCKED DONE".split())
 
 
+# A new process sees only these absolute locations. No task ID, actor, SHA,
+# cursor, expected answer, program state or parent Python imports provided.
+REBUILD = """
+import hashlib, json, pathlib, subprocess, sys
+cli, state, git, repo = sys.argv[1:]
+def call(op):
+    cmd = [sys.executable, '-I', '-B', cli, state]
+    return json.loads(subprocess.check_output(cmd, input=json.dumps({'op':op}).encode(), timeout=10))
+def resolve(ref):
+    return subprocess.check_output([git, '-C', repo, 'rev-parse', ref], timeout=3).decode().strip()
+status = call('status')
+events = call('history')['events']
+last = [e for e in events if e['op']=='review'][-1]
+done = status['tasks'][last['task']]
+failed = pathlib.Path(state, 'evidence', done['first_failure']+'.json').read_bytes()
+todo = {k:v for k,v in status['tasks'].items() if v['state']!='DONE'}
+print(json.dumps({'base':resolve('main'), 'tree':resolve(done['tested']+'^{tree}'),
+  'last_review':last, 'reviewed':done, 'first_failure':hashlib.sha256(failed).hexdigest(),
+  'pending':todo,'head':status['head']}))
+"""
+
+
 def require(condition, reason):
     if not condition:
         raise AssertionError(reason)
@@ -211,6 +233,28 @@ class Trial:
                 require(not re.search(r"busy|timeout|locked", reply["error"], re.I),
                         "race lost to contention error, not ownership")
         return decoded
+
+    def prepared(self):
+        self.start(self.job())
+        return self.staged()
+
+    def resume(self, key="A"):
+        previous = self.task(key)
+        original = previous["lease"]
+        self.ask(self.req("reconcile", key, observed="isolated", now_ms=previous["expires_ms"]))
+        self.task(key, "READY", lease=None, checkpoint=None, last_checkpoint=previous["checkpoint"],
+                  attempt=previous["attempt"], tested=None, evidence=None)
+        _, claim = self.claim(key)
+        require(claim["generation"] > previous["generation"] and claim["lease"] != original,
+                "fence was reused")
+        return previous["generation"], claim["generation"]
+
+    def rebuild(self):
+        cmd = [sys.executable, "-I", "-B", "-c", REBUILD, str(self.cli), str(self.state), "git", str(self.repo)]
+        raw = subprocess.check_output(cmd, cwd=self.root, env=self.env, stdin=subprocess.DEVNULL, timeout=30)
+        record = json.loads(raw)
+        self.record(rebuild_command=cmd, exit=0, output_sha256=hashlib.sha256(raw).hexdigest(), result=record)
+        return record
 
     def first_crash_read(self):
         # Unlike a normal snapshot, this initial read may encounter a hot journal.
@@ -408,13 +452,16 @@ def main():
     hashes = fingerprints(cli)
     # Only the adjacent reviewer-owned cases file is loaded. No package path changes.
     cases = runpy.run_path(str(HELPER))["CASES"]
-    require(len(cases) == len(dict(cases)) and len(cases) >= 10, "missing or duplicated cases")
+    case_hash = digest(encode([key for key, _ in cases]))
+    require(len(cases) == len(dict(cases)) == 31 and
+            case_hash == "e5a28f2fef16240619cb54e0069a44c72ec5c0f235e1f4d417f2ab4bb0af6809",
+            "case set differs from the reviewed protocol 1.1 manifest")
     report = {
         "acceptance_version": "acceptance-v1", "profile": "isolated-engineering",
-        "actor_scope": [PRIME, W1, W2], "schema_revision": "W02 protocol 1",
+        "actor_scope": [PRIME, W1, W2], "schema_revision": "W02 probes 1.1",
         "requirement": "NFR-09", "reviewer": "worker-1 pending",
         "limitations": "No host or identity proof. Bind source revision externally; CLI digest is entry only.",
-        "scope": "W02-R NFR-09 acceptance-v1; supervised synthetic local protocol 1 only",
+        "scope": "W02-R NFR-09 acceptance-v1; supervised synthetic local protocol 1.1 only",
         "started": datetime.now(timezone.utc).isoformat(), "seed": SEED,
         "interpreter": sys.version, "command": [*PYTHON, *sys.argv],
         "git": subprocess.check_output([GIT, "--version"], env=safe_environment(root),
