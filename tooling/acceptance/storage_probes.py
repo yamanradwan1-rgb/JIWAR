@@ -288,15 +288,38 @@ class Channel:
         self.lock = Lock()
         self.report.update(cli_calls=0, refused=0)
 
+    @contextmanager
+    def writer_lock(self):
+        # Only on a fresh, synthetic CLI state; no access to its private schema.
+        uri = (self.state / "ledger.sqlite").as_uri() + "?mode=rw"
+        with closing(sqlite3.connect(uri, uri=True, timeout=2, autocommit=True)) as db:
+            check(db.execute("PRAGMA journal_mode").fetchone() == ("delete",), "journal mode")
+            db.execute("PRAGMA synchronous=EXTRA")
+            check(db.execute("PRAGMA synchronous").fetchone() == (3,), "connection setting")
+            db.execute("BEGIN IMMEDIATE")
+            start = clock()
+            try:
+                yield
+            finally:
+                self.report["blocked_command_ms"] = elapsed(start)
+                db.execute("ROLLBACK")
+
     def worker_exit(self, checkpoint):
         wrapper = [*PY, str(SELF), "_worker_stop", self.command[-1], str(self.state)]
+        start = clock()
         proc = subprocess.run(wrapper, cwd=self.folder, env=self.env, capture_output=True,
                               input=encode(checkpoint), timeout=LIMIT + 5)
+        self.report["wrapped_checkpoint_ms"] = elapsed(start)
         check(proc.returncode == 75 and (self.folder / "private-stage.sha256").is_file(), "child exit")
 
     def _log(self, req, code, raw, err, ms, fault):
         event = dict(request=digest(req), result=digest(raw), stderr=digest(err),
                      code=code, ms=ms, fault=fault)
+        try:
+            msg = json.loads(req)
+            event.update(op=msg["op"], task=msg.get("task"))
+        except (ValueError, KeyError, TypeError):
+            event["op"] = "raw"
         if raw:
             try:
                 reply = json.loads(raw)

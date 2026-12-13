@@ -45,12 +45,15 @@ class Trial:
         self.serial = count()
         self.invoke, self.race = transport.invoke, transport.race
         self.worker_exit = transport.worker_exit
+        self.base = self.baseline()
+        self.report["base"] = self.base
+
+    def baseline(self):
         self.repo.mkdir()
         self.git("init", "-q", "--template=", "-b", "main", "--object-format=sha1")
         (self.repo / "fixture").mkdir()
         (self.repo / "fixture/base.json").write_bytes(b"{}")
-        self.base = self.commit()
-        self.report["base"] = self.base
+        return self.commit()
 
     @property
     def state(self):
@@ -260,13 +263,22 @@ def interruption(t, runner):
     check(current["state"] == state and current["checkpoint"] == sha and not current["evidence"],
           "incorrect recovery from interruption")
     t.invoke(t.command_for(grant, "reconcile", PRIME, observed="isolated", now_ms=60_001))
-    check(t.snapshot()["checkpoint"] == sha, "lost staged checkpoint")
+    retained = t.snapshot()
+    check(retained["last_checkpoint"] == sha and retained["checkpoint"] is None and
+          retained["state"] == "READY" and retained["lease"] is None, "lost or live stage")
     next_claim = t.invoke(t.claim())
+    fresh = t.snapshot()
+    check(fresh["last_checkpoint"] == sha and fresh["checkpoint"] is None and
+          fresh["tested"] is None and fresh["evidence"] is None and
+          fresh["attempt"] == int(runner) and next_claim["generation"] > grant["generation"],
+          "reissued task inherited active work")
     t.invoke(verify, False)
     t.invoke(t.command_for(next_claim, "verify", sha=sha), False)
     t.invoke(t.command_for(next_claim, "checkpoint", sha=sha))
     t.invoke(t.command_for(next_claim, "verify", sha=sha))
-    check(t.snapshot()["state"] == "REVIEW", "new attempt not isolated")
+    final = t.snapshot()
+    check(final["state"] == "REVIEW" and final["tested"] == sha and
+          final["attempt"] == 1 + int(runner), "new attempt not isolated")
 
 
 def denied(t, kind):
@@ -405,22 +417,29 @@ def late_review(t):
             check(t.invoke(req) == reply and t.history() == history, "approval not idempotent")
 
 
-def running(t):
+def running(t, expiry=False):
     """Require observed overlap, not an inferred latency limit or polling success."""
     t.init(task(), task("B", REVIEWER))
     grant, sha = t.staged()
     verification = t.command_for(grant, "verify", sha=sha)
     seen = False
     with ThreadPoolExecutor(max_workers=1) as pool:
-        job = pool.submit(t.invoke, verification, fault="timeout")
+        job = pool.submit(t.invoke, verification, not expiry, fault="timeout")
         for _ in range(8):
             if job.done():
                 break
             if t.snapshot()["state"] == "RUNNING":
                 seen = True
-                t.invoke(t.claim("B", REVIEWER))
+                t.invoke(dict(t.claim("B", REVIEWER), now_ms=60_001 if expiry else 0))
                 break
-        check(job.result(timeout=LIMIT)["outcome"] == "TIMEOUT", "timeout not observed")
+        answer = job.result(timeout=LIMIT)
+    if expiry:
+        check(seen and not answer["ok"] and t.snapshot()["expired"] and
+              t.snapshot()["evidence"] is None, "late verification accepted")
+        t.invoke(t.command_for(grant, "reconcile", PRIME, observed="isolated"))
+        check(t.invoke(t.claim())["generation"] > grant["generation"], "reissue after expiry")
+        return
+    check(answer["outcome"] == "TIMEOUT", "timeout not observed")
     events = t.history()
     b = [i for i, event in enumerate(events) if event["op"] == "claim" and event["task"] == "B"]
     check(seen and len(b) == 1 and any(e["task"] == "A" for e in events[b[0]+1:]),
@@ -451,6 +470,36 @@ def system_clock(t):
     check(t.snapshot()["state"] == "CLAIMED", "system clock")
 
 
+def held_writer(t):
+    t.init(task())
+    before, claim = t.history(), t.claim()
+    with t.transport.writer_lock():
+        t.invoke(claim, False)
+    check(t.history() == before, "partial claim under contention")
+    t.invoke(claim)
+    check(len(t.history()) == len(before) + 1, "incorrect retry after external lock")
+
+
+def missing_candidate(t):
+    """New object store, identical main; preserve the synthetic original, no deletion."""
+    t.init(task(), task("B", REVIEWER, deps=["A"]))
+    approval = t.reviewed()
+    t.invoke(approval)
+    check(t.status()["ready"] == ["B"] and t.git("cat-file", "-t", approval["sha"]) == "commit",
+          "missing-candidate prerequisite")
+    t.repo.rename(t.folder / "preserved")
+    check(t.baseline() == t.base and t.git("rev-list", "--all") == t.base, "genesis changed")
+    try:
+        t.git("cat-file", "-e", approval["sha"])
+    except subprocess.CalledProcessError:
+        pass  # Candidate is intentionally absent; main is still readable.
+    else:
+        raise AssertionError("same-base control still contains candidate")
+    status = t.invoke({"op": "status"}, None)
+    claim = t.invoke(t.claim("B", REVIEWER), None)
+    check(not status["ok"] and not claim["ok"], "missing source still trusted")
+
+
 def scenario(fn, label="", *args):
     def run(folder, report, transport, env):
         t = Trial(folder, report, transport, env)
@@ -468,3 +517,5 @@ CASES += [scenario(interruption, "runner", True), scenario(interruption, "worker
 CASES += [scenario(denied, key, key) for key in ("total", "reviewer")]
 CASES += [scenario(corruption, key, key) for key in ("missing", "altered", "changed-base", "chain")]
 CASES += [scenario(late_review), scenario(running), scenario(orphan), scenario(system_clock)]
+CASES += [scenario(held_writer), scenario(running, "expiry", True)]
+CASES += [scenario(missing_candidate)]
