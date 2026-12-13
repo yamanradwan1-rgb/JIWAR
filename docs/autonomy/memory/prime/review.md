@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:13:10Z · Scoped independent reviews passed · Prime / review · W00-I-R6, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Worker 2 reviewed c4f1219. Worker 1 reviewed frozen supplement 3b020073. Both reservations released.
-- Next: Reconcile both authored reports with the reviewed inventory and retain unresolved product failures.
+- 2026-12-13T04:49:32Z · Experience planning independently checked · Prime / review · W01-FE-R2, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · No remaining blocker in the five Worker 2 plans at d39dde9. No implementation acceptance.
+- Next: Release W01-FE-R and move corrections to the separate W01-P author reservation.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -100,3 +100,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No recovery of real customer data or protected hosting was tested. Retain private reports, immutable documentation refs and original bundle. Do not merge or publish any site.
 9. Both scoped verdicts passed. No full green browser run; the 83 additional helper diagnostics, missing photos, operational data and deployment controls remain separate work.
 10. Update shared links to authoritative lane reports and verifiable reviews. Recheck the closure tree and give W01 a separate reservation only after the W00 transfer.
+
+## W01-FE-R1-review · 2026-12-13T04:45:25Z · Independent experience review accepted
+
+1. Reread current startup guidance, inventory outcome, role history, latest W01 status, original PRD requirements and current reservations. W01-P authorship frozen locally at aed5b5ac0a6eb751e4d87aeb3c607a5c1f354b87.
+2. Review S04, S10, S14, S15, S19 in Worker 2’s snapshot d39dde9c76f4122afba6ec08df34f2f21d23a891 against the dated acceptance contract, PRDs and W00 observations, including cases not represented by the author’s controls.
+3. Write only the Prime review record while reviewing, retaining private reconstructed evidence outside source control. Do not change the five author files or evaluation basis.
+4. Require prospective proof of one private audience, independent sessions, service receipt continuity, separate offer and collection measures, lifecycle of visual preferences, correct rights and disabled partner enforcement.
+5. The current git diff from the public base outside docs/autonomy is empty on the reviewed snapshot. All three worktrees remain distinct. The accepted review scope excludes product execution.
+6. Known historical failures and partial browser coverage remain red. A study cannot certify a live preview, accepted deployment, operation or hardware.
+7. Prime is not the author of the experience studies. A cross-reference to Prime’s shared acceptance model is a trace check, not an independent review of that model.
+8. Return any discrepancy to Worker 2 only after the current backend review is handed off, then recheck the exact changed content and associated claims.
+9. No real contact, preview, purchase, field operator, entitlement grant or change to protected settings. Reuse controlled local evidence to avoid disturbing existing work.
+10. Verify manifest and reviewed Git bytes, inspect primary references and calculate independent counterexamples from the acceptance source.
+
+## W01-FE-R2-review · 2026-12-13T04:49:32Z · Experience planning independently checked
+
+1. Compared S04, S10, S14, S15 and S19 against the original PRDs, locked W00 source, 11-preview, 12-reliability, 08-data and the synthetic actor and scope matrix. Checked exact canonical d39dde9c76f4122afba6ec08df34f2f21d23a891, tree 5deb6ca19f7378e24aa36a3afcf913b4390d13d2.
+2. Independent verdict: accept these five planning records only. Gating assumptions still need experiments. A separate issue in Prime’s scope text is not an error in S19, which correctly distinguishes hotel fulfillment from an approved merchant.
+3. Read-only Git and private evidence checks. Only this review record was changed. The 12-entry manifest and all five study texts matched their exact source. Reopened 26 distinct primary references and checked 113 total links, 90 fields, all 36 required direct relationships, four profiles and the original eighteen towel expectations.
+4. Rank a current healthy preview ahead of any late older result; do not assign separate consumption per eligible branch. Replayed both completion and branch orderings as thought experiments, including an invalid per-branch voucher identity. A same-property single-voucher rule admits only one effect.
+5. Independent in-memory SQL: 4 service starts and 2 open including the prior day; 3 exposed pairs and 2 selecting, attributed 2/3 then 1/3. Delivered 12,000, average 6,000, allocations 900 + 100. A naive join produced 20,500 and must fail. An extra free delivery lowers average to 4,000. No exposure gives unavailable.
+6. Recomputed W00 WebKit cashier contrast in AR and EN from captured foreground and background values. Both transient 1.11:1 and stable 12.51:1, separated by 1,541 and 1,566 ms. Verified 9 widths × 2 directions × 2 themes; no physical browser result is inferred. A first command composition failed before execution, then the corrected private check ran in isolation.
+7. Fifteen independent altered records rejected, including a reordered towel case, missing metric, changed exposure boundary, stale preview selection and a per-branch voucher identity. Python 3.12.16 normal and optimized reports identical, SHA-256 e4a75ccaa4e96da7f581fb526a7216559f6cba96bed8e87d7f748bfa80814b4c.
+8. Invalidate review on any change to the five studies, their actual scope or underlying proof. Recheck the interface with the corrected Prime scope before W01 gate closure. No application rollback or hosted change occurred.
+9. Manual field evidence, legal approval, device matrix, permission expiry and actual delivery remain pending. No live provider, operational payment, working preview or commercial sign-off.
+10. Release this review reservation. Return to W01-P authorship to correct validator, gift responsibility and dining cases flagged independently by Worker 1. Preserve the original draft and re-request exact revision review.
