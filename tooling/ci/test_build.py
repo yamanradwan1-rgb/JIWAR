@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -167,34 +168,78 @@ class Checks(unittest.TestCase):
             build.receipt(inputs, checks + ["build"], self.run, RUNNER)
 
     def test_discovery_is_exact(self):
-        raw = (RESULT / "inventory.txt").read_bytes()
+        raw = inputs.read_regular(RESULT / "inventory.txt", 32 * 1024)
         self.assertEqual(inputs.inventory(raw), raw)
         for changed in (raw[:-1], raw + raw, raw.replace(b"270 tests", b"269 tests")):
             with self.assertRaisesRegex(inputs.Blocked, "DISCOVERY"):
                 inputs.inventory(changed)
 
+    def copy_dist(self, destination):
+        inputs.artifact(RESULT / "dist")
+        shutil.copytree(RESULT / "dist", destination, symlinks=True)
+
     def test_reject_changed_output(self):
         copy = self.root / "dist"
-        shutil.copytree(RESULT / "dist", copy)
-        self.assertEqual(inputs.artifact(copy), (RESULT / "artifacts.sha256").read_bytes())
+        self.copy_dist(copy)
+        self.assertEqual(inputs.artifact(copy),
+                         inputs.read_regular(RESULT / "artifacts.sha256", 16 * 1024))
         data = (copy / "index.html").read_bytes()
         (copy / "index.html").write_bytes(b"!" + data[1:])
         with self.assertRaisesRegex(inputs.Blocked, "MANIFEST"):
             inputs.artifact(copy)
 
     def test_immutable_success_layout(self):
-        self.assertEqual({p.name for p in RESULT.iterdir()},
+        self.check_layout(RESULT)
+
+    def check_layout(self, result):
+        self.assertEqual({p.name for p in result.iterdir()},
                          {"receipt.json", "inventory.txt", "artifacts.sha256", "dist"})
-        raw = (RESULT / "receipt.json").read_bytes()
+        raw = inputs.read_regular(result / "receipt.json", 2048)
+        inventory = inputs.read_regular(result / "inventory.txt", 32 * 1024)
+        manifest = inputs.read_regular(result / "artifacts.sha256", 16 * 1024)
         obj = json.loads(raw)
-        self.assertRegex(obj["run"], "^[0-9a-f]{32}$")
+        self.assertIsInstance(obj["run"], str)
+        self.assertIsNotNone(re.fullmatch("[0-9a-f]{32}", obj["run"]), "run")
         self.assertEqual(obj["runner"], RUNNER)
         self.assertEqual(obj["outcome"], "BUILT_ONLY")
         self.assertEqual(obj["e2e"], "NOT_RUN")
         self.assertIs(obj["deploy"], False)
         self.assertEqual(raw, build.receipt(inputs, list(inputs.CHECKS), obj["run"], RUNNER))
-        self.assertEqual(obj["inventory"], digest((RESULT / "inventory.txt").read_bytes()))
-        self.assertEqual(obj["artifact"], digest(inputs.artifact(RESULT / "dist")))
+        self.assertEqual(obj["inventory"], digest(inventory))
+        self.assertEqual(manifest, inputs.artifact(result / "dist"))
+        self.assertEqual(obj["artifact"], digest(manifest))
+
+    def layout_sample(self, sample):
+        # Create disposable controls from bounded regular files, not a broad copy.
+        sample.mkdir()
+        for name, limit in (("receipt.json", 2048), ("inventory.txt", 32 * 1024),
+                            ("artifacts.sha256", 16 * 1024)):
+            (sample / name).write_bytes(inputs.read_regular(RESULT / name, limit))
+        self.copy_dist(sample / "dist")
+
+    def test_layout_rejects_run_terminator(self):
+        sample = self.root / "result"
+        self.layout_sample(sample)
+        receipt = sample / "receipt.json"
+        data = json.loads(inputs.read_regular(receipt, 2048))
+        data["run"] += "\n"
+        receipt.write_bytes(build.canonical(data))
+        with self.assertRaisesRegex(AssertionError, "run"):
+            self.check_layout(sample)
+
+    def test_layout_requires_independent_descriptors(self):
+        for kind in ("symlink", "hardlink"):
+            for name in ("receipt.json", "inventory.txt", "artifacts.sha256"):
+                with self.subTest(kind=kind, name=name):
+                    sample = self.root / (kind + "-" + name)
+                    self.layout_sample(sample)
+                    saved = (sample / name).rename(self.root / (sample.name + ".original"))
+                    if kind == "symlink":
+                        (sample / name).symlink_to(saved)
+                    else:
+                        (sample / name).hardlink_to(saved)
+                    with self.assertRaisesRegex(inputs.Blocked, "FILE"):
+                        self.check_layout(sample)
 
 
 if __name__ == "__main__":

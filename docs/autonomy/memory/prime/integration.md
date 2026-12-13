@@ -6,6 +6,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
+- Generation 2: follow [RECOVERY](../../RECOVERY.md) and the appended G2 entries. Historical G1 handoff follows.
+
 - 2026-12-13T07:28:59Z · Candidate for independent Worker 1 review · Prime / integration · W03-T3, W03-T · NFR-09 / S01, S04 (acceptance v1).
 - checkpoint/w03-transaction · Completed the corrected isolated rehearsal, not product acceptance.
 - Next: After GitHub verification and handoff, reserve the independent W03-RT check when Worker 1 is free.
@@ -256,3 +258,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Four-file source fingerprint 8cca9c57f6f64f132564e1b3c8f1d33b72623c5ed6d4cf00f60178bb3b16e588. Re-read 948 private hashes after verification. No run directories or personal data in the worktree.
 9. No branch policy change, deployment, merge, product approval or W12 sign-off. Preserve W00 failures. Any unexpected result requires a separate run and a new review.
 10. Proposed handoff to Worker 1 for W03-RT after W03-RC. Release this reservation only on matching verified GitHub tree and remote SHA.
+
+## G2-W03-H · 2026-12-13T12:15:51Z · history integration, no product acceptance
+
+1. Recovery checkpoint c63aec9ee0cf05b24763f98b7e712ce493909a5b published and fetched. Starting from it, merged both original sibling heads using git merge --no-ff --no-commit -s octopus. Pairwise bases f7d4675 and 74c15fb. All 24 + 22 incoming paths disjoint by base-relative change sets.
+2. Verified every mode and object across the 330-path result, including all role archives and review findings. No conflict, directory overlay, omitted file or change to product bytes. git diff --check clean. The planning validator reports 28 FR, 12 NFR, 160 expectations, 41 scenarios, 21 metrics, four profiles, 142 study links and 55 mutations refused; product unverified.
+3. Canonical commit 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e, tree 1a356ae6a789255ae61b33085b0e31791b532598. Fetched all three exact parents c63aec9, 16ec2fd and e3f8a3a. Roll back only into an isolated checkout. This supersedes no prior verdict.
+4. Git CLI lacked authenticated publication. The authorized repository connector authors canonical Git objects after exact local tree comparison; a fresh fetch checks branch, SHA, tree and every parent. Worker preparation commit IDs can therefore differ. Preserve local-to-canonical tree mappings privately, enforce expected parent and no force.
+
+## G2-W03-C2 · 2026-12-13T12:18:02Z · review requested
+
+1. Confirmed [RC-04](../worker-1/review.md) on the old test bytes with six independent CLI controls on a fresh 112-file result. The four invalid acceptances were real. Reproduced seven new assertion failures before changing validation.
+2. [Repaired layout and bounded reads](../../evidence/W03-build.md), no edits to runtime or gate. A first passing iteration still used a broad copy in the new tests; the checked version also bounds source reads when making controls. Final suite 21/21 normal and optimized. New CLI matrix 0,1,1,1,1,1. Original 0,0,0,0,0,1 preserved.
+3. NFR-10 / S04. Worker 1 reservation G2-W03-RC-B after RT. Require separate result verification and formal review; no gate consumption until then. Prime next reviews V using a frozen source. No CI protection or Preview activation inferred.

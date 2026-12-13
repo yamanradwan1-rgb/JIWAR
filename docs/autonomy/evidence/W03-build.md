@@ -149,3 +149,31 @@ sha256sum -c "$PRIVATE/runner.sha256"
 التشغيل. لا توجد حاوية مستقلة أو هوية موثوقة مستقلة بمجرد حذف
 متغيرات البيئة. يُستخدم [سرد Playwright](https://playwright.dev/docs/test-cli)
 لإثبات مخزون الحالات، وليس لتنفيذها.
+
+## G2-W03-C2 · 2026-12-13 12:18 UTC · author correction, not reviewer acceptance
+
+[Original RETURN at RC-04](../memory/worker-1/review.md). The G1 review was correct: an end-of-line assertion could accept a terminal LF inside the run value, and direct byte reads treated links to equal content as if they were independent descriptors. This was a defect in the check, **not** evidence that the builder produced such an output. Do not replace the earlier failures with this rerun.
+
+The original private output was unavailable. Re-fetched the exact package-lock dependencies into a private cache without install scripts, then ran the pinned builder offline on the reviewed Git source above. Its runtime fingerprint is still `483773493a0629fd7c274b15f976318deb3908201bb31782b729eab072461e5b`. Installation (182 packages), typecheck, lint, compilation and test inventory succeeded. The same 112 files, 4,562,825 bytes, artifact manifest and 270-case inventory matched. Playwright discovery did **not** execute the 270 cases. No deployment or approval.
+
+Re-ran the documented isolated CLI on six disposable copies, checking file types, link counts and content fingerprints before and after. Only the specified entry changed in each copy. All sample fingerprints matched across the two rounds. Re-create these controls outside Git, never in place on a real result. Use fresh private directories and the identical expected runner.
+
+| Input on a copy | Original test exit | C2 exit |
+|---|---:|---:|
+| Unmodified | 0 (19/19) | 0 (21/21) |
+| 32 hex digits then LF inside JSON run value; canonical JSON | 0 | 1 |
+| Same-byte link replacing receipt.json | 0 | 1 |
+| Same-byte link replacing inventory.txt | 0 | 1 |
+| Same-byte link replacing artifacts.sha256 | 0 | 1 |
+| 33 hex digits | 1 | 1 |
+
+The additional two regression methods first failed against the old logic: seven reported failures (run, three symbolic links and three hard links). C2 requires full string matching and reuses the bounded single-link regular-file reader for every descriptor, including when preparing controls. It checks the descriptor bytes against the actual recomputed manifest. All 21 methods passed both normally and with Python optimization enabled. On invalid inputs the process fails, sometimes at multiple dependent methods; those errors are not independent trials.
+
+SHA-256 receipts for the local test records (not authentication):
+- Original CLI matrix: `cdfc4b0537391a0f3fbe82ebeddd2995b72ec6ce7110c1a174c4fa5152c120e1`.
+- C2 CLI matrix: `64da708c69af91bb21004c768c9d8c737772006c05526762ff1bf90497b516f3`.
+- Initial seven failures: `39816739ccb7b24e34fc72604bfdf0e87c3bf5a28e4659017a28e00e488147af`.
+- Optimized test run: `fd0686d67405758a231a3e94a62bc23b522c79995f4cbecec0b764b5c04b6fe6`.
+- Corrected test module: `f060a1ff97cb9db5740b56ce539a43983971feb20c02466b7e1d87b9202fa499`.
+
+Worker 1 must independently review this correction and the pinned result before a review decision is consumed. This check still assumes a private, quiescent, trusted lab and the W03 demo profile only.
