@@ -4,6 +4,8 @@ Python 3.12+ on Linux: python3 -I -B tooling/acceptance/storage_probes.py
   {--volume-only | /absolute/reviewed/supervisor/cli.py} /absolute/new/run
 The first mode measures this filesystem only. Never supply an unreviewed CLI.
 """
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Lock
 from contextlib import closing, contextmanager, ExitStack
 from hashlib import sha256
 from pathlib import Path
@@ -242,7 +244,11 @@ def case_result(root, fn, *args):
     result = {"case": fn.__name__, "passed": False}
     start = clock()
     try:
-        fn(case, result, *args)
+        if args:
+            cli, env = args
+            fn(case, result, Channel(case, result, cli, env), env)
+        else:
+            fn(case, result)
         result["passed"] = True
     except Exception as err:
         result["failure_type"] = type(err).__name__
@@ -255,6 +261,103 @@ def case_result(root, fn, *args):
     (case / "result.json").write_bytes(encode(result))
     send({"case": fn.__name__, "passed": result["passed"]})
     return result
+
+
+def unique(items):
+    check(len(dict(items)) == len(items), "duplicate reply keys")
+    return dict(items)
+
+
+def outcome(code, body, expected):
+    obj = json.loads(body, object_pairs_hook=unique)
+    check(isinstance(obj, dict) and obj.get("ok") is (code == 0), "ambiguous reply")
+    if code:
+        check(isinstance(obj.get("error"), str) and obj["error"].strip(), "missing error")
+        check("lease" not in obj and "receipt" not in obj, "refusal with receipt")
+    if expected is not None:
+        check(expected is obj["ok"], "unexpected CLI verdict")
+    return obj
+
+
+class Channel:
+    """The subject is always a subprocess, never an imported Python module."""
+    def __init__(self, folder, report, cli, env):
+        self.folder, self.report, self.env = folder, report, env
+        self.state = folder / "state"
+        self.command = [*PY, str(cli)]
+        self.lock = Lock()
+        self.report.update(cli_calls=0, refused=0)
+
+    def worker_exit(self, checkpoint):
+        wrapper = [*PY, str(SELF), "_worker_stop", self.command[-1], str(self.state)]
+        proc = subprocess.run(wrapper, cwd=self.folder, env=self.env, capture_output=True,
+                              input=encode(checkpoint), timeout=LIMIT + 5)
+        check(proc.returncode == 75 and (self.folder / "private-stage.sha256").is_file(), "child exit")
+
+    def _log(self, req, code, raw, err, ms, fault):
+        event = dict(request=digest(req), result=digest(raw), stderr=digest(err),
+                     code=code, ms=ms, fault=fault)
+        if raw:
+            try:
+                reply = json.loads(raw)
+                if isinstance(reply, dict):
+                    event.update({k: reply[k] for k in ("error", "outcome", "attempt") if k in reply})
+            except (ValueError, UnicodeError):
+                pass  # The required parser rejects this reply after saving its hash.
+        with self.lock, (self.folder / "calls.jsonl").open("ab") as f:
+            self.report["cli_calls"] += 1
+            self.report["refused"] += int(code != 0 and not fault)
+            f.write(encode(event) + b"\n")
+
+    def invoke(self, request, expected=True, *, fault=None, target=None, gate=None):
+        args = [*self.command, str(target or self.state)]
+        if fault:
+            args.extend(["--fault", fault])
+        req = request if isinstance(request, bytes) else encode(request)
+        with subprocess.Popen(args, cwd=self.folder, env=self.env, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+            try:
+                if gate:
+                    gate.wait(timeout=LIMIT)
+                start = clock()
+                raw, err = proc.communicate(req + b"\n", timeout=LIMIT)
+                ms = (clock() - start) / 1e6
+            except BaseException:
+                proc.kill()
+                proc.communicate(timeout=LIMIT)
+                raise
+        self._log(req, proc.returncode, raw, err, ms, fault)
+        if fault in {"before-commit", "after-commit", "runner-exit"}:
+            check(proc.returncode != 0 and not raw.strip(), "unexpected crash receipt")
+            return None
+        reply = outcome(proc.returncode, raw, expected)
+        if reply["ok"] and isinstance(request, dict) and request["op"] == "verify":
+            evidence = reply["evidence"]
+            check(len(evidence) == 64 and all(c in "0123456789abcdef" for c in evidence),
+                  "evidence digest shape")
+            artifact = (target or self.state) / "evidence" / (evidence + ".json")
+            check(not artifact.is_symlink() and digest(artifact.read_bytes()) == evidence,
+                  "evidence bytes or digest mismatch")
+        return reply
+
+    def race(self, requests, targets=None):
+        gate = Barrier(len(requests))
+        with ThreadPoolExecutor(max_workers=gate.parties) as pool:
+            actions = [pool.submit(self.invoke, req, None, gate=gate, target=dst)
+                       for req, dst in zip(requests, targets or [None] * gate.parties, strict=True)]
+            return [action.result(timeout=LIMIT + 5) for action in actions]
+
+
+def stop_worker():
+    """This test wrapper, not an agent, exits after receiving the staged snapshot."""
+    check(Path(sys.argv[2]).name == "cli.py" and Path(sys.argv[3]) == Path.cwd() / "state",
+          "disposable worker target")
+    cmd = [*PY, sys.argv[2], sys.argv[3]]
+    p = subprocess.run(cmd, input=sys.stdin.buffer.read(), capture_output=True, timeout=LIMIT)
+    outcome(p.returncode, p.stdout, True)
+    with Path("private-stage.sha256").open("x") as f:
+        f.write(digest(p.stdout))
+    os._exit(75)
 
 
 def inputs(target):
@@ -302,6 +405,8 @@ def main(target, directory):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "_worker_stop":
+        stop_worker()
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     if sys.argv[1] == "_fixture_writer":
