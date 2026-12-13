@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:29:20Z · Three planning studies and the public-asset baseline checked · Prime / architecture · W01-P-A4, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · S01, S03 and S08 are PLANNED. No service, legal permission or technical rollout was started.
-- Next: Prepare S05, S18 and S20 and reference the affected acceptance cases.
+- 2026-12-13T04:36:49Z · Workspace, inactive settlement and administration studies checked · Prime / architecture · W01-P-A6, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · S05 and S20 planned. S18 expressly deferred without a provider or money effect.
+- Next: Draft recovery and field-readiness plans. Reconcile the original inventory and S24 against all criteria.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -104,3 +104,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Compare only these files against W01-P-01. Conditional proposals are reversible, no operator, account, service, schema or runtime changes.
 9. Unknown storage durability, controlled test isolation, provider choice, actual guest-data processing and property media remain unverified or blocked. A W02 trial is not hotel capacity evidence.
 10. Finish the remaining five assigned studies with the same rejection standard, keep S18 deferred and request independent review of the bounded final snapshot.
+
+## W01-P-A5-architecture · 2026-12-13T04:33:11Z · Recovered the second publication check and reviewed the workspace boundary
+
+1. Reconciled W01-P-02 against the live branch and the checked recovery bundle. Worker 1 and Worker 2 continue their separate study assignments.
+2. Require original public-content and deployment checks even when a previous planning snapshot was safe. Do not merge independent branches.
+3. W01-P-02 local 6f0c521b0338cbeaf79677d998081119b56e76a1; published 2d2fce682a2f1e11baab7245c9b568705f447237, same tree 359d57962c6e88208f0c0f5bee8c00b27d65e7ba. Added the S05 plan after the snapshot.
+4. Separate the maintained import gate from the W00 historical graph. Compare workspaces at one seam before changing lockfiles. Evaluate replacement of end-of-life ESLint independently, preserving rule and test coverage.
+5. Read-only recheck at 04:30:54 UTC found no workflow, deployment or environment. A fresh fetch at 04:31:37 UTC matched the canonical commit and all file contents. S05 verified seven primary links and rejected five structural controls.
+6. At 04:30:19 UTC public preflight failed during a read. Recorded PUSH_PENDING, retained the local bundle and issued no write until a bounded read retry succeeded. No duplicate ref action.
+7. The initial S05 check concerns planning structure only. No package updates, browser tests, hosted build, live integration or architecture migration occurred.
+8. For rollback, inspect the preceding immutable tree or checked bundle in an empty location. No changed coordinates in main or integration. Do not use a stale ref for future synchronization.
+9. Package lifecycle information is time-sensitive. Recheck the support table and plugin matrix before any upgrade. Comparisons and new boundary controls remain unexecuted.
+10. Verify the approved pricing-only boundary and internal permission lifecycle against the PRD and current S03 and S08 studies.
+
+## W01-P-A6-architecture · 2026-12-13T04:36:49Z · Workspace, inactive settlement and administration studies checked
+
+1. Compared the application package, provider, router, pricing and order labels to PRD sections 9.3, 14 and 17–20 and the four synthetic profiles. Rechecked the source graph, original diagnostic totals and the latest independent lane delivery.
+2. Keep core and internal hotel capability distinct, and allow correct review of a price without inferring paid status, provider confirmation, collection, posting, commission or incremental revenue.
+3. Three assigned study files and this role record. No new package, privileged application surface, financial processing, hosted view or configuration changes.
+4. Preserve the npm lock during comparisons. Trial supportable lint tooling separately. Use a revocable scoped support decision distinct from purchase or employment. No dormant billing or speculative payment integration.
+5. Python study verification matched 54 required fields, 16 retrieved primary links and all 11 direct acceptance references across S05, S18 and S20. Rejected 15 modified study structures. Both financial capabilities are disabled for all four planning profiles.
+6. Cross-review found strict inequality and background-renewal inconsistencies in the separate S06 and S21 plans. Compared those lines to the current reliability basis, requested narrow corrections from their author and independent retest.
+7. Independent architecture review still required. W01-FE final author snapshot d39dde9c76f4122afba6ec08df34f2f21d23a891 is available for separate Prime review. W01-BE remains under author and reviewer control.
+8. Compare to 2d2fce682a2f1e11baab7245c9b568705f447237 without changing branch history. No data or configuration reversal is needed for this planning group.
+9. Counts describe document checks only. No approved budget, provider, product behavior, support session, capacity or price commitment.
+10. Prepare S22 and S23, include the complete W01 cross-reference and recheck all twenty-four studies before releasing the relevant gate.
