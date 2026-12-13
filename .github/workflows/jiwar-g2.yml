@@ -1,0 +1,65 @@
+name: JIWAR G2 local-equivalent checks
+on:
+  push:
+    branches:
+      - recovery/g2-ci
+      - recovery/g2-w03-integration
+    paths:
+      - '.github/workflows/jiwar-g2.yml'
+      - 'src/**'
+      - 'modules/**'
+      - 'packages/**'
+      - 'apps/**'
+      - 'tooling/**'
+      - 'tests/**'
+      - 'docs/autonomy/**'
+      - 'docs/PRD & Investor Pitch Deck/JIWAR-PRD-*.docx'
+      - 'playwright.config.*'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - 'eslint.config.*'
+      - 'index.html'
+      - 'public/**'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Check pinned source and lock
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node -v)" = v24.24.0
+          test "$(npm -v)" = 11.21.3
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check consistency and local Preview state model
+        run: |
+          python3 -I -B docs/autonomy/acceptance/check-v1.py
+          node --test --test-reporter=tap tooling/preview/test_preview.mjs > "$RUNNER_TEMP/preview.tap"
+          tail -n 8 "$RUNNER_TEMP/preview.tap"
+          grep -Fx '# tests 26' "$RUNNER_TEMP/preview.tap"
+          grep -Fx '# pass 26' "$RUNNER_TEMP/preview.tap"
+          for count in fail cancelled skipped todo; do
+            grep -Fx "# $count 0" "$RUNNER_TEMP/preview.tap"
+          done
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Confirm application entry point and unchanged lock
+        run: |
+          test -s dist/index.html
+          git diff --exit-code HEAD -- package.json package-lock.json
+      - name: Discover browser cases only (not a browser run)
+        run: |
+          npm run test:e2e -- --list > "$RUNNER_TEMP/discovery.txt"
+          tail -n 1 "$RUNNER_TEMP/discovery.txt"
+          grep -Eq '^Total: [1-9][0-9]* tests in [1-9][0-9]* files$' "$RUNNER_TEMP/discovery.txt"
