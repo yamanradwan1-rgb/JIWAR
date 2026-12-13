@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:19:52Z · Local supervisor implementation available for independent trials · Prime / operations · W02-P-03, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Protocol b97dfcdc2cd98295d49d6fd05476420c5f10370d fetched at 05:11:29 UTC. No product edits.
-- Next: Freeze a checked source tree, then supply it to both external probe authors without merging.
+- 2026-12-13T05:26:11Z · Missing Git objects and interrupted confirmation guarded · Prime / operations · W02-P-04B, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Scoped implementation corrections and four additional author regressions complete; no independent acceptance yet.
+- Next: Freeze the corrected tree, hand it to both workers and require complete reruns with first outcomes retained.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -157,3 +157,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep all trial roots, including failures, private. Recover only into a fresh location with matching source and evidence; contact an operator instead of guessing after interrupted transfer fencing.
 9. Not an approved scheduler, independent identity, whole-host recovery or live product test. A shared account can still alter both an untrusted digest and its contents. No unattended operation.
 10. Hand the same immutable source to both external authors. Accept only their measured, independently replayed outcomes after correction. Any input edit invalidates its prior run.
+
+## W02-P-04A-operations · 2026-12-13T05:23:17Z · Two additional recovery gaps reproduced on the first implementation
+
+1. Reconciled the W02-P-03 published result at 05:21:02 UTC and unchanged candidate. Two independent external authors are running their own trials against its exact archive.
+2. Require stored work to remain verifiable, not just a digest in a table. A failed restore confirmation must never silently activate an unchecked ledger or permanently lose the safe rollback path.
+3. Keep the protocol, the affected supervisor modules and author regression cases under Prime’s single booking. No worker test edits and no live Git mutation by the subject.
+4. Task attempts count all committed verification starts, including interrupted or expired cases, across generations. The retained pointer is last_checkpoint; clear the active checkpoint after isolation. Document these interface details from the original implementation.
+5. First supplementary negative case rebuilt only the same synthetic base without the approved candidate object. Existing status still reported DONE and let a dependent claim through. This is a real missing-source gate defect.
+6. Second supplementary negative case interrupted only a disposable confirm process after its durable start. The destination stayed in HOLD, correctly refusing activation, but an expired run had no recovery action. Both original failures retained.
+7. Initial external results include an interpretation difference about retained versus active state and a second about task-wide attempts. Preserve the original runs and require stronger explicit checks, not weakened expectations.
+8. Start future tests in a fresh private directory. Do not silently migrate a live ledger or rewrite prior receipts. Existing fixtures remain tied to their original evaluator digests.
+9. No real team interruption or missing external side effect. The test was a local, separately prepared synthetic fixture with a controlled child exit. Independent review still required.
+10. Extend tests with both negative conditions, repeat the initial independent runs on the next checked tree, and publish only a screened scoped checkpoint.
+
+## W02-P-04B-operations · 2026-12-13T05:26:11Z · Missing Git objects and interrupted confirmation guarded
+
+1. Compared the first reviewed protocol and source at 1cf3ab96f8aceb9edf4ab8652861c66a761bb0e9. Worker 1 independently reproduced missing-object admission on the original. Both worker drivers were predeclared on immutable branches.
+2. Require all indexed Git candidates to resolve on status and writes. Recover from a confirmation stop only after expiry plus isolation; preserve prior evidence and quarantine after the third interrupted confirmation.
+3. Changed seven Python files, W02-contract and W02-supervisor plus this operations record only. No changes to either independent driver or the original criteria and fixtures.
+4. Use batched local object checks without fetching. Separate the confirmation lease and attempt count from past approval. Clarified last_checkpoint versus active checkpoint and the total verification budget in amendment 1.1.
+5. Private supplemental reproduction replayed: status, plan and dependent claim each refused MISSING_CHECKPOINT. Interrupted confirmation remained held with a fresh expiring fence, and controlled reconcile succeeded only after expiry.
+6. Repeated python3 -I -B tooling/supervisor/test_supervisor.py with a fresh output directory. 22/22 in 43.568s; 261 CLI calls, 65 expected refusals and nine intentional exits. Two deliberately corrupted artifacts, no other mismatched digest.
+7. Nine-file ordered manifest SHA-256 323bae0db4ea7c58d36a4c0bcbe9f228928dc570e69097c2b4268920703488f2. Ordered trace aggregate f04bc15fb10675045b6739f8f9d4d21a11a8c06a6ed68405d37da132fa2fdc20. No authority transferred from a previous result.
+8. Both first external drivers recorded field-assumption failures. Preserve them and test the precise stronger field expectations, not a looser alternative. Keep the old evaluator and its private outputs separate.
+9. Still supervised and local, no self-approval. No copy into production, external deployment or application change. Platform-level protections remain open.
+10. Send the immutable corrected SHA, await separate external reports, reproduce any failures before attributing cause, and reserve cross-review after authorship stops.

@@ -9,7 +9,7 @@ import tempfile
 import time
 
 from actions import active, exact_input, release, validate_pass
-from common import COMMAND, MAX_ATTEMPTS, digest, need, nonce, observe_time, policy
+from common import COMMAND, LEASE, MAX_ATTEMPTS, digest, need, nonce, observe_time, policy
 from ledger import opened, store_evidence
 from source import validate_base
 
@@ -52,6 +52,9 @@ def reserve(ledger, request):
         need(task['state'] == 'DONE' and task['reviewer'] == request['actor'], 'ACTOR')
         need(task['active_run'] is None, 'IN_FLIGHT')
         validate_pass(ledger, task, request)
+        need(task['confirm_attempt'] < MAX_ATTEMPTS, 'ATTEMPTS')
+        task.update(confirm_attempt=task['confirm_attempt'] + 1, lease=nonce(),
+                    expires_ms=now + LEASE, next='reconcile if confirmation is interrupted')
     else:
         need(data['mode'] == 'ACTIVE', 'FROZEN')
         task = active(ledger, request)
@@ -73,7 +76,7 @@ def reserve(ledger, request):
         'attempt': task['attempt'], 'sha': source['sha'], 'tree': source['tree'],
         'input_digest': source['input_digest'], 'target': task['target'],
         'policy': data['policy'], 'acceptance_version': task['acceptance_version'],
-        'phase': request['op'], 'started_ms': now,
+        'phase': request['op'], 'started_ms': now, 'confirm_attempt': task['confirm_attempt'],
     }
     ledger.record(request['op'] + ':start', request, None)
     return trial, raw
@@ -97,13 +100,16 @@ def finish(ledger, request, trial):
     exact_input(ledger, task)
     validate_base(data)
     now = observe_time(data, {}, persist=True)
-    if not confirming:
+    if confirming:
+        need(task['confirm_attempt'] == trial['confirm_attempt'] and now < task['expires_ms'],
+             'EXPIRED')
+    else:
         active(ledger, request)
     key = store_evidence(ledger.root, data, {**trial, 'finished_ms': now})
     task.update(active_run=None, progress_ms=now)
     outcome = trial['outcome']
     if confirming:
-        task['confirmation'] = key
+        task.update(confirmation=key, lease=None, expires_ms=None, next='retain the verified source')
         if outcome == 'PASS':
             data['pending_confirmations'].remove(task['id'])
             if not data['pending_confirmations']:
@@ -127,12 +133,14 @@ def finish(ledger, request, trial):
 
 def execute(root, request, fault):
     with opened(root, write=True) as ledger:
-        need(not fault or (ledger.data['clock'] == 'manual' and request['op'] == 'verify'
-                           and fault in ('runner-exit', 'timeout')), 'FAULT')
+        allowed = ('runner-exit', 'timeout') if request['op'] == 'verify' else ('confirm-exit',)
+        need(not fault or (ledger.data['clock'] == 'manual' and fault in allowed), 'FAULT')
         replay = ledger.replay(request)
         if replay is not None:
             return replay
         trial, raw = reserve(ledger, request)
+    if fault == 'confirm-exit':
+        os._exit(84)
     if fault == 'runner-exit':
         os._exit(83)  # Synthetic interrupted verifier. No live agent is involved.
     trial.update(smoke(root, raw, fault == 'timeout'))

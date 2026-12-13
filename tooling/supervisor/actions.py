@@ -48,6 +48,7 @@ def make_task(item, base):
         'next': 'claim when eligible', 'blocked_reason': None, 'last_checkpoint': None,
         'wave': 'W02', 'requirements': ['NFR-09'], 'acceptance_version': 'acceptance-v1',
         'runner': COMMAND, 'active_run': None, 'decision': None,
+        'confirm_attempt': 0, 'confirm_interruption': None,
     }
 
 
@@ -78,7 +79,7 @@ def eligible(data, t):
 
 
 def expired(t, now):
-    return t['state'] in WORKING and now >= t['expires_ms']
+    return t['lease'] is not None and now >= t['expires_ms']
 
 
 def status(ledger, request):
@@ -105,6 +106,26 @@ def active(ledger, request, *, review=False):
 def release(t, state, next_action, reason=None):
     t.update(state=state, next=next_action, blocked_reason=reason,
              lease=None, expires_ms=None, active_run=None, retry_after_ms=None)
+
+
+def reconcile_confirmation(ledger, request):
+    """Release only an observed and expired recovery check, never the original approval."""
+    data = ledger.data
+    t = data['tasks'].get(request['task'])
+    need(t and t['id'] in data['pending_confirmations'] and t['active_run'], 'HOLD')
+    need(request['actor'] == 'prime' and request['observed'] == 'isolated', 'ISOLATION')
+    need(t['lease'] == request['lease'] and expired(t, data['now_ms']), 'NOT_EXPIRED')
+    key = store_evidence(ledger.root, data, {
+        'outcome': 'CONFIRM_INTERRUPTED', 'task': t['id'], 'epoch': data['epoch'],
+        'run': t['active_run'], 'attempt': t['confirm_attempt'], 'sha': t['tested'],
+        'at_ms': data['now_ms'], 'observed': request['observed'],
+    })
+    t.update(active_run=None, lease=None, expires_ms=None, next='review the interrupted confirmation')
+    t['confirm_interruption'] = t['confirm_interruption'] or key
+    if t['confirm_attempt'] >= MAX_ATTEMPTS:
+        data['mode'] = 'QUARANTINED'
+        t['blocked_reason'] = 'CONFIRM_ATTEMPTS'
+    return {'mode': data['mode'], 'interruption': key}
 
 
 def reconcile(ledger, request, t):
@@ -172,6 +193,8 @@ def review(ledger, request, t):
 def apply(ledger, request):
     data, op = ledger.data, request['op']
     now = data['now_ms']
+    if data['mode'] == 'HOLD' and op == 'reconcile':
+        return reconcile_confirmation(ledger, request)
     need(data['mode'] == 'ACTIVE', 'FROZEN')
     if op == 'plan':
         return plan(data, request)

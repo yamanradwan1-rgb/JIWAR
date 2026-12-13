@@ -343,6 +343,82 @@ class Trial(unittest.TestCase):
         self.assertEqual(self.call(self.req('verify', A, **target))['outcome'], 'FAIL')
         self.call('{"op":"status","now_ms":0,"now_ms":1}', error='DUPLICATE_KEY')
 
+    def test_missing_approved_git_object(self):
+        self.approval()
+        self.plan(self.spec('B', deps=['A']))
+        self.assertEqual(self.info()['ready'], ['B'])
+        original = self.root / 'saved-repo'
+        self.repo.rename(original)
+        self.repo.mkdir()
+        self.git('init', '-q', '-b', 'main')
+        (self.repo / 'start').write_text('artificial rehearsal\n')
+        self.git('add', 'start')
+        self.git('commit', '-qm', 'start')
+        self.assertEqual(self.git('rev-parse', 'main'), self.base)
+        self.assertEqual(self.git('rev-list', '--all'), self.base)
+        self.call({'op': 'status'}, error='MISSING_CHECKPOINT')
+        self.call(self.req('claim', A, task='B'), error='MISSING_CHECKPOINT')
+        self.repo.rename(self.root / 'base-only')
+        original.rename(self.repo)
+        self.assertEqual(self.info()['ready'], ['B'])
+        self.claim('B')
+
+    def confirmation_fixture(self):
+        proof = self.approval()
+        sealed = self.call(self.req('seal'))
+        source, self.state = self.state, self.root / 'recovered'
+        transfer = dict(op='restore', source=str(source), expected_head=sealed['head'])
+        self.epoch = self.call(transfer)['epoch']
+        return dict(task='A', sha=self.sha, evidence=proof['evidence'])
+
+    def interrupt_confirmation(self, proof, attempt):
+        confirm = self.req('confirm', B, **proof)
+        self.assertEqual(self.invoke(confirm, fault='confirm-exit'), (84, None))
+        self.call(confirm, error='IN_FLIGHT')
+        task = self.info()['tasks']['A']
+        self.assertEqual((task['confirm_attempt'], task['state']), (attempt, 'DONE'))
+        self.assertEqual(task['evidence'], proof['evidence'])
+        fence = dict(task='A', lease=task['lease'], observed='isolated')
+        self.call(self.req('reconcile', **fence, now_ms=task['expires_ms'] - 1),
+                  error='NOT_EXPIRED')
+        self.call(self.req('reconcile', **fence, now_ms=task['expires_ms']))
+        self.assertTrue(self.info()['tasks']['A']['confirm_interruption'])
+
+    def test_interrupted_confirm_and_resume(self):
+        proof = self.confirmation_fixture()
+        self.interrupt_confirmation(proof, 1)
+        self.assertEqual(self.info()['mode'], 'HOLD')
+        self.call(self.req('confirm', A, **proof), error='ACTOR')
+        result = self.call(self.req('confirm', B, **proof))
+        self.assertEqual((result['outcome'], result['mode']), ('PASS', 'ACTIVE'))
+        self.assertEqual(self.info()['tasks']['A']['confirm_attempt'], 2)
+
+    def test_confirm_exhaustion(self):
+        proof = self.confirmation_fixture()
+        for n in (1, 2, 3):
+            self.interrupt_confirmation(proof, n)
+        snapshot = self.info()
+        self.assertEqual(snapshot['mode'], 'QUARANTINED')
+        self.assertEqual(snapshot['tasks']['A']['blocked_reason'], 'CONFIRM_ATTEMPTS')
+        self.call(self.req('confirm', B, **proof), error='HOLD')
+        self.call(self.req('plan', tasks=[self.spec('B')]), error='FROZEN')
+
+    def test_global_attempt_budget(self):
+        self.plan()
+        for index in (1, 2, 3):
+            keys = self.stage()
+            if index < 3:
+                self.assertEqual(self.invoke(self.req('verify', A, **keys),
+                                             fault='runner-exit'), (83, None))
+                self.call(self.req('reconcile', task='A', lease=keys['lease'],
+                                   observed='isolated', now_ms=60000 * index))
+            else:
+                result = self.call(self.req('verify', A, **keys), fault='timeout')
+                self.assertEqual((result['attempt'], result['state']), (3, 'BLOCKED'))
+            task = self.info()['tasks']['A']
+            self.assertEqual((task['attempt'], task['last_checkpoint']), (index, self.sha))
+            self.assertTrue(task['first_failure'])
+
     def test_system_clock_does_not_accept_faults(self):
         self.state = self.root / 'system'
         self.epoch = self.call(dict(op='init', repo=str(self.repo), clock='system'))['epoch']

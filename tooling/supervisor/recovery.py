@@ -87,7 +87,7 @@ def restore(root, request):
             if task['state'] in WORKING:
                 # The new lease is already expired. Its only use is reconciliation.
                 task.update(lease=nonce(), expires_ms=now, next='isolate and reconcile prior work')
-            task['confirmation'] = None
+            task.update(confirmation=None, confirm_attempt=0, confirm_interruption=None)
         reply = {'epoch': data['epoch'], 'mode': data['mode'], 'pending_confirmations': list(done)}
         ledger.record('restore', request, reply)
     with opened(staging, original=root) as tested:

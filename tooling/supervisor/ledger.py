@@ -6,7 +6,7 @@ import sqlite3
 from common import (COMMAND, HASH, SCHEMA, create_dir, create_file, decode,
                     digest, matches, need, nonce, observe_time, outside_git, pack, plain_file,
                     policy, private_dir, sync_dir)
-from source import git, main_head, validate_base
+from source import git, main_head, validate_base, verify_objects
 
 APPLICATION_ID = 0x4A495731
 EMPTY = '0' * 64
@@ -84,8 +84,12 @@ def validate_storage(root, data):
     private_dir(root / 'evidence')
     keys = set(data['artifacts'])
     need(len(keys) == len(data['artifacts']), 'INTEGRITY')
+    snapshots = []
     for key in keys:
-        read_evidence(root, key)
+        item = read_evidence(root, key)
+        if 'changes' in item:
+            snapshots.append(item)
+    verify_objects(data['repo'], snapshots)
     for task in data['tasks'].values():
         for field in ('target', 'evidence', 'first_failure', 'confirmation'):
             need(task[field] is None or task[field] in keys, 'INTEGRITY')

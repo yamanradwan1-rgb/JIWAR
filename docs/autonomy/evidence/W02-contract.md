@@ -148,3 +148,39 @@ timings and limitations. Do not publish ledgers, test output, absolute
 workspaces, credentials, synthetic repos or unredacted artifacts. The
 [review gates](../10-verification.md) still apply. A successful local
 transfer does not prove private off-host durability or hosted failover.
+
+## Recovery amendment 1.1 · previous evidence remains under protocol 1
+
+The [original protocol](https://github.com/yamanradwan1-rgb/JIWAR/blob/b97dfcdc2cd98295d49d6fd05476420c5f10370d/docs/autonomy/evidence/W02-contract.md)
+is preserved. The original check, timing, denial and review obligations
+still apply. This amendment makes two existing field meanings explicit,
+adds missing-source protection and tests supervisor loss during confirmation.
+It does not admit old test results under a changed evaluator. Use fresh,
+independent runs on the new source. Keep the first failures for comparison.
+
+1. `attempt` counts committed `verify:start` records for the **task** across
+   all generations, including a worker that disappears and an unreviewed
+   PASS that expires. A fourth start is never allowed. After checked
+   reconciliation, `last_checkpoint` retains the prior commit SHA; the
+   active `checkpoint`, `tested` and `evidence` fields clear. A fresh claim
+   alone cannot authorize a test without a new checkpoint. Earlier events
+   and indexed artifacts are not removed.
+2. The synthetic main commit is not sufficient to verify a completed
+   dependency. Require the recorded commits, trees and changed blobs to
+   resolve in the operator-held Git object store. Refuse a status or
+   dependent claim when that source is unavailable. Supplying another
+   repository with the same main but without the exact candidate must fail.
+3. A manual fixture may invoke `confirm` with `--fault confirm-exit` to
+   terminate the test process after the durable start, never to force a
+   passing result. Confirmation is separate from the original verify
+   attempt count. During this check the task retains its prior DONE result,
+   exposes an independent `lease` and `expires_ms` on the task, increments
+   `confirm_attempt`, and the whole destination stays in HOLD.
+4. If the confirmation stops, require expiry at 60,000 ms and explicit
+   Prime `reconcile` on this new lease after isolation. Retain the first
+   `confirm_interruption` digest and the earlier approved evidence. Only
+   the originally designated reviewer may confirm again. After the third
+   interrupted confirmation is reconciled, mode is QUARANTINED with
+   `blocked_reason: CONFIRM_ATTEMPTS`; no fourth start or new claim.
+   A completed negative confirmation also quarantines the destination.
+   The supervised hold is not an active job or approval of the new state.

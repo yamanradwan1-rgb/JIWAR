@@ -19,7 +19,8 @@ def dispatch(root, request, fault):
     op = request.get('op')
     if fault:
         need((op == 'claim' and fault in ('before-commit', 'after-commit'))
-             or (op == 'verify' and fault in ('runner-exit', 'timeout')), 'FAULT')
+             or (op == 'verify' and fault in ('runner-exit', 'timeout'))
+             or (op == 'confirm' and fault == 'confirm-exit'), 'FAULT')
     if op == 'init':
         fields(request, ('op', 'repo', 'clock'))
         repo = absolute(request['repo'])

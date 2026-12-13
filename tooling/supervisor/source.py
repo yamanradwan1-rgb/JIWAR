@@ -22,7 +22,7 @@ def conflict(paths, others):
     return any(under(a, b) or under(b, a) for a in paths for b in others)
 
 
-def git(repo, *args):
+def git(repo, *args, query=None):
     # No checkout, configured filters, lazy object downloads or inherited Git environment.
     env = {
         'PATH': os.environ['PATH'], 'LC_ALL': 'C', 'GIT_ALLOW_PROTOCOL': '',
@@ -33,7 +33,7 @@ def git(repo, *args):
     cmd = ['git', '--no-pager', '-c', 'core.hooksPath=' + os.devnull,
            '-c', 'core.fsmonitor=false', '-C', str(repo), *args]
     try:
-        result = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL,
+        result = subprocess.run(cmd, env=env, input=query or b'',
                                 capture_output=True, timeout=4, check=True)
     except (OSError, subprocess.SubprocessError):
         raise Refusal('SOURCE') from None
@@ -52,6 +52,26 @@ def main_head(repo):
 
 def validate_base(data):
     need(main_head(data['repo']) == data['baseline'], 'BASE')
+
+
+def verify_objects(repo, snapshots):
+    """A stored pointer is not proof Git can still resolve the work it names."""
+    objects = {}
+    for snapshot in snapshots:
+        sha, tree = snapshot['sha'], snapshot['tree']
+        need(matches(SHA, sha) and matches(SHA, tree), 'INTEGRITY')
+        objects[sha] = sha + ' commit'
+        objects[sha + '^{tree}'] = tree + ' tree'
+        for path, blob in snapshot['changes'].items():
+            need(path_ok(path) and matches(SHA, blob), 'INTEGRITY')
+            objects[sha + ':' + path] = blob + ' blob'
+    entries = list(objects)
+    for offset in range(0, len(entries), 128):
+        batch = entries[offset:offset + 128]
+        query = ''.join(key + '\n' for key in batch).encode('ascii')
+        results = git(repo, 'cat-file', '--batch-check=%(objectname) %(objecttype)', query=query)
+        need(results.decode('ascii').splitlines() == [objects[key] for key in batch],
+             'MISSING_CHECKPOINT')
 
 
 def read_candidate(data, task, sha):
