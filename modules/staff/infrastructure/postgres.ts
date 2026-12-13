@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from 'pg';
 import { withRuntimeTransaction } from '../../../packages/database/src/scope.ts';
 import { authorizeSession, lockActiveStaff } from '../../identity/index.ts';
 import { resolve, validInput } from '../domain/access.ts';
-import type { Access, Action, Membership, PropertyDepartment } from '../domain/access.ts';
+import type { Access, Action, Membership, Permission, PropertyDepartment } from '../domain/access.ts';
 
 type Refusal = Readonly<{ kind: 'denied' | 'signed_out' | 'step_up' }>;
 export type GrantResult<T> = Refusal | Readonly<{ kind: 'granted'; value: T }>;
@@ -11,7 +11,7 @@ type Row = {
   subject_id: string; revision: string;
   valid_from_ms: string; valid_until_ms: string; shift_from_ms: string; shift_until_ms: string;
   can_assign: boolean; can_accept: boolean; can_fulfill: boolean;
-  can_manage_property: boolean; can_manage_stays: boolean;
+  can_manage_property: boolean; can_manage_stays: boolean; can_manage_staff: boolean; can_manage_campaigns: boolean;
 };
 
 const denied = Object.freeze({ kind: 'denied' } as const);
@@ -19,12 +19,14 @@ const signedOut = Object.freeze({ kind: 'signed_out' } as const);
 const stepUp = Object.freeze({ kind: 'step_up' } as const);
 
 function membership(scope: PropertyDepartment, row: Row): Membership {
-  const permissions: Action['kind'][] = [];
+  const permissions: Permission[] = [];
   if (row.can_assign) permissions.push('assign');
   if (row.can_accept) permissions.push('accept');
   if (row.can_fulfill) permissions.push('fulfill');
   if (row.can_manage_property) permissions.push('manage_property');
   if (row.can_manage_stays) permissions.push('manage_stays');
+  if (row.can_manage_staff) permissions.push('manage_staff');
+  if (row.can_manage_campaigns) permissions.push('manage_campaigns');
   return {
     ...scope, subjectId: row.subject_id, revision: Number(row.revision),
     validFrom: Number(row.valid_from_ms), validUntil: Number(row.valid_until_ms),
@@ -42,7 +44,7 @@ async function lockGrants(client: PoolClient, scope: PropertyDepartment, actorId
   const ids = targetId ? [...new Set([actorId, targetId])] : [actorId];
   const { rows } = await client.query<Row>(`
     SELECT subject_id, revision, valid_from_ms, valid_until_ms, shift_from_ms, shift_until_ms,
-      can_assign, can_accept, can_fulfill, can_manage_property, can_manage_stays
+      can_assign, can_accept, can_fulfill, can_manage_property, can_manage_stays, can_manage_staff, can_manage_campaigns
     FROM jiwar.staff_grants
     WHERE org_id=$1 AND property_id=$2 AND department_id=$3 AND active AND subject_id=ANY($4::uuid[])
     ORDER BY subject_id FOR SHARE`, [organizationId, propertyId, departmentId, ids]);
@@ -66,7 +68,8 @@ export async function withStaffGrant<R, T>(
     organizationId: scope.organizationId, propertyId: scope.propertyId, departmentId: scope.departmentId
   };
   const requested = { ...action };
-  const sensitive = requested.kind === 'manage_property' || requested.kind === 'manage_stays';
+  const sensitive = requested.kind === 'manage_property' || requested.kind === 'manage_stays' ||
+    requested.kind === 'manage_staff' || requested.kind === 'manage_campaigns';
   try {
     return await withRuntimeTransaction(pool, async client => {
       const initial = await authorizeSession(client, handle, 'staff', sensitive);
