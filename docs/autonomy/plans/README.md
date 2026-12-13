@@ -4,6 +4,23 @@
 
 هذه البطاقات نقطة انطلاق للتخطيط. يراجع Prime اكتمالها ويقسمها إلى مهام بتبعيات ويكتب كل مكلف خطته في بطاقته. قبل أول تطوير منتج، يجب أن تحمل كل بطاقة خطة أو حدود تأجيل موثقة. لا يلزم حسم الموصل أو البنية الإنتاجية مبكراً. أغلق الموانع قبل الموجة المعنية فقط. راجع [السياسات](../01-decisions.md) و[الذاكرة](../03-memory.md).
 
+## النسخ التي اجتازت مراجعة التخطيط · 2026-12-13 05:05 UTC
+
+**اقرأ البطاقة من الروابط التالية.** كل رابط يفتح ملف المؤلف عند البصمة
+التي جرت عليها المراجعة، لا نسخة أولية في فرع زميله. لم تُدمج الفروع.
+هذه موافقة على تغطية التخطيط فقط، لا اعتماد للنتائج أو إذن تنفيذ إجراء مؤجل.
+
+- **Prime** (10): [S01](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S01.md) · [S02](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S02.md) · [S03](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S03.md) · [S05](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S05.md) · [S08](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S08.md) · [S18](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S18.md) · [S20](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S20.md) · [S22](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S22.md) · [S23](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S23.md) · [S24](https://github.com/yamanradwan1-rgb/JIWAR/blob/71dd07a8038da57f2d59aad109e93b2a328f3477/docs/autonomy/plans/S24.md). [مراجعة worker-1](https://github.com/yamanradwan1-rgb/JIWAR/blob/e861db8d1d265e85980ec9a0d6d0241bfd340ad2/docs/autonomy/memory/worker-1/review.md).
+- **Worker 1** (9): [S06](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S06.md) · [S07](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S07.md) · [S09](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S09.md) · [S11](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S11.md) · [S12](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S12.md) · [S13](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S13.md) · [S16](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S16.md) · [S17](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S17.md) · [S21](https://github.com/yamanradwan1-rgb/JIWAR/blob/84887fa1b2c207ad544791a7b52d47b6fc465615/docs/autonomy/plans/S21.md). [مراجعة worker-2](https://github.com/yamanradwan1-rgb/JIWAR/blob/1540cb72e5eef7e1c8a6f1884b760d98b0e6beab/docs/autonomy/memory/worker-2/review.md).
+- **Worker 2** (5): [S04](https://github.com/yamanradwan1-rgb/JIWAR/blob/d39dde9c76f4122afba6ec08df34f2f21d23a891/docs/autonomy/plans/S04.md) · [S10](https://github.com/yamanradwan1-rgb/JIWAR/blob/d39dde9c76f4122afba6ec08df34f2f21d23a891/docs/autonomy/plans/S10.md) · [S14](https://github.com/yamanradwan1-rgb/JIWAR/blob/d39dde9c76f4122afba6ec08df34f2f21d23a891/docs/autonomy/plans/S14.md) · [S15](https://github.com/yamanradwan1-rgb/JIWAR/blob/d39dde9c76f4122afba6ec08df34f2f21d23a891/docs/autonomy/plans/S15.md) · [S19](https://github.com/yamanradwan1-rgb/JIWAR/blob/d39dde9c76f4122afba6ec08df34f2f21d23a891/docs/autonomy/plans/S19.md). [مراجعة prime](https://github.com/yamanradwan1-rgb/JIWAR/blob/e106c491f3403c8a60ee7528cf7444062f6dfd74/docs/autonomy/memory/prime/review.md).
+
+تحتفظ S02 بقرار الجرد الأول فقط، وS18 بحدود التأجيل، وS24 بضابط الفصل
+بين الديمو والتشغيل. تضم [خريطة القبول](../acceptance/study-coverage.md)
+142 إحالة مباشرة لا 142 عملاً منجزاً. فحص Prime أثر التصحيح أيضاً
+في [مراجعة التوافق اللاحقة](../memory/prime/review.md). راجع
+[الحالة](../14-status.md) قبل إسناد المهمة؛ تغيير محتوى البطاقة أو شرطها
+أو الدليل الحاسم يعيد فتح مراجعتها.
+
 ## مراجع W01 للمراجعة المستقلة · 2026-12-13 04:43 UTC
 
 فروع التأليف منفصلة. البطاقات المحلية للعاملين في جدول التكليف التاريخي

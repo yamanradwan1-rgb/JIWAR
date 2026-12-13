@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:49:32Z · Experience planning independently checked · Prime / review · W01-FE-R2, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · No remaining blocker in the five Worker 2 plans at d39dde9. No implementation acceptance.
-- Next: Release W01-FE-R and move corrections to the separate W01-P author reservation.
+- 2026-12-13T05:03:25Z · Cross-lane compatibility confirmed for Worker 2’s five plans · Prime / review · W01-FE-R4, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · Reviewed d39dde9 against 71dd07a, not a merged tree. No change to the previous scoped verdict.
+- Next: Release this reservation to lead for directory reconciliation.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -126,3 +126,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Invalidate review on any change to the five studies, their actual scope or underlying proof. Recheck the interface with the corrected Prime scope before W01 gate closure. No application rollback or hosted change occurred.
 9. Manual field evidence, legal approval, device matrix, permission expiry and actual delivery remain pending. No live provider, operational payment, working preview or commercial sign-off.
 10. Release this review reservation. Return to W01-P authorship to correct validator, gift responsibility and dining cases flagged independently by Worker 1. Preserve the original draft and re-request exact revision review.
+
+## W01-FE-R3-review · 2026-12-13T05:02:29Z · Cross-lane impact review reserved
+
+1. Reconciled AGENTS, decisions, verification policy, roadmap, review intake and original Worker 2 handoff from clean d15631132c6b9d5e43273d2c49010bf2e1c131ef. The previous author reservation is released.
+2. Require same five study files and exact supporting evidence, all 36 bindings, compatible gift, campaign and service examples, and a separate reviewer of Prime’s draft.
+3. Only Prime’s review record is reserved. No edits to the five cards, contract, raw evidence, or existing fixtures.
+4. An author-side review request can change a dependency even without changing the consumer. Repeat the relevant evidence after the correction.
+5. Git diff confirmed identical Worker 2 study bodies between d39dde9 and 2325804, and identical FR, quality, asset inventory, metric and reverse-link inputs across the Prime correction.
+6. The initial W01-P-05 summary count omission does not change a study body. It remained a blocker of the Prime check until separately reverified.
+7. Prime reviews S04, S10, S14, S15 and S19 only. Worker 1 retains the independent Prime review.
+8. Keep the original independent report and all first outcomes. Reopen on contract changes, changed artifacts, failed independent controls or a distinct operating rule.
+9. No actual implementation, preview or Git integration approval is implied.
+10. Rerun the independent check on the two immutable snapshots, then record compatibility and release the review role.
+
+## W01-FE-R4-review · 2026-12-13T05:03:25Z · Cross-lane compatibility confirmed for Worker 2’s five plans
+
+1. Confirmed both Git trees, the isolated Worker 2 submission and all twelve entries of the prior private manifest.
+2. Checked S04, S10, S14, S15 and S19 from d39dde9c76f4122afba6ec08df34f2f21d23a891 against the latest immutable acceptance input 71dd07a8038da57f2d59aad109e93b2a328f3477.
+3. Reviewed read-only role inputs, wrote only this ledger. No author file was changed.
+4. S10 keeps W12 submission and W13 activity separate. S14 counts delivery once regardless of repeated events. S19 explicitly allows hotel-fulfilled gifts and separates profile switches and voucher rights.
+5. Independent Python 3.12.16 evidence replay in -I and -I -O modes: 90 fields, 36 direct bindings, 113 references including 26 distinct primary sources; 15 negative controls rejected.
+6. Prior and current reports match byte for byte, SHA-256 e4a75ccaa4e96da7f581fb526a7216559f6cba96bed8e87d7f748bfa80814b4c. No remaining conflict at this boundary.
+7. Scoped acceptance remains for the Worker 2 planning submission only, not my own draft or any implementation. The actual product assertions, timing, accessibility, provider and policy checks remain to be run.
+8. Keep immutable bodies and both review results. Any future material change must reopen the corresponding boundary.
+9. No post-merge test, permission change, live deployment or external service. Approval cannot transfer to the W02 harness.
+10. Release W01-FE-R and resume coordination. Link the latest author and independent reviewer refs without overwriting prior plans.

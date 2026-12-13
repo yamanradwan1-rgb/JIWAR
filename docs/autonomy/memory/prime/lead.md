@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:01:35Z · One final lookup correction under review · Prime / lead · W01-P-06, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · Three roles, separate histories, no deployment. Original reviewer tasks remain reserved.
-- Next: Verify all three decisions and latest scopes, then update the directory without merging branches.
+- 2026-12-13T05:06:20Z · Planning coverage complete; no product acceptance · Prime / lead · W01-I-02, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · W01 decisions independently reviewed on separate immutable histories. All W01 edit and review reservations released.
+- Next: Confirm the directory checkpoint, branch the W02 supervised experiment and freeze its command and evidence contracts before concurrent work.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -183,3 +183,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Only a future scoped forward change can alter these review inputs. Never rely on an unchecked historic example on a different branch.
 9. Developer preview absent, no real tests of authorized business sessions or systemic recovery. W02 not yet accepted or started.
 10. Hand off P-06 for independent lookup verification and reconcile immutable refs. The observed GitHub service delay did not require any credential or environment changes.
+
+## W01-I-01-lead · 2026-12-13T05:04:31Z · Reconciling signed-off planning scopes
+
+1. Read AGENTS, status, handoff policy, reviewed study and role snapshots and Git branch state. Last Prime canonical 71dd07a8038da57f2d59aad109e93b2a328f3477 at 05:02:31 UTC, matching d1563113.
+2. Admission is planning completeness alone. Require 23 initial plans plus S24, independent reviewer per author, all target paths resolved, W00 failures retained and no self-approval.
+3. Reserve status, the study directory and this role only. Review author has released Prime’s review record. Worker reservations are at handoff; no further content changes.
+4. Do not merge or copy historical card stubs. Publish direct immutable pointers per author plus independent review references, without modifying the original assignment table.
+5. Reconciled reviewer manifests. Worker 1 retained three independent audit stages (21, 25 and 25 entries); Worker 2 retained the six-entry compatibility supplement. Rechecked hashes, allowed paths and prior parent trees.
+6. The updated project checker rejected the original independent CLI controls in sequence 20/36, 35/36, then 36/36. Five supplemental cases intentionally fall outside the checker or allow further scheduling. No test suite result replaces another.
+7. Worker 1 approved Prime’s planning at local 5e64061. Worker 2 compatibility at 2c916c5 covers the same acceptance data; comparison from P-05 to P-06 changes no study body or criterion data. Prime’s FE recheck matched the prior report exactly.
+8. Recovery is by immutable lane checkpoint and published historical links. No authority to replace the user’s main branch or historical worker evidence.
+9. Last GitHub preflight interruption affected only an independent public read. Keep new outputs labeled pending until verified. No merged artifact or test of the product is claimed.
+10. Check authoritative study pointers and review manifests. Record current scope and independent release of all three lanes, then prepare W02 prerequisites.
+
+## W01-I-02-lead · 2026-12-13T05:06:20Z · Planning coverage complete; no product acceptance
+
+1. Checked the working snapshot d1563113 against verified 71dd07a8038da57f2d59aad109e93b2a328f3477. The source checkout remains on f3ab518, with no work merged by this checkpoint.
+2. Coverage gate: exact source pointers for all 24 cards, original PRDs, 142 bilateral associations, independent review per author and explicit deferred work. A planned experiment is not its result.
+3. Updated 14-status and plans/README with current links. Kept the assignments and previous review state below a clearly dated entry, without copying a stale card. The two Prime role records contain the handoff.
+4. Worker 2 compatibility fetched at 1540cb72e5eef7e1c8a6f1884b760d98b0e6beab at 05:04:30 UTC; the initial public read failed and was repeated once. Worker 1 final review fetched at e861db8d1d265e85980ec9a0d6d0241bfd340ad2 at 05:05:41 UTC.
+5. Verified 27/27 immutable file references against reviewed local content, published tree and branch ancestry. Rejected four altered directory references. Sorted evidence list SHA-256 e479fef106b31c923250ffab29f1378caf249c2cef2db5a0c0a686aaf83e92c4.
+6. An initial private directory generation command failed before a write. The corrected command resolved every Git object. Optimized acceptance replay: 55 rejected, 142 links distributed 44/62/36 across the three authors, 4/4 independent mapping controls. No change to study bodies or acceptance inputs.
+7. Gate decision: planning coverage accepted on the independently reviewed scopes only. W01 status remains NOT READY for the product. Original 237/270 browser passes, 21 failures and 12 launch blocks remain unresolved.
+8. Recover from the individual immutable lane references; consult the current directory, not original stubs. No force push, branch protection change, integration commit, deployment or material from private evidence.
+9. S01 allows an isolated W02 rehearsal, not unattended operation. W03 protection, identity, authorized hosted private preview and durable independent storage must not be assumed. S18 remains deferred.
+10. Confirm canonical directory reference and create distinct W02 work branches. Prepare one narrow local supervisor contract, one independent storage/fence verification lane and one independent recovery/acceptance lane with the same three existing actors.
