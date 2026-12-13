@@ -4,10 +4,11 @@ import { SessionBoundary } from '../../../packages/ui/src/session-boundary.tsx';
 import type { createOfficeApi } from './office-api.ts';
 import { PropertyEditor } from './property-editor.tsx';
 import './office.css';
+import { Reception } from './reception.tsx';
 
 type Api = ReturnType<typeof createOfficeApi>;
 
-export function HotelOffice({ transport, request }: Api) {
+export function HotelOffice({ transport, request, reception }: Api) {
   const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [visit, setVisit] = useState(0);
@@ -16,19 +17,51 @@ export function HotelOffice({ transport, request }: Api) {
     document.documentElement.lang = locale;
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
     document.documentElement.dataset.theme = theme;
-    document.title = ar ? 'إعدادات الفندق | جِوار' : 'Hotel settings | JIWAR';
   }, [ar, locale, theme]);
 
   return <SessionBoundary key={visit} audience="staff" transport={transport} locale={locale} theme={theme}
     onLocaleChange={setLocale} onThemeChange={setTheme}
     signedOut={<p>{ar ? 'للدخول مجدّدًا، استخدم وسيلة الدخول المعتمدة في فندقك.'
       : 'Use your hotel’s approved sign-in method to return.'}</p>}>
-    <Settings request={request} ar={ar} recheck={() => setVisit(v => v + 1)}/>
+    <Workspace request={request} reception={reception} ar={ar} recheck={() => setVisit(v => v + 1)}/>
   </SessionBoundary>;
 }
 
+function Workspace({ request, reception, ar, recheck }: Pick<Api, 'request' | 'reception'> & {
+  ar: boolean; recheck: () => void;
+}) {
+  const [desk, open] = useState(false);
+  const [locked, lock] = useState(false);
+  const [draft, remember] = useState(false);
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  function select(value: boolean) {
+    if (value === desk || locked) return;
+    if (draft && !window.confirm(t('Discard unsaved settings and open reception?',
+      'هل تريد تجاهل التغييرات غير المحفوظة وفتح الاستقبال؟'))) return;
+    remember(false);
+    open(value);
+  }
+  useLayoutEffect(() => {
+    document.title = desk ? (ar ? 'الاستقبال | جِوار' : 'Reception | JIWAR')
+      : (ar ? 'إعدادات الفندق | جِوار' : 'Hotel settings | JIWAR');
+    return () => { document.title = ar ? 'مساحة الموظفين | جِوار' : 'Staff workspace | JIWAR'; };
+  }, [desk, ar]);
+  return <>
+    <nav className="jr-tabs" aria-label={t('Hotel workspace', 'أدوات الفندق')}>
+      <button type="button" className={'ji-tab' + (desk ? '' : ' ji-tab--active')}
+        aria-pressed={!desk} disabled={locked} onClick={() => select(false)}>{t('Hotel settings', 'إعدادات الفندق')}</button>
+      <button type="button" className={'ji-tab' + (desk ? ' ji-tab--active' : '')}
+        aria-pressed={desk} onClick={() => select(true)}>{t('Reception', 'الاستقبال')}</button>
+    </nav>
+    {desk ? <Reception ar={ar} send={reception} recheck={recheck} lockNavigation={lock}/>
+      : <div onChangeCapture={() => remember(true)}>
+        <Settings request={request} ar={ar} recheck={recheck} onReload={() => remember(false)}/>
+      </div>}
+  </>;
+}
+
 // All property state lives below the boundary. Remounting always starts with a fresh, scoped read.
-function Settings({ request, ar, recheck }: Pick<Api, 'request'> & { ar: boolean; recheck: () => void }) {
+function Settings({ request, ar, recheck, onReload }: Pick<Api, 'request'> & { ar: boolean; recheck: () => void; onReload: () => void }) {
   const [version, setVersion] = useState(0);
   const [view, setView] = useState<PropertyViewV1>();
   const [ack, setAck] = useState<number>();
@@ -44,6 +77,7 @@ function Settings({ request, ar, recheck }: Pick<Api, 'request'> & { ar: boolean
   }, [request, version]);
 
   function reload(savedRevision?: number) {
+    onReload();
     if (savedRevision !== undefined) setAck(savedRevision);
     setView(undefined);
     setVersion(n => n + 1);

@@ -1,3 +1,4 @@
+import type { ReceptionCommandV1 } from '../../../packages/contracts/src/stays.ts';
 import type {
   PropertyCommandV1, PropertyProfileV1, PropertyViewV1,
 } from '../../../packages/contracts/src/property.ts';
@@ -18,7 +19,7 @@ export function officeTime(value: number) {
   return [Math.floor(value / 60), value % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
 
-function shape(value: unknown, ...keys: string[]): value is Record<string, unknown> {
+export function shape(value: unknown, ...keys: string[]): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
     && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 }
@@ -32,7 +33,7 @@ function translated(value: unknown, max: number) {
   return shape(value, 'en', 'ar') && validLabel(value.en, max) && validLabel(value.ar, max);
 }
 
-function integer(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
+export function integer(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && min <= value && value <= max;
 }
 
@@ -77,7 +78,7 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
 export function createOfficeApi(send: Send = fetch) {
-  async function post(resource: 'session' | 'property', body: unknown): Promise<unknown> {
+  async function post(resource: 'session' | 'property' | 'reception', body: unknown): Promise<unknown> {
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), 15_000);
     try {
@@ -98,6 +99,7 @@ export function createOfficeApi(send: Send = fetch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    reception: (command: ReceptionCommandV1) => post('reception', command),
     request: async (command: PropertyCommandV1) => result(command, await post('property', command)),
   };
 }
