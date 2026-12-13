@@ -79,14 +79,18 @@ function sameIntent(a: SubmissionIntent, b: SubmissionIntent): boolean {
     a.quantity === b.quantity && a.note === b.note;
 }
 
+export function currentGrant(
+  scope: GuestScope, { grant, now }: Pick<AuthorizedSubmissionFacts, 'grant' | 'now'>
+): boolean {
+  return !!grant && sameScope(scope, grant.scope) && Number.isSafeInteger(now) &&
+    grant.validFrom <= now && now < grant.validUntil;
+}
+
 export function decideSubmission(
   scope: GuestScope, input: SubmissionIntent, facts: AuthorizedSubmissionFacts
 ): SubmissionDecision {
-  const { grant, now, draft, offer } = facts;
-  if (!grant || !sameScope(scope, grant.scope) || !Number.isSafeInteger(now) ||
-      !(grant.validFrom <= now && now < grant.validUntil)) {
-    return { kind: 'denied', reason: 'not_authorized' };
-  }
+  const { now, draft, offer } = facts;
+  if (!currentGrant(scope, facts)) return { kind: 'denied', reason: 'not_authorized' };
   // A revoked stay cannot read history. A valid retry must not silently reprice.
   const { byKey, byDraft } = facts;
   const original = byKey ?? byDraft;

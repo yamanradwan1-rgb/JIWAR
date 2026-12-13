@@ -334,3 +334,15 @@ test('no fulfillment without a recorded first acceptance', () => {
     { type: 'start', expectedVersion: 3 }, { ...staffFacts, now: 12 });
   assert.equal(result.kind, 'denied');
 });
+
+test('reject notes that cannot round-trip to PostgreSQL text, without normalizing valid authorship', async () => {
+  const never: ServiceRequestStore = { transact: async () => assert.fail('invalid text reached storage') };
+  for (const note of ['A\u0000B', 'A\uD800B', '\uDC00']) {
+    assert.deepEqual(await requests.submitServiceRequest(never, scope, { ...intent, note }),
+      { kind: 'denied', reason: 'invalid' });
+  }
+  const note = 'English · أ · 🌼';
+  const { rows, result } = runOnce(facts, { ...intent, note });
+  assert.equal((await result).kind, 'created');
+  assert.equal(rows[0]?.note, note);
+});
