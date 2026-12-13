@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:06:20Z · Planning coverage complete; no product acceptance · Prime / lead · W01-I-02, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · W01 decisions independently reviewed on separate immutable histories. All W01 edit and review reservations released.
-- Next: Confirm the directory checkpoint, branch the W02 supervised experiment and freeze its command and evidence contracts before concurrent work.
+- 2026-12-13T05:08:51Z · Supervised recovery rehearsal booked · Prime / lead · W02-L1, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Worker 1: volume, contention and independent storage controls. Worker 2: independent black-box recovery and acceptance. Prime: local deterministic harness only.
+- Next: Publish the finite fixture protocol, then run the two worker verification lanes independently.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -209,3 +209,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Recover from the individual immutable lane references; consult the current directory, not original stubs. No force push, branch protection change, integration commit, deployment or material from private evidence.
 9. S01 allows an isolated W02 rehearsal, not unattended operation. W03 protection, identity, authorized hosted private preview and durable independent storage must not be assumed. S18 remains deferred.
 10. Confirm canonical directory reference and create distinct W02 work branches. Prepare one narrow local supervisor contract, one independent storage/fence verification lane and one independent recovery/acceptance lane with the same three existing actors.
+
+## W02-L1-lead · 2026-12-13T05:08:51Z · Supervised recovery rehearsal booked
+
+1. Read AGENTS, current requirements, status, study S01 and S02, safety, verification and role records. Confirmed the W01 closure tree d59d19dffd2513d6f393f6bff8d44c068e4c64ce, canonical e1d3664ab85cfb48dd99ccf4db397f8fd125041c at 05:07:12 UTC.
+2. Require nine interruption and integrity classes plus distinct reviewer checks, one winner under contention, bounded attempts and a read-only status path. Local supervised use only.
+3. Prime W02-P owns tooling/supervisor, docs/autonomy/evidence/W02-contract.md and W02-supervisor.md, shared status, own logs. Worker 1 will review the implementation. No product files or Git settings.
+4. Worker 1 W02-S owns tooling/acceptance/storage_probes.py, evidence/W02-storage.md and own operations record on checkpoint/w02-storage, starting at e861db8d1d265e85980ec9a0d6d0241bfd340ad2. Worker 2 independently reviews the probes.
+5. Worker 2 W02-R owns tooling/acceptance/recovery_probes.py, evidence/W02-recovery.md and own QA record on checkpoint/w02-recovery, starting at 1540cb72e5eef7e1c8a6f1884b760d98b0e6beab. Worker 1 independently reviews the probes.
+6. Native worktrees and communications provided no verified transaction fence across contexts. Shared working identity and local storage remain constraints. No new service, production setup or assumed protected identity.
+7. Rechecked the original requirements guard in optimized status: 55 mutations rejected and product outcome UNVERIFIED. No new code or test outcomes at intake.
+8. Use source snapshots from the immutable branches. No replacement of agents. All crash drills run in disposable private child processes, never a real worker or repository.
+9. No host-loss, private remote retention, trusted cross-host clock, signed actor, live paid service, hosted preview or automatic publication authority. The observer has no operator role.
+10. Prepare a fixed black-box CLI protocol for the bounded experiment and resume the original workers with non-overlapping reservations. Return to supervised serial handoffs for unproven capabilities.

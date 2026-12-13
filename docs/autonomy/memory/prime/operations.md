@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:14:07Z · All sixteen preceding delivery records matched · Prime / operations · W00-I-O6, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Worker 1 619efa1, Worker 2 b484f4d. Preceding Prime c4f1219.
-- Next: Check the final closure tree, retain the independent log and start W01 only after successful delivery.
+- 2026-12-13T05:10:33Z · Protocol 1 frozen for independent testing · Prime / operations · W02-P-02, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Supervised synthetic CLI contract only; the first invocation is red.
+- Next: Build a transactional ledger and finite verifier, then exercise them with isolated synthetic Git fixtures.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -118,3 +118,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Retain baseline, original WIP bundles and the separate authoritative branches. Recreate variants from immutable inputs only. No destructive cleanup.
 9. Off-host private durability and process-level isolation remain unproven. Treat unattended supervisor, private preview and branch protection as separate gated work.
 10. Revalidate all changes from the staged tree. Record the published closing SHA once in the delivery ledger, not in a new commit recursively.
+
+## W02-P-01-operations · 2026-12-13T05:08:51Z · Accepted local harness implementation
+
+1. Reconciled the W00 recovery records, W01-I-02, S01 and original scope. Branch creation was a new local branch, not an integration, published service or replacement workspace.
+2. Real separate local processes must persist one owner, enforce generations, reject stale outcomes and prove reviewed restore. A heartbeat alone is not evidence.
+3. Prime is sole author of the supervisor directory and controlled experiment documentation. Keep all mutable state, synthetic repositories, raw evidence and backups private and untracked.
+4. Use standard-library Python with a local rollback-journal SQLite ledger, short write transactions, fixed smoke tests and explicit operator recovery. No arbitrary command intake.
+5. Initial git diff against e1d3664, status and branch list clear. Existing platform provides Git and workspaces but no demonstrated safe lease primitive. No network capability is required.
+6. The safety case remains open for a host reset or hostile same-identity writers. Only controlled local fault trials may run. Never authorize a real side effect from an experimental receipt.
+7. Independent reviews will use external black-box drivers, separate synthetic directories and at least one unseen counterexample. No self-review or independent authority inferred from matching text.
+8. Revert a failed experiment by retaining its evidence, switching to the prior verified source and using a fresh directory. Never reset active work or replace a current ledger in place.
+9. SQLite is only a candidate for this three-actor rehearsal, not the hotel database or proof of product capacity. W03 and W12 require additional tests.
+10. Freeze the reviewed protocol before overlapping work. Validate the first rejection, implement minimally, then recheck on immutable source and compare the independent results.
+
+## W02-P-02-operations · 2026-12-13T05:10:33Z · Protocol 1 frozen for independent testing
+
+1. Reconciled e1d3664, the S01 experiments, first W02 role bookings and the unchanged private recovery boundary. Python 3.12.16, SQLite 3.53.1, monotonic time available.
+2. Expose a read-only status and history, closed write vocabulary, actor/generation fence, immutable evidence, first-failure record, bounded timeouts and an exclusive supervised transfer.
+3. Published-file scope for this checkpoint: evidence/W02-contract.md and the two Prime role records. No operational credentials, state or raw files in the repository.
+4. Use synthetic JSON fixture changes in a separate local Git history. Test only a fixed integer arithmetic check, not business settlement, an executable from the candidate or a real guest journey.
+5. Checked the two JSON examples and ten write operations. Protocol SHA-256 b4141dcdea5a76d7feebed1398544831341229fce1068c682bea4e648499c46f. Both independent testing reservations received the same source.
+6. Negative baseline: python3 -I -B tooling/supervisor/cli.py with an init fixture exited 2 because the CLI does not yet exist; no state created. This is absence evidence, not a working test harness.
+7. Workers prepare their own external tests independently of implementation. Only a disposable test subprocess may be interrupted. Manual clock and fault mode must never grant success.
+8. Retain the isolated baseline and original red result. No writes to an external repository for synthetic fixtures, no sensitive deployment wiring and no real team restart.
+9. Unattended use, active directory isolation, off-host private recovery and protected authorization remain unsatisfied. No launch decision.
+10. Implement the protocol, validate command and resource bounds and release a tested immutable source snapshot for the two external drivers.
