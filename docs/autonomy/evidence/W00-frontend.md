@@ -1,6 +1,6 @@
 # W00-FE · What the public UI proves
 
-**Scope:** Worker 2, reviewed separately by Prime. The source under test is
+**Scope:** Worker 2. Independent reviewer: Prime. The source under test is
 `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. This is an inventory of a
 browser-local demonstration, not a certification of [FR-01–28](../05-requirements.md).
 No product, fixture, assertion, expected image, timeout or runtime configuration
@@ -286,8 +286,14 @@ results do not erase the original failures. The remaining case,
 reached its 30 s deadline in run-01. On this cold repeat it instead hit
 the 5 s main-heading wait on the hotel dashboard while the loading
 screen was still present. The trace shows two hotel module requests
-lasting 4.22 and 4.89 s. This is not a failed geometry assertion. An
-independent compiled-build comparison is pending.
+lasting 4.22 and 4.89 s. This is not a failed geometry assertion.
+
+Prime independently reran that exact case with one worker against the
+verified compiled build (`npm run preview -- --port 4173 --strictPort`).
+It passed in **25,535 ms** within the unchanged 30,000 ms limit. This
+does not establish one cause or clear either development failure.
+Independent report SHA-256:
+`3d1e58c360aa7380ebce81b941f0863742e19c654dbe38b64f54bf0adfd71ea6`.
 
 Run-02 retained 11 traces, 11 failure screenshots and 54 legacy PNG files.
 Report SHA-256: `58d1fb491607b5b7298f4b25cb1a8761795f1ed5fbb2b89043a7927aabbace6d`.
@@ -310,4 +316,150 @@ protected suite on the approved browser before relying on it.
 
 ### Separate build sample
 
-Pending. Not part of the 270-test denominator.
+Not part of the 270-test denominator. A private Playwright helper checked
+all 112 file hashes before serving the same compiled build from memory,
+on an ephemeral loopback port. Only same-origin reads were allowed. No
+service worker, external requests or real accounts were needed. The
+local link census could run concurrently; these are not performance
+measurements. All times below are UTC on 2026-12-13.
+
+**Method.** Fix the page clock at 16:30, 2026-11-30 in Asia/Amman. Use
+reduced motion. Start each route separately in a touch-enabled and a
+regular desktop context. Switch the app, not the browser locale, through
+EN light, AR light, AR dark and EN dark. Wait for fonts and two animation
+frames at each size. Record the HTML language, direction and theme,
+nonzero heading dimensions, Alexandria font load and horizontal document
+overflow (limit 2 CSS px). These checks do **not** evaluate all text,
+controls or imagery. Screenshots were retained privately; samples were inspected in
+both directions.
+
+- Six primary routes: `/`, `/guest/home`, `/hotel/requests`, `/restaurant`,
+  `/restaurant/cashier` and `/merchant`.
+- Chromium: 320×740, 360×800, 390×844, 430×932, 768×1024, 1024×768,
+  1366×768, 1440×900, 1920×1080, 844×390 and 740×320.
+- Two anchors: 390×844 and 1440×900. Chromium also sampled guest
+  services, extra towels, help and the hotel restaurant menu, plus staff
+  promotions, dining, locations and analytics at both anchors.
+
+| Engine | Time | Scope | Cells observed / planned | Captures |
+|---|---|---|---:|---:|
+| Chromium 158.0.8127.0 | 03:45:52–03:52:14 | Six × 11, eight × 2 | 328 / 328 | 32 |
+| Firefox 159.0 | 03:52:18–03:54:33 | Six × 2 | 48 / 48 | 14 |
+| Playwright WebKit 27.2 | 03:54:35–03:57:05 | Six × 2 | 48 / 48 | 14 |
+
+All **424** planned cells were unique and met those narrow checks; none
+had horizontal document overflow. No page exception or attempted external
+or non-read request was logged in the 52 route contexts. **All 60 showcase
+cells had a broken image** (56 had two at measurement, four had one).
+The checks could pass even when a headline was difficult to read.
+
+**Visual and accessibility findings**
+
+- The static server returned **404** for absent WebPs, unlike Vite's HTML
+  response. The showcase retained broken hero and thumbnail images.
+  In the [guest home](../../../src/features/guest/general.tsx) desktop
+  capture, the pool caption remained under a blank panel after the
+  missing image element disappeared. Couple the caption to availability.
+- On Chromium the failed thumbnail in light mode inherits #142536 on #101B25, a
+  computed contrast ratio of **1.12:1**. In dark mode the same pair of
+  roles uses #F5F1E8 on #0D1822 (15.91:1). The English “occasions”
+  label split across lines at 320 px in both schemes. All 24 sampled
+  menu image instances (three drink cards × eight settings) decoded with the
+  mapped item names; that confirms the content mismatch described above,
+  not a missing file.
+- **WebKit theme transition:** Arabic 390 px captures just after switching
+  to dark showed low-contrast headings in hotel requests and cashier.
+  Eight separate 390 px comparisons checked initial and settled colors
+  without suppressing animations: WebKit AR and EN with reduced motion,
+  WebKit AR with no motion preference, and Chromium AR with reduced
+  motion on both routes. The WebKit reduced-motion cashier subheading
+  initially used #142536 on #1B2D3D in both languages (1.11:1).
+  After at least 1.5 s it used #F5F1E8 (12.51:1). All eight main headings
+  had the expected color at the settled and reload checks. This is an
+  interim readability risk, not proof of sustained failure on Safari.
+  Test switching mid-task as well as the settled theme; inspect the
+  [global reduced-motion rule](../../../src/styles/globals.css) before
+  changing it.
+- Keyboard at 320 px in EN light and AR dark on Chromium: 30 tab stops
+  per guest menu, 29 per staff request list and 14 per cashier view
+  (146 observations). Five interior points in the visible part of each
+  focused control hit it or its descendants. This did not reproduce a
+  fully obscured control in those paths. It does not prove that every
+  focus indicator or touch target is adequate.
+- In a separate 320×740 Chromium sample, the Arabic gift shortcut also
+  stranded its final letter on a line. The Arabic hotel name settled
+  at three lines in a 92 px header on home and menu, both directly and
+  after a 740×320 resize. One earlier resize estimate of seven lines
+  did not persist. All six enabled menu buttons in both layouts passed
+  Playwright trial taps and center hit checks; no item was submitted.
+  The showcase gallery link was 15 px tall and three restaurant
+  reference links were about 20 px tall. These merit a touch review;
+  small bounds alone do not account for spacing or inline exceptions.
+- axe-core 4.10.3, Chromium only: 28 scans (each of 14 routes in AR dark
+  at 390 px and EN light at 1440 px), tags WCAG 2 A/AA, 2.1 A/AA and
+  2.2 AA. **No automatic violations reported. Nine scans required
+  manual review**: six for contrast and six for prohibited ARIA
+  attributes, with overlap.
+  A focused recheck of those nine settings identified eight ARIA node
+  observations: labels on generic containers in the showcase preview
+  and diagram, menu filters and [seven-day volume chart](../../../src/features/hotel/requests.tsx).
+  Confirm meaningful grouping or visible headings with assistive technology.
+  For 22 contrast observations the tool could not resolve the background
+  or text (photo credits, service note and restaurant/analytics tables).
+  These are review items, not 30 confirmed failures or a WCAG pass.
+
+**Workflow observations**
+
+- In all six towel probes (two languages × three engines), we opened a
+  separate hotel context and changed quantity and note in the guest flow.
+  The note appeared in review, not in the guest tracker or the reloaded
+  staff dialog. The staff dialog text hash never changed. Confirmation
+  explicitly described a simulation. The dark theme survived reload, but
+  all three Arabic cases reset to English/LTR. This matches the
+  [demo provider](../../../src/app/providers.tsx): theme is stored;
+  language starts at English in memory. Set an explicit operational
+  preference and re-occupancy policy for FR-21 rather than treating the
+  reset as an acceptance requirement. With an expired stay after reload
+  the review control was disabled and the review link absent. This is
+  client presentation, not a server-side denial.
+- Six simulated QR dialogs (EN light, AR dark × three engines) inherited the
+  correct language and theme in a 390×844 frame. Six forward and six reverse
+  tabs stayed inside each dialog, Escape returned focus to its trigger,
+  and a 390 px host restored the unframed layout. In each engine the
+  native guest skip link focused `guest-main`. The framed arrival image
+  still failed to load.
+
+In a separate Chromium comparison, two guest contexts initially showed
+**Happy Hour**. In the first context only, a second page changed the
+hotel demo clock from 16:30 to 18:01. The open guest page read **18:01**
+from shared storage, but its primary offer still said **Happy Hour**
+after a 2,731 ms observation. Reloading that page showed **Breakfast
+tomorrow**. The independent context remained at 16:30 with Happy Hour.
+This reproduces a stale view, not server propagation or a verified
+isolation guarantee. Separately, the [service queue](../../../src/fixtures/hotel/index.ts)
+uses a fixed 14:00 shift while [commerce](../../../src/features/hotel-commerce/seed.ts)
+starts at 16:30. Do not join those fixture clocks as a single event
+history.
+
+**Gaps.** Headless browser engines and emulated input are not Edge,
+branded Safari, a physical phone, native virtual keyboard, real screen
+reader, zoom or hotel-user acceptance. No approved image-difference
+baseline was available. The full original app suite was not repeated
+across all engines. Recheck actual devices, incomplete accessibility
+cases, the unresolved cold-start failures and rights-cleared replacement
+media before relying on these flows.
+
+**Evidence and handoff.** Private replay labels: `matrix-chromium-01`,
+`matrix-firefox-01`, `matrix-webkit-01`; follow-ups `theme-webkit-01`,
+`theme-chromium-01`, `narrow-01`, `axe-01`. Each log records the script
+and build manifest hashes. Use the matching private Playwright runner
+with the verified build directory, engine and a new output label. Check
+the recorded settings and expected tuple set before comparing results.
+The 124-entry private evidence index covers 60 sample captures, 22
+follow-up captures, logs, analysis scripts, and the original run indexes
+and reports. Build manifest SHA-256:
+`94ee6c8880b4607bf5666f248b5c30f531ffec17b0ae32c283cc9738d88a2f59`.
+Evidence index SHA-256:
+`991858493e1e79bea025e536188c76ec80fe0532917ed9c7ca462c09b5d73d8b`.
+No screenshots or raw logs are in this change. Prime owns independent
+review and integration; this baseline is not a production readiness gate.

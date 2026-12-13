@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 
 ## Current handoff
 
-- 2026-12-13T03:45:22Z • W00-FE • worker-2/qa • in progress. FR-01…28 baseline coverage only (S02, S04, S15, S23). No product acceptance.
-- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `707863d41e01e60c90f42465e7222e36459d3113`. Prime holds integration and review; manual ownership until handoff, no automated lease.
-- Next: Retain the three ledgers. Wait for Prime’s separate compiled-build check, then start the three-engine sample and identify any omitted cells.
+- 2026-12-13T03:59:57Z • W00-FE • worker-2/qa • submitted for independent review. FR-01…28 baseline coverage only (S02, S04, S15, S23). No product acceptance.
+- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Prime holds integration and review; manual ownership until handoff, no automated lease.
+- Next: Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
 
 ## W00-FE-QA-01 • 2026-12-13T03:04:36Z • accepted from Prime
 
@@ -113,3 +113,42 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 8. Browser and development servers for the original suite and both repeats have exited. No shared Preview. WIP-3 is local for Prime to synchronize.
 9. Pending: standalone visual sample, independent review and any resulting corrections. Real devices and historical parity remain unavailable.
 10. Retain the three ledgers. Wait for Prime’s separate compiled-build check, then start the three-engine sample and identify any omitted cells. Return the complete ledger to Prime. No new wave reservation.
+
+## W00-FE-QA-09 • 2026-12-13T03:48:53Z • resumed sample
+
+1. Worker 2 / qa, W00-FE v1 on `checkpoint/w00-frontend` at WIP-3 `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Same active assignment, current instructions and handoff reconciled; worktree clean before resumption.
+2. Rechecked decisions, source/target, verification and review boundaries. The full suite and both diagnostics are preserved separately.
+3. Only the [audit](../../evidence/W00-frontend.md) and the assigned role notes may change. Tests, fixtures and product source remain untouched.
+4. Prime released the shared timing slot after the compiled-build comparison. His separate link crawl may overlap the sample. No performance claims.
+5. Prime reports the exact brand case passed in 25,535 ms within 30,000 ms against the checked build. `node surface-matrix.cjs` started on Chromium 158 at 03:45:52Z with 112/112 file hashes checked; 272 viewport records at this checkpoint.
+6. The independent check used the same case ID and unchanged deadline on compiled assets; this does not outweigh or identify a sole cause for the failed development runs.
+7. WIP-3 remains the local recovery point. Prime owns synchronization, independent report review and integration.
+8. Temporary read-only loopback, synthetic data only; no shared Preview or deployment. Matrix and screenshots retained privately.
+9. In progress; no physical-device or end-to-end production proof. Preserve the first-run failures.
+10. Reconcile exact engine, route, viewport and translation coverage, including errors, keyboard paths and remaining omissions. No role or wave transition.
+
+## W00-FE-QA-10 • 2026-12-13T03:52:46Z • Chromium observation
+
+1. Worker 2 / qa, W00-FE v1. Measured the compiled baseline under the existing single reservation on `checkpoint/w00-frontend` at `433937ec3d60a51d2b88de17f4d8d6f93e878dff`.
+2. Rechecked expected versus observed tuples, PNG dimensions and hashes, duplicate keys, locale/theme metadata, focus geometry, image decoding and the synthetic clock comparison.
+3. Changed only the assigned audit and worker records. No product code, tests, fixtures, database or configuration edits.
+4. Do not count the matrix as extra tests, the original test run as a pass or unchanged fixtures as delivery. The same-context observation uses a distinct guest control.
+5. Private `node surface-matrix.cjs chromium` sample 03:45:52–03:52:14Z; 328/328 cells, 32 captures, no omitted cells, 28 axe scans (9 incomplete), 146 keyboard stops sampled. Raw log SHA-256 `048ee0b2938d897137a295dbb9d2b72f194f2bcf5f194b28c05d6eb02001e718`.
+6. All six five-point keyboard paths logged targets at the sampled points. No automated violations reported, but ARIA and contrast require review. The edited towel note stayed out of the staff view. At 18:01 storage changed but the guest promotion was stale after 2,731 ms; a reload reflected the change while the independent context stayed at 16:30.
+7. Prime notified of the clock and Chromium evidence for independent verification; no acceptance or integration yet.
+8. 112-file build unchanged, loopback only. WIP-3 remains the recovery point. No shared Preview.
+9. Firefox and WebKit samples, 320 px settled-layout verification, target size and incomplete-rule triage pending; no real handset or field data.
+10. Validate both remaining engine ledgers, then reconcile a dedicated narrow and accessibility diagnostic against the original observations.
+
+## W00-FE-QA-11 • 2026-12-13T03:59:57Z • W00-FE review handoff
+
+1. Worker 2 / qa, W00-FE v1 on `checkpoint/w00-frontend`, recovery point `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Checked all three browser ledgers, separate diagnostic records and the reviewer’s observations.
+2. Verified all 424 tuples, 60 primary captures and 22 follow-up captures. Rechecked 596 original and repeat artifact hashes and all 16 spec names and numeric columns. One prose-only difference avoids labelling a photo decode requirement as a success.
+3. Only the [W00-FE audit](../../evidence/W00-frontend.md) and both assigned role records changed. No runtime, tests, dependencies, historical screenshots, fixture or database writes in the repository.
+4. Keep first failures and supplemental evidence separate. Three Arabic reloads reverted to English as implemented, not as a future acceptance choice. The transient theme issue needs a motion-aware check, not a blanket Safari conclusion.
+5. Private `bash matrix.sh` ended 03:57:07Z, exit 0. Firefox 159.0 and WebKit 27.2 each observed 48/48 planned cells in addition to Chromium’s 328. `bash w4-themes.sh` and `bash w4-followups.sh` ended 03:59:04Z, exit 0. All 124 evidence index entries hash-checked; manifest SHA-256 `991858493e1e79bea025e536188c76ec80fe0532917ed9c7ca462c09b5d73d8b`.
+6. All six towel journeys confirmed illustrative, not transmitted, requests. Six frame dialogs contained and restored focus; all three skip links reached the main region. Nine targeted axe rechecks retained 8 ARIA and 22 contrast node observations for review. No automated conformance claim.
+7. Prime verified prior IDs and visual samples and flagged the Arabic reload and WebKit transition. Recorded source and controlled comparisons for review on `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. This is local evidence, not hosted CI.
+8. All new test servers exited. The 112 compiled files verified before and after the probes. No shared Preview or deployment. Earlier evidence retained; revert only documentation via review if needed.
+9. Pending reviewer decision, final integration validation and checkpoint synchronization by Prime. Pinned Chromium, Edge, real devices, assistive technology, approved photo rights, historic image parity and operational acceptance remain open.
+10. Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
