@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:29:21Z · Reconciled local handoffs and pending publications · Prime / lead · W02-L2, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Probe authors still hold their own lanes. Preserve P-04 and S-03 locally while rechecking public preflight.
-- Next: Publish only after a fresh safety check and non-forced reference comparison; reserve individual reviews after handoff.
+- 2026-12-13T05:40:49Z · Storage author released; independent implementation review · Prime / lead · W02-L3, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Assign Worker 1 W02-P-R on the exact P-05 implementation only. Worker 2 retains recovery authorship. Prime holds the separate private-operator register.
+- Next: Confirm storage publication, freeze the recovery report and give Worker 2 a single independent storage-probe review.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -235,3 +235,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Preserve local commits and the previous verified remote refs if any check is inconclusive. No merge, rule change, release, main or integration write.
 9. No production checks, live user data, customer access, deployment, system-wide isolation or service restart. Simulated failures stay in private disposable child processes.
 10. Record exact tested SHAs and private hashes; hand the supervisor to Worker 1, storage tests to Worker 2 and recovery tests to Worker 1 after its first assignment. Keep all three tasks separate.
+
+## W02-L3-lead · 2026-12-13T05:40:49Z · Storage author released; independent implementation review
+
+1. Reviewed the latest branch and role handoffs. W02-P-05 is verified at 66056a8a07b6487cd29bb92c3c66ee409c546351, W02-S-04 at ea534f45b091abeecae2302ca38ebb8d5061f423, W02-R-02 at e6c3f54e377d86587d9a6869838c46d3243df7b9. Original main and integration unchanged.
+2. Implementation review must reproduce all nine S01 groups plus a new negative case and actual immutable outputs. Preserve earlier red checkpoints. Do not review the separate desk or other probe authorship in this reservation.
+3. Worker 1 finished W02-S-05 at 7bee3d95cdf6c24f474ee8318416fa666b3a0c5c. Release storage authorship. Reserve W02-P-R: worker-1/review.md only on checkpoint/w02-storage. Inspect, do not modify P-05.
+4. Worker 2 still owns W02-R. After final author checkpoint release it before W02-S-R storage review. Separate later review of the recovery probe by Worker 1. No competing tasks.
+5. Two runs of S-04 against P-05 each yielded 40/40. The independent author run covered 532 direct calls, plus nine copied-source controls and 4 + 3 supplementary diagnostics separately. Prime recorded 120 committed synthetic volume markers, no normal busy error.
+6. The initial P-04 baseline admission was independently established before this rerun. No self-approval. Validate actual coverage, not only the case count.
+7. Prime matched the independent raw manifest indexes locally and confirmed clean source hashes. The register prototype is separate from the frozen nine files and must not be relied on until independently tested.
+8. Keep earlier worktrees and snapshots unchanged. Use fresh private exports and isolated disposable processes for all retests.
+9. No authorized merge or provider deployment. Local verification is not evidence of hosting, account isolation, business results or human approvals.
+10. Send W02-P-R to the original Worker 1, reconcile final recovery counts, and keep supervised serial ordering while the real reservation register is unreviewed.

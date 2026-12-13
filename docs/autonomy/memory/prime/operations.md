@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:34:44Z · Entire offline synthetic history checked · Prime / operations · W02-P-05B, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · P-05 author regression 26/26, awaiting fresh worker suites and independent review.
-- Next: Freeze the exact policy and send to both test authors. Compare the first red, green and independent outcomes.
+- 2026-12-13T05:45:56Z · Private reservation log ready for external review · Prime / operations · W02-D-01B, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · WIP on the P-05 policy. Four additional source and role-boundary faults reproduced and corrected.
+- Next: Freeze the register independently. Repeat after supervisor remediation and wait for Worker 2 review before any reliance.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -209,3 +209,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Retain the old version for replay only. The new evaluator does not resume a previously signed-off task by changing policy in place. No merge or deployment.
 9. This whole-store scan is for controlled miniature fixtures, not large project histories. No independent OS identities, automatic authorizations, real service failover or hosted preview tested.
 10. Send immutable source to the 40-group storage and 31-group recovery authors, repeat both from independent exports, then collect separate reviewer decisions.
+
+## W02-D-01A-operations · 2026-12-13T05:39:13Z · Bind supervised work to real private reservations
+
+1. Re-read AGENTS, current state, S01 and scope. P-05 and S-04 immutable exports matched. Prime reproduced 40/40 on a second run; R-02 reproduction remains in flight. Worker 1 recorded 40/40 and nine new controls; all 940 and 545 privately indexed files matched.
+2. Owner requires durable supervised work outside chat context. Current native messages and logs do not atomically reserve competing paths. Avoid a second scheduler: local operator log only, no external actions, no task acceptance mechanism.
+3. Reserve W02-D on checkpoint/w02-supervisor for Prime: tooling/coordination/desk.py, test_desk.py, docs/autonomy/evidence/W02-desk.md, own role records only. Worker 2 will review after the storage test review. The nine reviewed supervisor files are frozen.
+4. Use a local transactional register, system clock, one owner and distinct reviewer, a checked branch baseline, scoped exact changes and generation-fenced handoff. Reuse the existing private path, Git read, encoding and SQLite connection controls. Record only explicit operator actions.
+5. Require context reconstruction, two claims at one digest, no stale generation or overlap, read-only status, exact fetched snapshot match, no release with missing role evidence and no implicit approval from a completed reservation.
+6. The arithmetic rehearsal is not the project task source of truth. It cannot certify a product check or replace someone’s review. Do not expose a command that executes candidate code, controls an agent or pushes a ref.
+7. All writing stays in a private operator location outside Git. Tests create disposable histories only. No network action or account setting change.
+8. If the register is unavailable, ambiguous or unreviewed, preserve the old role records, retain existing reservations and use supervised serial reconciliation. Never silently start a second authority from a stale backup.
+9. Operational metadata is local. Shared system identity, untrusted cross-host clocks, host loss and absence of protected GitHub checks remain unresolved. No unattended operation.
+10. Start with red contract and refusal cases, then execute from a fresh independent directory. Retain existing task reservations until separate reviews finish; no retrospective claim of supervision.
+
+## W02-D-01B-operations · 2026-12-13T05:45:56Z · Private reservation log ready for external review
+
+1. Checked current P-05 and all individual script hashes. Read-only Git comparisons, no remote changes by the register. Earlier supervisor tests are not evidence for its use.
+2. Require matching state digest, one exclusive reservation, no overlapping ownership, generation and owner fence, exact direct-parent and tracked content check, ordinary role note, no approval or deployment command.
+3. New tooling/coordination/desk.py and test_desk.py, W02-desk report, Prime operations and lead logs only. Unchanged original nine implementation files.
+4. An operator-local, single-writer event register outside Git uses the existing SQLite, private path and read-only Git helpers. A human resolves uncertainty. Reconciliation uses an independently held latest head; losing it limits rollback detection.
+5. First seven tests failed without the command. The first implementation run had a duplicate keyword in a test helper; after fixing the helper, 7/7 passed. Expansion initially yielded 9/13, with baseline drift, a missing role object, a symlink and a longer identifier wrongly accepted.
+6. After the fixes all 13 passed. Added a private child clock experiment. python3 -I -B tooling/coordination/test_desk.py in a fresh run gave 14/14, 19.630s; 72 logged CLI invocations plus controlled clock subprocesses.
+7. Desk SHA-256 a18fe5fa3b9ef19700560bf17184b48fa2c75e9cbeae106af3625c195faac29e, test 176825b84eb44b3b7413fc9e3d89366e389be9eb1ac4e395a8190f3db9a82665. Ordered trace digest 41b624a8e6370ab036d2e40369eda7e166fce70d2e69559c30de14b83a68e781.
+8. Private register remains optional and untrusted pending independent review. Continue existing supervised records with no second authority. No unattended operation or live handoff yet.
+9. Storage and recovery reenactments reproduced 40/40 and 31/31 respectively at P-05, but review identified stale exhausted pointers and an unreachable manual deadline. No signoff or live authority transfer.
+10. Publish this WIP separately. Return to supervisor correction using original negative controls. Repeat the desk package on the new policy and arrange separate review.
