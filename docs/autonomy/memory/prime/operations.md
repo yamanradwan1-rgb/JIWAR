@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:26:11Z · Missing Git objects and interrupted confirmation guarded · Prime / operations · W02-P-04B, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Scoped implementation corrections and four additional author regressions complete; no independent acceptance yet.
-- Next: Freeze the corrected tree, hand it to both workers and require complete reruns with first outcomes retained.
+- 2026-12-13T05:34:44Z · Entire offline synthetic history checked · Prime / operations · W02-P-05B, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · P-05 author regression 26/26, awaiting fresh worker suites and independent review.
+- Next: Freeze the exact policy and send to both test authors. Compare the first red, green and independent outcomes.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -183,3 +183,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Both first external drivers recorded field-assumption failures. Preserve them and test the precise stronger field expectations, not a looser alternative. Keep the old evaluator and its private outputs separate.
 9. Still supervised and local, no self-approval. No copy into production, external deployment or application change. Platform-level protections remain open.
 10. Send the immutable corrected SHA, await separate external reports, reproduce any failures before attributing cause, and reserve cross-review after authorship stops.
+
+## W02-P-05A-operations · 2026-12-13T05:32:11Z · Incomplete baseline incorrectly admitted
+
+1. Read AGENTS, operation, safety and S01, the live handoff and immutable tree again. Baseline source audit on e230c71e4d5a8a1cb2be2922d682905912fb8fcd (same tree as local 7f3a688) used entirely synthetic disposable child repositories.
+2. Reject status and a dependent claim when the baseline commit, its tree or an unchanged blob is missing, even with all candidate-specific objects present. A complete control must continue passing.
+3. Limit changes to supervisor source, ledger, actions, tests, contract and evidence plus Prime logs. Workers retain ownership of their probes. Never alter the original project history for a drill.
+4. A branch name comparison does not prove that the stored tree can be reproduced. Use a full, bounded, read-only Git object check for this small local synthetic graph, never a remote repair action.
+5. Baseline-source drill: status and claim succeeded and mutated task state in 3/3 missing-object conditions; a complete positive control passed. On those same copies, git fsck --strict --full --no-reflogs --no-dangling --no-progress against the heads returned 2, 2, 2, 0.
+6. This blocks approval of P-04 despite its passing author suite and worker probe counts. Keep all original traces; no pass transfers forward.
+7. Worker 1 will independently check four omission cases including a distinct nested baseline tree. Worker 2 will freeze the recovery suite before a fresh run.
+8. Return to the prior source via its exact export on a new disposable state if needed; never resume an old ledger with a changed policy fingerprint.
+9. Retain the four-second per Git subprocess limit. Measure the cost of checking all objects; do not apply the small-fixture algorithm to large histories, live Git or the product.
+10. Retest every previous case plus these negatives, observe byte-for-byte unchanged ledgers on refusal and issue a new immutable handoff after the source, contract and tests agree.
+
+## W02-P-05B-operations · 2026-12-13T05:34:44Z · Entire offline synthetic history checked
+
+1. Supervised fixture only. Retained W02-P-04 and its original evidence plus both independent runs; no retroactive approval. Worker 1 confirmed the three baseline omissions and an additional nested tree case (1/5 with intact comparison behavior).
+2. Four new negative checks cover the absent commitment, tree, unchanged blob and an unreadable unchanged blob. Compare ledger bytes after refusal and require exactly one claim after restoration.
+3. Changes confined to eight allowed files: source, actions, ledger, test_supervisor, the W02 protocol and report, plus Prime operations and lead. Baseline and application unchanged.
+4. Use bounded git fsck --strict --full against the synthetic baseline plus all indexed commits at open; check the new target before accepting it. No repair, download or checkout. Preserve the explicit indexed-object comparison.
+5. Focused suite went from 0/4 to 4/4 in a new private directory. Full python3 -I -B tooling/supervisor/test_supervisor.py then passed 26/26 in 65.568s; no skips or narrower criteria.
+6. 309 commands, 73 expected refusals, nine deliberate exits. All 1,000 private files indexed, 1,812,012 bytes. Only two intentionally damaged evidence artifacts do not match their names. Full index SHA-256 6ae76748788c705527c4d34ff584a76d169558172fc07b5380f5dab2f112f0f2.
+7. Source list e6eef693241632f2005a5fc0ad082374664c64dd9b7940300530a90bf5c11716, protocol 1.2 5056d81495b348b7f86a2b1e0cf5cd0142ab12534c44054c614c10656c261fdc. Only a fresh independent run is admissible.
+8. Retain the old version for replay only. The new evaluator does not resume a previously signed-off task by changing policy in place. No merge or deployment.
+9. This whole-store scan is for controlled miniature fixtures, not large project histories. No independent OS identities, automatic authorizations, real service failover or hosted preview tested.
+10. Send immutable source to the 40-group storage and 31-group recovery authors, repeat both from independent exports, then collect separate reviewer decisions.

@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:08:51Z · Supervised recovery rehearsal booked · Prime / lead · W02-L1, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Worker 1: volume, contention and independent storage controls. Worker 2: independent black-box recovery and acceptance. Prime: local deterministic harness only.
-- Next: Publish the finite fixture protocol, then run the two worker verification lanes independently.
+- 2026-12-13T05:29:21Z · Reconciled local handoffs and pending publications · Prime / lead · W02-L2, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Probe authors still hold their own lanes. Preserve P-04 and S-03 locally while rechecking public preflight.
+- Next: Publish only after a fresh safety check and non-forced reference comparison; reserve individual reviews after handoff.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -222,3 +222,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Use source snapshots from the immutable branches. No replacement of agents. All crash drills run in disposable private child processes, never a real worker or repository.
 9. No host-loss, private remote retention, trusted cross-host clock, signed actor, live paid service, hosted preview or automatic publication authority. The observer has no operator role.
 10. Prepare a fixed black-box CLI protocol for the bounded experiment and resume the original workers with non-overlapping reservations. Return to supervised serial handoffs for unproven capabilities.
+
+## W02-L2-lead · 2026-12-13T05:29:21Z · Reconciled local handoffs and pending publications
+
+1. Read AGENTS and role records again after context turnover. Prime branch 7f3a688f6035ae75c8e91ee139f3a19b68be2aa9, Worker 1 dfe63a9289424b00e76d1ce264b55380adf2119e, Worker 2 1874402e58f02fce1698fa42e0b219def512ce64 at resumption. Main unchanged.
+2. Retain all original cases and first red outcomes. Require independent reproduction of all nine classes, a fresh negative case, and exact agreement on the source content rather than a moving branch.
+3. W02-S and W02-R each split the test-only suite into a driver and cases in the respective reserved subtree. No worker may edit the other suite or supervisor. The next reservation in each lane will be review-only.
+4. Checkpoint W02-P-03 reached 1cf3ab96f8aceb9edf4ab8652861c66a761bb0e9; W02-S-02 reached 545c6ff8f20783a104c38b75af5aa6a1ac05ecfc; W02-R-01 reached 1140872e17bc094759d5d46a5196ec6b918233aa. All three fetched with identical trees.
+5. Both independent drivers ran on the earlier revision. Worker 1 reported a first 31/33, then 35/35 and a 2/3 negative control. Worker 2 reported 26/28. Recheck field assumptions against version 1.1; do not drop coverage.
+6. A missing completed dependency and an interrupted confirmation required fixes despite 18 green author checks. Worker 1 now reports 36/36 on 7f3a688 with 4 further object-presence controls. Worker 2 began a new expanded suite at 05:28:57 UTC.
+7. Two public preflight reads failed before writes on W02-P-04. State PUSH_PENDING, observer informed, trying a sequential public endpoint check before any write. Same policy applies to pending W02-S-03.
+8. Preserve local commits and the previous verified remote refs if any check is inconclusive. No merge, rule change, release, main or integration write.
+9. No production checks, live user data, customer access, deployment, system-wide isolation or service restart. Simulated failures stay in private disposable child processes.
+10. Record exact tested SHAs and private hashes; hand the supervisor to Worker 1, storage tests to Worker 2 and recovery tests to Worker 1 after its first assignment. Keep all three tasks separate.

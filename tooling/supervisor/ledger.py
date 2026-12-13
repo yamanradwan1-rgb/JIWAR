@@ -6,7 +6,7 @@ import sqlite3
 from common import (COMMAND, HASH, SCHEMA, create_dir, create_file, decode,
                     digest, matches, need, nonce, observe_time, outside_git, pack, plain_file,
                     policy, private_dir, sync_dir)
-from source import git, main_head, validate_base, verify_objects
+from source import git, main_head, validate_base, verify_history, verify_objects
 
 APPLICATION_ID = 0x4A495731
 EMPTY = '0' * 64
@@ -90,6 +90,7 @@ def validate_storage(root, data):
         if 'changes' in item:
             snapshots.append(item)
     verify_objects(data['repo'], snapshots)
+    verify_history(data['repo'], data['baseline'], (s['sha'] for s in snapshots))
     for task in data['tasks'].values():
         for field in ('target', 'evidence', 'first_failure', 'confirmation'):
             need(task[field] is None or task[field] in keys, 'INTEGRITY')
@@ -188,6 +189,7 @@ def initialize(root, repo, clock):
     need(not git(repo, 'remote'), 'FIXTURE_ONLY')
     need(git(repo, 'rev-list', '--parents', '--max-count=1', base, '--').decode().split()
          == [base], 'FIXTURE_ONLY')
+    verify_history(repo, base)
     create_dir(root)
     create_dir(root / 'evidence')
     db = connect(root, write=True, new=True)

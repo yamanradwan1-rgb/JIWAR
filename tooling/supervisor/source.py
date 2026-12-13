@@ -54,6 +54,16 @@ def validate_base(data):
     need(main_head(data['repo']) == data['baseline'], 'BASE')
 
 
+def verify_history(repo, baseline, candidates=()):
+    """Check the full tiny, offline fixture, including unchanged ancestors."""
+    heads = sorted({baseline, *candidates})
+    need(bool(heads) and all(matches(SHA, sha) for sha in heads), 'SOURCE')
+    # Comparing a textual ref alone does not prove its object, tree or blobs exist.
+    # Never use --lost-found or repair objects in place.
+    git(repo, 'fsck', '--strict', '--full', '--no-reflogs', '--no-dangling',
+        '--no-progress', '--no-lost-found', *heads)
+
+
 def verify_objects(repo, snapshots):
     """A stored pointer is not proof Git can still resolve the work it names."""
     objects = {}

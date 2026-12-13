@@ -2,7 +2,7 @@
 from common import (ACTORS, COMMAND, LEASE, MAX_ATTEMPTS, MAX_LEASE, NAME, SHA,
                     fields, matches, need, nonce, observe_time)
 from ledger import read_evidence, store_evidence
-from source import conflict, path_ok, read_candidate
+from source import conflict, path_ok, read_candidate, verify_history
 
 OPERATIONS = {
     'plan': ('tasks',), 'claim': ('task',), 'heartbeat': ('task', 'lease'),
@@ -152,6 +152,7 @@ def reconcile(ledger, request, t):
 def checkpoint(ledger, request, t):
     need(t['state'] == 'CLAIMED', 'STATE')
     source, _ = read_candidate(ledger.data, t, request['sha'])
+    verify_history(ledger.data['repo'], t['base'], (source['sha'],))
     key = store_evidence(ledger.root, ledger.data, source)
     t.update(state='CHECKPOINTED', checkpoint=source['sha'], last_checkpoint=source['sha'],
              target=key, next='verify the committed fixture', progress_ms=ledger.data['now_ms'])

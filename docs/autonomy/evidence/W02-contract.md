@@ -184,3 +184,23 @@ independent runs on the new source. Keep the first failures for comparison.
    `blocked_reason: CONFIRM_ATTEMPTS`; no fourth start or new claim.
    A completed negative confirmation also quarantines the destination.
    The supervised hold is not an active job or approval of the new state.
+
+## Source closure amendment 1.2 · require the complete baseline
+
+All earlier scenarios remain mandatory. Reproduce them on the new policy,
+not on an old ledger. Keep first failures and store each run separately.
+
+A valid baseline needs more than an unchanged ref and a valid candidate.
+At initialization, before accepting a checkpoint and when opening a ledger,
+check the content and links of the small, local synthetic Git database.
+The baseline commit, its nested trees, unchanged blobs and every recorded
+candidate must be present and intact. On any omission or corruption, refuse
+the affected operation without a success receipt or new reservation. Do
+not fetch, repair, reinitialize or silently replace the source. A read
+must not modify the Git repository or task database.
+
+In a disposable test only, preserve an original object separately, exercise
+the failure, compare the ledger bytes, then restore the original and prove
+a single eligible claim. Include an intact control. This whole-store check
+is specific to the tiny supervised fixtures. It is not the verification
+strategy for real project histories or an availability guarantee.

@@ -187,6 +187,43 @@ class Trial(unittest.TestCase):
         self.call(self.req('verify', A, sha=self.sha, **keys), error='BASE')
         self.call({'op': 'status'}, error='BASE')
 
+    def missing_base(self, name, *, damaged=False):
+        # Move one loose object in this test's own disposable repo, never live Git.
+        self.approval()
+        self.plan(self.spec('B', B, P, ['A']))
+        self.assertEqual(self.info()['ready'], ['B'])
+        obj = self.git('rev-parse', name)
+        path = self.repo / '.git' / 'objects' / obj[:2] / obj[2:]
+        self.assertTrue(path.is_file() and not path.is_symlink()
+                        and path.resolve().is_relative_to(self.root))
+        saved = self.root / 'original-object'
+        path.rename(saved)
+        if damaged:
+            path.write_bytes(b'damaged synthetic object')
+        self.assertEqual(self.git('rev-parse', 'main'), self.base)
+        before = hashes(self.state)
+        self.call({'op': 'status'}, error='SOURCE')
+        claim = self.req('claim', B, task='B')
+        self.call(claim, error='SOURCE')
+        self.assertEqual(hashes(self.state), before)
+        if damaged:
+            path.rename(self.root / 'damaged-object')
+        saved.rename(path)
+        self.assertEqual(self.info()['ready'], ['B'])
+        self.assertEqual(self.call(claim)['generation'], 1)
+
+    def test_missing_base_commit(self):
+        self.missing_base('main')
+
+    def test_missing_base_tree(self):
+        self.missing_base('main^{tree}')
+
+    def test_missing_unchanged_blob(self):
+        self.missing_base('main:start')
+
+    def test_damaged_unchanged_blob(self):
+        self.missing_base('main:start', damaged=True)
+
     def test_expiration_and_late_result(self):
         self.plan(self.spec(), self.spec('B'))
         target = self.stage()
