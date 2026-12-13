@@ -6,6 +6,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
+- Generation 2: [recovery index](../../RECOVERY.md). G2-W03-H, preserve all three histories. Previous handoff follows.
+
 - 2026-12-13T06:58:05Z · Supervised local S01 decision · Prime / lead · W02-L8, W02 / NFR-09, S01–S02 (acceptance v1).
 - checkpoint/w02-supervisor · Returned R03 and R05 preserved. R06 independently accepted for the tested local scope.
 - Next: Verify the result checkpoint before assigning the three sequentially reserved W03 workspaces.
@@ -313,3 +315,10 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. After a verified I-03, reserve one W03 task per role: provenance, preview simulation and fixed local builder. Separate worktrees, paths and reviewers.
 9. Leave the original browser failures open; listing tests does not run them. A successful build does not authorize sharing it.
 10. Recover by comparing published source pins, logs and the current operator head. Recheck all changed inputs before accepting another decision.
+
+## G2-W03-H · 2026-12-13T12:10:49Z · recovery/g2-w03-integration
+
+1. New owner mandate; Prime assigns engineering, dot handles continuity only. Three independent role checkouts. Older writers have no G2 branch assignment.
+2. git ls-remote, fsck, rev-list and a mirror restoration verified 18 original heads, one tag, 79 commits. The three W03 tips cover all of them. No former private worktree or handoff ledger could be verified. Do not transfer old leases.
+3. Pairwise bases f7d4675, 74c15fb and f3ab518. Path comparisons showed no overlap between the two incoming deltas or with Prime. Pre-merge source rollback e393e96 plus 16ec2fd and e3f8a3a. Retain every path, verify parents and blobs before acceptance.
+4. W1 G2-W03-RC-A and W2 G2-W03-V-A confirmed. W03-C is returned, not approved. [Recovery](../../RECOVERY.md) records dependencies. Remote controls not established. No product change or hosted release.
