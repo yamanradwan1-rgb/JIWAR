@@ -20,9 +20,9 @@ def same(left, right):
 
 
 def match(obj, **fields):
-    check(type(obj) is dict and fields.keys() <= obj.keys()
-          and all(same(obj[k], v) for k, v in fields.items()),
-          "incorrect or missing " + ", ".join(fields))
+    check(type(obj) is dict, "expected an object")
+    for key, value in fields.items():
+        check(key in obj and same(obj[key], value), "incorrect or missing " + key)
 
 
 def shape(obj, names):
@@ -39,12 +39,134 @@ def number(value):
     return value
 
 
+class Reservations:
+    """Derive grants, expiry and availability from writes, not the claimed ready list."""
+
+    def __init__(self):
+        self.rows, self.used = {}, set()
+
+    def grant(self, row, lease):
+        token(lease, 32)
+        check(lease not in self.used, "old fence reused")
+        self.used.add(lease)
+        row["lease"] = lease
+
+    @staticmethod
+    def release(row):
+        row.update(lease=None, expires_ms=None, active_run=None)
+
+    def apply(self, request, receipt, clock, mode):
+        op, key = request["op"], request.get("task")
+        if op == "plan":
+            for job in request["tasks"]:
+                self.rows[job["id"]] = dict(
+                    job, state="READY", generation=0, attempt=0, blocked_reason=None,
+                    lease=None, expires_ms=None, claimed_ms=None, heartbeat_ms=None,
+                    progress_ms=None, checkpoint=None, last_checkpoint=None, target=None,
+                    tested=None, evidence=None, retry_after_ms=None, active_run=None,
+                )
+        if op == "restore":
+            for row in self.rows.values():
+                if row["lease"] is not None:
+                    # A fresh, inert token is only available from the following snapshot.
+                    row.update(lease=..., expires_ms=clock)
+        if key is None:
+            return
+        row = self.rows[key]
+        if op == "claim":
+            started = clock if clock is not None else number(receipt["expires_ms"]) - 60_000
+            row.update(state="CLAIMED", generation=row["generation"] + 1, lease=...,
+                       claimed_ms=started, heartbeat_ms=started, progress_ms=started,
+                       expires_ms=started + 60_000)
+            if receipt is not None:
+                self.grant(row, receipt["lease"])
+                self.match_claim(key, receipt)
+        elif op == "heartbeat":
+            expiry = min(row["claimed_ms"] + 300_000, clock + 60_000)
+            match(receipt, expires_ms=expiry)
+            row.update(heartbeat_ms=clock, expires_ms=expiry)
+        elif op == "progress":
+            row["progress_ms"] = clock
+        elif op == "checkpoint":
+            row.update(state="CHECKPOINTED", checkpoint=request["sha"], last_checkpoint=request["sha"],
+                       target=receipt["target"], progress_ms=clock)
+        elif op == "verify":
+            row["attempt"] += 1
+            if receipt is None:
+                row.update(state="RUNNING", active_run=...)
+            else:
+                row.update(state=receipt["state"], retry_after_ms=receipt["retry_after_ms"],
+                           evidence=receipt["evidence"], tested=request["sha"], progress_ms=clock)
+                if receipt["state"] == "BLOCKED":
+                    row["blocked_reason"] = receipt["outcome"]
+                    self.release(row)
+        elif op == "review":
+            row.update(state=receipt["state"],
+                       blocked_reason="REJECTED" if request["decision"] == "reject" else None)
+            self.release(row)
+        elif op == "confirm":
+            if receipt is None:
+                row.update(lease=..., active_run=..., expires_ms=clock + 60_000)
+            else:
+                row["progress_ms"] = clock
+        elif op == "reconcile":
+            match(row, lease=request["lease"])
+            check(clock >= row["expires_ms"], "premature reconciliation accepted")
+            self.release(row)
+            if row["state"] == "DONE":
+                if mode == "QUARANTINED":
+                    row["blocked_reason"] = "CONFIRM_ATTEMPTS"
+            else:
+                row.update(state="READY", checkpoint=None, tested=None, evidence=None, target=None)
+
+    def match_claim(self, key, receipt):
+        row = self.rows[key]
+        match(receipt, generation=row["generation"], expires_ms=row["expires_ms"], lease=row["lease"])
+
+    @staticmethod
+    def collides(left, right):
+        def holder(row):
+            return row["reviewer"] if row["state"] == "DONE" else row["owner"]
+        if holder(left) == holder(right):
+            return True
+        return any(a == b or a.startswith(b + "/") or b.startswith(a + "/")
+                   for a in left["paths"] for b in right["paths"])
+
+    def snapshot(self, packet, body, clock, mode):
+        now = number(body["now_ms"])
+        if clock is not None:
+            match(body, now_ms=packet.get("now_ms", clock))
+        check(self.rows.keys() == body["tasks"].keys(), "unexpected task inventory")
+        reserved = []
+        for key, row in self.rows.items():
+            visible = body["tasks"][key]
+            if row["lease"] is ...:
+                self.grant(row, visible.get("lease"))
+            if row["active_run"] is ...:
+                row["active_run"] = token(visible.get("active_run"), 32)
+            expired = row["lease"] is not None and now >= row["expires_ms"]
+            match(visible, **row, expired=expired)
+            if row["lease"] is not None:
+                check(row["claimed_ms"] <= now, "claim in future")
+                # Expiry alone does not free paths or the executing actor.
+                check(not any(self.collides(row, active) for active in reserved), "dual reservation")
+                reserved.append(row)
+        ready = []
+        if mode == "ACTIVE" and now <= 2**53 - 1 - 60_000:
+            ready = [key for key, row in sorted(self.rows.items())
+                     if row["state"] == "READY"
+                     and all(self.rows[dep]["state"] == "DONE" for dep in row["deps"])
+                     and not any(self.collides(row, other) for other in reserved)]
+        match(body, ready=ready)
+
+
 class Oracle:
     """Per-case expectations. No writes or access to supervisor internals."""
 
     def __init__(self, artifact, parse):
         self.artifact, self.parse = artifact, parse
         self.requests, self.expected, self.prefix, self.heads = {}, [], [], {}
+        self.reservations = Reservations()
         self.decisions, self.verified, self.confirmed, self.interruptions = {}, {}, {}, {}
         self.runs, self.inflight, self.confirm_attempts = set(), {}, {}
         self.view, self.epoch, self.clock, self.policy = {}, None, 0, None
@@ -56,7 +178,7 @@ class Oracle:
     def observe(self, packet, body, fault=None):
         op, key = packet["op"], packet.get("task")
         if op == "status":
-            return self.status(body)
+            return self.status(packet, body)
         if op == "history":
             return self.history(body)
         if op in ("init", "restore"):
@@ -87,6 +209,7 @@ class Oracle:
                 # Only an after-commit crash may leave a committed claim without a receipt.
                 check(op == "claim" and body is not None, "replayed incomplete operation")
                 self.claim(body)
+                self.reservations.match_claim(key, body)
                 self.requests[identity] = deepcopy((packet, body))
                 return
             self.requests[identity] = deepcopy((packet, body))
@@ -101,6 +224,7 @@ class Oracle:
                 self.prior_approval(packet)
             if body is None:
                 self.inflight[key] = op
+                self.reservations.apply(packet, body, self.clock, self.mode)
                 return
             self.test(packet, body)
         elif op == "review":
@@ -127,6 +251,7 @@ class Oracle:
             self.mode = "SEALED"
             self.transfer(body, "head")
             self.heads[len(self.expected)+1] = token(body["head"])
+        self.reservations.apply(packet, body, self.clock, self.mode)
         self.append(packet, op)
 
     def transfer(self, body, fields):
@@ -160,7 +285,7 @@ class Oracle:
             seen.add(marker)
         self.prefix = deepcopy(entries)
 
-    def status(self, body):
+    def status(self, packet, body):
         count = number(body.get("events"))
         shape(body, "ok command epoch events head mode now_ms pending_confirmations policy ready schema tasks")
         match(body, command="fixture-v1", schema=1)
@@ -170,6 +295,7 @@ class Oracle:
         policy = token(body.get("policy"))
         self.policy = self.policy or policy
         match(body, epoch=self.epoch, policy=self.policy, mode=self.mode, pending_confirmations=self.pending)
+        self.reservations.snapshot(packet, body, self.clock, self.mode)
         for key, row in body["tasks"].items():
             if key in self.decisions:
                 match(row, **self.decisions[key])
