@@ -1,0 +1,30 @@
+.commerce-analytics{display:grid;gap:16px;min-width:0;margin-block:8px}
+.commerce-analytics-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.commerce-analytics-heading>div:first-child{flex:1 1 280px;min-width:0}
+.commerce-analytics-kicker{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:500}
+.commerce-analytics-heading h2{margin:8px 0;font-size:clamp(19px,2vw,26px);line-height:1.45;font-weight:600}
+.commerce-analytics-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.commerce-analytics-period{display:grid;gap:8px;flex:0 1 230px;min-width:0}
+.commerce-analytics-period>small{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.commerce-analytics-stats .ji-stat{min-width:0}
+.commerce-analytics-stats .ji-stat-value{font-size:clamp(20px,2.2vw,30px);overflow-wrap:anywhere}
+.commerce-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.commerce-analytics-destination{display:grid;gap:7px;margin-block:15px}
+.commerce-analytics-destination>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.commerce-analytics-destination strong{font-weight:500}
+.commerce-analytics-destination small,.commerce-analytics-timing small{color:var(--muted);font-size:11px;line-height:1.6}
+.commerce-analytics-track{height:8px;background:var(--surface-muted);border-radius:8px;overflow:hidden}
+.commerce-analytics-track span{height:100%;display:block;background:var(--brand);border-radius:inherit}
+.commerce-analytics-timing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.commerce-analytics-timing>div{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);min-width:0}
+.commerce-analytics-timing dt{font-size:12px;color:var(--muted);line-height:1.5}
+.commerce-analytics-timing dd{display:grid;gap:5px;margin:8px 0 0;font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.commerce-analytics-timing dd small{font-weight:400}
+.commerce-analytics-statuses{display:grid;gap:7px}
+.commerce-analytics-statuses>div{display:flex;justify-content:space-between;gap:8px;padding-block:7px;border-block-end:1px solid var(--border);font-size:12px}
+.commerce-analytics-statuses p,.commerce-analytics-empty{color:var(--muted);font-size:13px;line-height:1.7}
+.commerce-analytics-table{min-width:0;max-width:100%;overflow-x:auto}
+.commerce-analytics-table .ji-table th[scope=row]{font-weight:500;color:var(--text);text-align:start;min-width:120px;white-space:normal}
+.commerce-analytics-table .ji-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:710px){.commerce-analytics-grid{grid-template-columns:minmax(0,1fr)}.commerce-analytics-period{flex:1 1 100%}.commerce-analytics{gap:12px}}
+@media(max-width:380px){.commerce-analytics-timing{grid-template-columns:minmax(0,1fr)}.commerce-analytics-stats .ji-stat-value{font-size:18px}}

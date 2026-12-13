@@ -1,0 +1,42 @@
+/* Shared brand artwork: tight SVG geometry, external 2-dot clearance. */
+.ji-brand { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; max-inline-size:100%; vertical-align:middle; line-height:1; transform:none; }
+.ji-brand picture,.ji-brand img { display:block; width:100%; height:auto; max-width:none; transform:none; }
+.ji-brand--locale { inline-size:108px; padding:14px; box-sizing:content-box; }
+.ji-brand--locale.ji-brand--ar { inline-size:82px; padding:16px; }
+.ji-brand--horizontal { inline-size:150px; padding:13px; box-sizing:content-box; }
+.ji-brand--stacked { inline-size:80px; padding:15px; box-sizing:content-box; }
+.ji-brand--mark { inline-size:20px; padding:11px; box-sizing:content-box; }
+.ji-side-brand .ji-brand { justify-self:start; }
+.ji-side-brand .ji-brand--horizontal { inline-size:150px; }
+
+/* Leading dark operational navigation, warm light workspace. */
+.ji-sidebar,.ji-mobile-nav { background:var(--inverse-bg); color:var(--inverse-text); border-color:var(--inverse-surface); }
+.ji-sidebar,.ji-mobile-nav { --focus:var(--inverse-text); }
+.ji-sidebar .ji-side-brand-sub,.ji-mobile-nav .ji-side-brand-sub { color:var(--inverse-text); font-weight:500; }
+.ji-sidebar .ji-property,.ji-mobile-nav .ji-property { background:var(--inverse-surface); border-color:var(--inverse-muted); color:var(--inverse-text); }
+.ji-sidebar .ji-property-icon,.ji-mobile-nav .ji-property-icon { background:var(--inverse-bg); color:var(--inverse-text); }
+.ji-sidebar .ji-property span,.ji-mobile-nav .ji-property span { color:var(--inverse-text); }
+.ji-sidebar .ji-nav-group,.ji-mobile-nav .ji-nav-group { color:var(--inverse-muted); font-weight:500; letter-spacing:.04em; }
+[dir=rtl] .ji-sidebar .ji-nav-group,[dir=rtl] .ji-mobile-nav .ji-nav-group { letter-spacing:0; }
+.ji-sidebar .ji-nav-link,.ji-mobile-nav .ji-nav-link { color:var(--inverse-text); font-weight:500; }
+.ji-sidebar .ji-nav-link:hover,.ji-mobile-nav .ji-nav-link:hover { color:var(--inverse-text); background:var(--inverse-surface); }
+.ji-sidebar .ji-nav-link--active,.ji-mobile-nav .ji-nav-link--active { background:var(--inverse-text); color:var(--inverse-bg); font-weight:600; }
+.ji-mobile-nav .ji-modal-header { border-color:var(--inverse-surface); }
+.ji-mobile-nav .ji-modal-header .ji-icon-button { color:var(--inverse-text); }
+.ji-mobile-nav .ji-modal-header .ji-icon-button:hover { background:var(--inverse-surface); }
+.ji-topbar { background:var(--surface); border-color:var(--border); }
+.ji-presentation-links a { color:var(--muted); font-weight:500; }
+.ji-presentation-links a:hover { background:var(--surface-muted); color:var(--text); }
+.ji-presentation-links a[aria-current='page'] { background:var(--brand); color:var(--on-action); font-weight:600; }
+
+.ji-presentation-overflow { border-color:var(--border-strong); }
+@media(max-width:1100px) {
+  .ji-side-brand .ji-brand--horizontal { inline-size:130px; padding:11px; }
+}
+@media(max-width:540px) {
+  .ji-brand--responsive { inline-size:20px !important; padding:11px !important; }
+}
+
+.ji-sidebar .ji-nav-link--active,.ji-mobile-nav .ji-nav-link--active { background:var(--nav-selected-bg); color:var(--nav-selected-text); }
+.ji-sidebar .ji-property,.ji-mobile-nav .ji-property { border-color:var(--inverse-border); }
+.ji-sidebar,.ji-mobile-nav { --focus:var(--inverse-focus); }

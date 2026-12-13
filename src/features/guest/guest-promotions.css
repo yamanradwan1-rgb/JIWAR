@@ -1,0 +1,59 @@
+/* Guest-only hotel offer placement. Artwork keeps its original square crop. */
+.g-promotion-placement, .g-promotion-detail { display:grid; gap:var(--space-3); min-width:0; }
+.g-promotion-card, .g-promotion-detail-layout { display:grid; align-items:stretch; min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); }
+.g-promotion-card:hover { border-color:var(--border-strong); }
+.g-promotion-art { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:contain; background:var(--color-sand); }
+.g-promotion-copy, .g-promotion-detail-copy { display:grid; align-content:center; gap:var(--space-3); padding:clamp(18px,3.2vw,36px); min-width:0; }
+.g-promotion-label { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; font-weight:500; }
+.g-promotion-discount { color:var(--text); font-size:clamp(24px,3.8vw,42px); line-height:1.2; font-weight:600; unicode-bidi:isolate; overflow-wrap:anywhere; }
+.g-promotion-copy h2 { font-size:clamp(20px,2.7vw,30px); font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+.g-promotion-copy > p, .g-promotion-detail-copy header > p, .g-promotion-detail-section > p { font-size:13px; color:var(--muted); line-height:1.8; overflow-wrap:anywhere; max-width:64ch; }
+.g-promotion-hours { display:flex; align-items:flex-start; gap:9px; min-width:0; color:var(--muted); }
+.g-promotion-hours > svg { flex:none; margin-block-start:2px; }
+.g-promotion-hours > div { display:grid; gap:2px; min-width:0; }
+.g-promotion-hours span, .g-promotion-hours small { font-size:11px; line-height:1.55; overflow-wrap:anywhere; }
+.g-promotion-hours strong { font-size:14px; color:var(--text); font-weight:500; }
+.g-promotion-window-note { font-size:12px; color:var(--warning); }
+.g-promotion-action { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; width:fit-content; max-width:100%; padding:9px 16px; border-radius:var(--radius-sm); background:var(--brand); color:var(--on-action); font-size:13px; font-weight:500; }
+.g-promotion-secondary { display:grid; gap:6px; padding:0 var(--space-2); }
+.g-promotion-secondary h3 { font-size:12px; color:var(--muted); font-weight:500; }
+.g-promotion-secondary > div { display:grid; gap:4px; }
+.g-promotion-secondary-link { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:10px; padding:8px 0; border-block-end:1px solid var(--border); font-size:13px; min-width:0; }
+.g-promotion-secondary-link > span { flex:1; min-width:0; overflow-wrap:anywhere; font-weight:500; }
+.g-promotion-secondary-link small { color:var(--muted); font-size:11px; text-align:end; }
+.g-promotion-secondary-link:hover > span { text-decoration:underline; text-underline-offset:3px; }
+.g-promotion-detail { gap:var(--space-4); }
+.g-promotion-detail-layout { align-items:start; }
+.g-promotion-detail-copy { align-content:start; gap:var(--space-5); }
+.g-promotion-detail-copy header { display:grid; gap:var(--space-3); }
+.g-promotion-detail-copy h1 { overflow-wrap:anywhere; }
+.g-promotion-timing { display:grid; justify-items:start; gap:var(--space-3); padding:var(--space-4); border-radius:var(--radius); background:var(--surface-muted); }
+.g-promotion-detail-section { display:grid; gap:var(--space-3); padding-block-start:var(--space-4); border-block-start:1px solid var(--border); min-width:0; }
+.g-promotion-detail-section h2 { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:600; }
+.g-promotion-detail-section h2 > svg { flex:none; }
+.g-promotion-facts { display:grid; gap:var(--space-3); margin:0; }
+.g-promotion-facts:empty { display:none; }
+.g-promotion-facts > div { display:grid; gap:3px; }
+.g-promotion-facts dt { color:var(--muted); font-size:12px; }
+.g-promotion-facts dd { margin:0; font-size:13px; font-weight:500; overflow-wrap:anywhere; }
+.g-promotion-prices { display:grid; gap:var(--space-2); }
+.g-promotion-prices h3 { font-size:13px; font-weight:600; }
+.g-promotion-prices p { color:var(--muted); font-size:12px; line-height:1.7; }
+.g-promotion-prices ul { display:grid; list-style:none; }
+.g-promotion-prices li { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); padding:10px 0; border-block-end:1px solid var(--border); font-size:13px; }
+.g-promotion-prices li span { min-width:0; overflow-wrap:anywhere; }
+.g-promotion-terms { white-space:pre-line; }
+@media (max-width:759px) {
+  .g-promotion-copy { grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; padding:14px; }
+  .g-promotion-copy > .g-promotion-label, .g-promotion-copy > p { display:none; }
+  .g-promotion-copy h2 { grid-column:1; grid-row:1; font-size:18px; align-self:center; }
+  .g-promotion-copy .g-promotion-discount { grid-column:2; grid-row:1; font-size:20px; max-width:11ch; text-align:end; align-self:center; }
+  .g-promotion-copy .g-promotion-hours, .g-promotion-copy .g-promotion-window-note, .g-promotion-action { grid-column:1/-1; }
+  .g-promotion-action { width:100%; }
+}
+@media (min-width:760px) {
+  .g-promotion-card { grid-template-columns:minmax(240px, min(29%, 320px)) minmax(0,1fr); align-items:center; }
+  .g-promotion-card .g-promotion-copy { padding-block:var(--space-5); }
+  .g-promotion-secondary > div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-4); }
+  .g-promotion-detail-layout:has(> .g-promotion-art) { grid-template-columns:minmax(260px,40%) minmax(0,1fr); }
+}

@@ -1,0 +1,11 @@
+* text=auto
+*.md text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.svg text eol=lf
+*.pdf binary
+*.docx binary
+*.webp binary
+*.woff2 binary

@@ -1,0 +1,46 @@
+/* Phase 01.3 — presentation hardware surrounds a genuine guest viewport. */
+.gd-canvas { min-height:100vh; background:var(--bg); color:var(--text); }
+.gd-header { position:relative; z-index:10; background:var(--surface); border-block-end:1px solid var(--border); }
+.gd-header-inner { width:min(calc(100% - 48px),1440px); margin-inline:auto; min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.gd-brand { flex:none; display:flex; align-items:center; }
+.gd-header-inner > .ji-presentation-nav { flex:1 1 auto; min-width:0; }
+.gd-header-actions { display:flex; align-items:center; gap:8px; flex:none; }
+.gd-header-actions .ji-control { min-height:44px; }
+.gd-main { width:min(calc(100% - 88px),1190px); margin-inline:auto; min-height:calc(100dvh - 65px); padding-block:11px; display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); align-items:center; gap:clamp(28px,5vw,80px); }
+.gd-intro { min-width:0; padding-block:12px; max-width:500px; }
+.gd-eyebrow { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; font-weight:500; margin-block-end:14px; }
+.gd-intro h1.ji-display { color:var(--text); font-size:clamp(36px,4.4vw,64px); line-height:1.18; letter-spacing:0; font-weight:600; max-width:15ch; }
+[dir=rtl] .gd-intro h1.ji-display { font-size:clamp(32px,4vw,56px); line-height:1.5; letter-spacing:0; max-width:16ch; }
+.gd-lead { margin-block-start:18px; color:var(--muted); max-width:42ch; font-size:15px; line-height:1.7; }
+.gd-context { display:flex; align-items:center; gap:12px; margin-block-start:24px; padding:14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.gd-context-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:8px; color:var(--text); background:var(--surface-muted); flex:none; }
+.gd-context-property,.gd-context-room { display:flex; flex-direction:column; gap:3px; }
+.gd-context-property { min-width:0; flex:1; }
+.gd-context-property strong,.gd-context-room strong { font-size:13px; line-height:1.5; font-weight:600; overflow-wrap:anywhere; }
+.gd-context small { color:var(--muted); font-size:12px; line-height:1.5; }
+.gd-context-room { border-inline-start:1px solid var(--border); padding-inline-start:13px; flex:none; }
+.gd-context-room strong { color:var(--text); font-size:18px; }
+.gd-context-status { margin-block-start:8px; font-size:12px; color:var(--text); font-weight:500; }
+.gd-journey { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--muted); margin-block-start:10px; }
+.gd-journey a { color:var(--text); font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+.gd-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-block-start:18px; }
+.gd-controls .gd-standalone { gap:9px; min-height:44px; background:var(--surface); border-color:var(--border-strong); color:var(--text); }
+.gd-controls .gd-standalone:hover { background:var(--surface-muted); }
+.gd-guide-link { display:inline-flex; align-items:center; min-height:44px; color:var(--muted); font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.gd-footer { margin-block-start:8px; }
+.gd-stage { position:relative; min-width:0; display:grid; place-items:center; isolation:isolate; }
+/* One subtle architectural surround, without a duplicate brand mark or dot. */
+.gd-stage::before { content:''; position:absolute; z-index:-1; inset:7% 0; border-radius:50% 50% 12px 12px / 26% 26% 12px 12px; background:var(--surface-muted); border:1px solid var(--border); }
+.gd-device-sizer { position:relative; flex:none; }
+.gd-hardware { position:absolute; top:0; left:50%; margin-left:calc(var(--gd-hardware-width) / -2); width:var(--gd-hardware-width); height:var(--gd-hardware-height); transform-origin:center top; transform:scale(var(--gd-scale)); padding:8px; border:2px solid var(--inverse-border); border-radius:43px; background:var(--inverse-bg); box-shadow:0 0 0 1px var(--inverse-bg), 0 22px 48px -16px #0005; }
+.gd-screen { width:var(--gd-screen-width); height:var(--gd-screen-height); border-radius:33px; overflow:hidden; background:var(--bg); }
+.gd-screen iframe { display:block; width:100%; height:100%; border:0; }
+@media(max-height:800px) { .gd-intro--contextual { padding-block:0; } .gd-intro--contextual .gd-lead { margin-block-start:13px; } .gd-intro--contextual .gd-context { margin-block-start:16px; } .gd-intro--contextual .gd-controls { margin-block-start:10px; } }
+@media(max-height:760px) { .gd-intro { padding-block:0; } .gd-intro h1.ji-display { font-size:clamp(34px,4vw,48px); } [dir=rtl] .gd-intro h1.ji-display { font-size:clamp(32px,3.8vw,44px); } .gd-lead { margin-block-start:13px; font-size:14px; } .gd-context { margin-block-start:16px; } .gd-controls { margin-block-start:12px; } }
+
+/* Phase 01.4 — retain the true iframe while refining its presentation. */
+.gd-eyebrow svg { color:var(--accent); }
+.gd-context { border-radius:14px; }
+.gd-stage::before { border-radius:44% 44% 16px 16px / 22% 22% 16px 16px; }
+[data-theme="dark"] .gd-hardware { border-color:var(--border-strong); }
+@media(max-width:1120px) { .gd-main { width:calc(100% - 48px); gap:28px; } .gd-header-inner { gap:8px; } }

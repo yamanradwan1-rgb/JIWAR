@@ -1,0 +1,353 @@
+{
+  "sourceSHA256": "91d3bfe9ce595cd48f4daaa58fe059d23c145758e47d829e7626f4657da3af54",
+  "fontSHA256": "DB8AE03B62D55A65AA4E04307878DF8C00D6E5388E4800635CBE0E22B6411B64",
+  "mark": {
+    "width": 630,
+    "height": 701,
+    "stroke": 116,
+    "radius": 257,
+    "dotDiameter": 170,
+    "center": [
+      315,
+      472
+    ],
+    "clearSpace": 340,
+    "fit": "uniform to retained lockup slot 652x748",
+    "slot": {
+      "width": 652,
+      "height": 748
+    }
+  },
+  "latin": {
+    "weight": 600,
+    "trackingEm": 0.16
+  },
+  "arabic": {
+    "weight": 500,
+    "trackingEm": 0,
+    "shapedKasra": true,
+    "scale": "uniform",
+    "adaptation": "optical weight match to source pp04,14"
+  },
+  "assets": [
+    {
+      "file": "threshold-primary.svg",
+      "artworkWidth": 652,
+      "artworkHeight": 748,
+      "minWidth": 16,
+      "clearSpaceUnits": 344,
+      "background": "#F5F4F0",
+      "sha256": "9dbf2446e63ac1dd80a1dc2695a2f5b20c5205072a170375e75258212462389a"
+    },
+    {
+      "file": "horizontal-primary.svg",
+      "artworkWidth": 1730.0587491700594,
+      "artworkHeight": 322,
+      "minWidth": 120,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "d1e73591cdf5b4187b2ed491b805fd312b05fa7a3a7c299b8a808c6f3c0a38c1"
+    },
+    {
+      "file": "stacked-primary.svg",
+      "artworkWidth": 768.5815960974188,
+      "artworkHeight": 844,
+      "minWidth": 80,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "c98be9e2f151e9c5215886f57d060bf0c7efb4b766d176d814080d5657518512"
+    },
+    {
+      "file": "compact-en-primary.svg",
+      "artworkWidth": 1176.5815960974187,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "6d6e48152528cedbd759540acf79c6fcf7b7151e009f87a901b3da41caeb00ef"
+    },
+    {
+      "file": "compact-ar-primary.svg",
+      "artworkWidth": 782.0587491700593,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "a88ab54e850987e76ab007d15ca8e119c5ccd2847ff55090cb6a2a161342f5e8"
+    },
+    {
+      "file": "threshold-reversed.svg",
+      "artworkWidth": 652,
+      "artworkHeight": 748,
+      "minWidth": 16,
+      "clearSpaceUnits": 344,
+      "background": "#101B25",
+      "sha256": "f72036d46cc58314fdd9b2b7958a2f557000a7422dbe3bb1f9c3247d454cc1ac"
+    },
+    {
+      "file": "horizontal-reversed.svg",
+      "artworkWidth": 1730.0587491700594,
+      "artworkHeight": 322,
+      "minWidth": 120,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#101B25",
+      "sha256": "8f8561fa1e5c27a059deae71013fb48c156850b6ec8479ac53f5b750cd4d8de1"
+    },
+    {
+      "file": "stacked-reversed.svg",
+      "artworkWidth": 768.5815960974188,
+      "artworkHeight": 844,
+      "minWidth": 80,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#101B25",
+      "sha256": "41a5c375fc031265a1414009bf5a37abdd873962d9ba372c8114bc41a02bb6f0"
+    },
+    {
+      "file": "compact-en-reversed.svg",
+      "artworkWidth": 1176.5815960974187,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#101B25",
+      "sha256": "3e4606d6cd99fa7d66c998536467fde2e908dfa74132f7ab47737dd3378a382c"
+    },
+    {
+      "file": "compact-ar-reversed.svg",
+      "artworkWidth": 782.0587491700593,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#101B25",
+      "sha256": "69143929b8e9372fc6880fcfd80662ce95f99e59e8512bac5e24c62f549c8858"
+    },
+    {
+      "file": "threshold-mono-light.svg",
+      "artworkWidth": 652,
+      "artworkHeight": 748,
+      "minWidth": 16,
+      "clearSpaceUnits": 344,
+      "background": "#F5F4F0",
+      "sha256": "a14df442e1f3f1af6cd6883beb374d8aa6ae8f559ba8e886bcaf4da28704ffbb"
+    },
+    {
+      "file": "horizontal-mono-light.svg",
+      "artworkWidth": 1730.0587491700594,
+      "artworkHeight": 322,
+      "minWidth": 120,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "6571b4f89f40a704a3d1b0d069da918c8e0daa5501c69d95b391ef61d0a9aa26"
+    },
+    {
+      "file": "stacked-mono-light.svg",
+      "artworkWidth": 768.5815960974188,
+      "artworkHeight": 844,
+      "minWidth": 80,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "52c402163fde3a0e7116216a81e7d5720d5ea3522cfe5279a0be25124794d74e"
+    },
+    {
+      "file": "compact-en-mono-light.svg",
+      "artworkWidth": 1176.5815960974187,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "56b18ce8c0399c001af7fdac95cc9d6ed393993074d1f79dd0502c6d4f86287b"
+    },
+    {
+      "file": "compact-ar-mono-light.svg",
+      "artworkWidth": 782.0587491700593,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#F5F4F0",
+      "sha256": "2acbac45a71f2906f2f0bc0c7a1d73470a682d7edaad6a859193245f7e0e099d"
+    },
+    {
+      "file": "threshold-mono-slate.svg",
+      "artworkWidth": 652,
+      "artworkHeight": 748,
+      "minWidth": 16,
+      "clearSpaceUnits": 344,
+      "background": "#3D4D55",
+      "sha256": "b1c9f1b7b03c07a37b325bca74e46e860e3911160200315dbb0e1794d61330e2"
+    },
+    {
+      "file": "horizontal-mono-slate.svg",
+      "artworkWidth": 1730.0587491700594,
+      "artworkHeight": 322,
+      "minWidth": 120,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#3D4D55",
+      "sha256": "b994e3de8f4816b932c5469c0be300962e2c908683c4dad8c291cab833541718"
+    },
+    {
+      "file": "stacked-mono-slate.svg",
+      "artworkWidth": 768.5815960974188,
+      "artworkHeight": 844,
+      "minWidth": 80,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#3D4D55",
+      "sha256": "2858bdc4d896d606ded1fb14ef7847c99caed0afb98332426a2ee2d845a1cfd5"
+    },
+    {
+      "file": "compact-en-mono-slate.svg",
+      "artworkWidth": 1176.5815960974187,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#3D4D55",
+      "sha256": "8115c560e2b924e16ab006daaaae0a7d562977454e5231b4d537c62c61c4016f"
+    },
+    {
+      "file": "compact-ar-mono-slate.svg",
+      "artworkWidth": 782.0587491700593,
+      "artworkHeight": 322,
+      "minWidth": 32,
+      "clearSpaceUnits": 143.4866310160428,
+      "background": "#3D4D55",
+      "sha256": "34e79c6b9669ead97a1950cdf88cb897c5ee994e6314c0a4d9f273c484f68088"
+    },
+    {
+      "file": "wordmark-en.svg",
+      "artworkWidth": 561.0084643046853,
+      "artworkHeight": 100,
+      "minWidth": null,
+      "clearSpaceUnits": 0,
+      "background": null,
+      "sha256": "e1a8cc380df57671c8505a0e16ca24b7183537ef8bba31dabb641104f0ed23ab"
+    },
+    {
+      "file": "wordmark-ar.svg",
+      "artworkWidth": 139.05529708924138,
+      "artworkHeight": 100,
+      "minWidth": null,
+      "clearSpaceUnits": 0,
+      "background": null,
+      "sha256": "1d7bf9f7905baecb96d110369ab5c09d5a2b65f1f9ccd2bf731d60ade7300f36"
+    },
+    {
+      "file": "app-icon-master.svg",
+      "artworkWidth": 1024,
+      "artworkHeight": 1024,
+      "minWidth": 1024,
+      "clearSpaceUnits": 220.74866310160428,
+      "background": "#F5F4F0",
+      "sha256": "75a12019c8552cd23bb5da1e56d1f35752dfa46e6cf5ada692e57fe27381b8ee"
+    },
+    {
+      "file": "favicon.svg",
+      "artworkWidth": 64,
+      "artworkHeight": 64,
+      "minWidth": 16,
+      "clearSpaceUnits": 0,
+      "background": null,
+      "sha256": "e7a71a1af0daa21f6fbd83dd08b30a72dbdedc601cb23094da69b28383f9da25"
+    },
+    {
+      "file": "favicon-dark.svg",
+      "artworkWidth": 64,
+      "artworkHeight": 64,
+      "minWidth": 16,
+      "clearSpaceUnits": 0,
+      "background": null,
+      "sha256": "a0f33d333802abe264ec095a101e36db65203d59b449a391f304c02870c613f2"
+    },
+    {
+      "file": "favicon-16.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "6f29399a92b79f7b04e1bc085adb45e2421283cd40e2452a54b242b2185c119a",
+      "background": null
+    },
+    {
+      "file": "favicon-32.png",
+      "width": 32,
+      "height": 32,
+      "sha256": "fc2d1ac8a8c7c52d6db1811c99c089ccf8e067109225e8e4ffe52e1ddbbb82d3",
+      "background": null
+    },
+    {
+      "file": "favicon-dark-16.png",
+      "width": 16,
+      "height": 16,
+      "sha256": "d9591226dc21486e45e379c730bc6eaa0fe0e8f2b36addb53a2607b47ef19ec6",
+      "background": null
+    },
+    {
+      "file": "favicon-dark-32.png",
+      "width": 32,
+      "height": 32,
+      "sha256": "c3518a62b06fe0e27a3548c4b8665200b1bdc59f2887d2416a38c5f5df52f221",
+      "background": null
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "sha256": "22a4479e60cec21f5af8f89cab978ea5fa4fa9f1787fc22de4dac2b63a35af08"
+    },
+    {
+      "file": "icon-192.png",
+      "width": 192,
+      "height": 192,
+      "sha256": "86bcdcacac8f1d8283611ac75b399aedce763dc6fc82913b888992acbcdfa5c5"
+    },
+    {
+      "file": "icon-512.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "dc2e2a621984d8779147a0984947b2198f0058915341bb9e55f4fa5b0b7d1e05"
+    },
+    {
+      "file": "app-icon-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "070ce2a55c0b32d50d3a9e6ce4242ce90aac2d7336d9081d685c324ae4acc7b1"
+    }
+  ],
+  "ownerReferenceSHA256": "6da0273f12ed91fac6f703c607d87c8f681fd1c4656cc60f867ca9e572c30c5c",
+  "ownerReference": "Minimal Cream Arch Logo with Center Dot.webp",
+  "ownerReferenceGeometry": {
+    "width": 630,
+    "height": 701,
+    "stroke": 116,
+    "radius": 257,
+    "dotDiameter": 170,
+    "center": [
+      315,
+      472
+    ],
+    "clearSpace": 340,
+    "fit": "uniform to retained lockup slot 652x748",
+    "slot": {
+      "width": 652,
+      "height": 748
+    }
+  },
+  "reconstruction": "Clean vector from two largest opaque components, uniform fit inside prior lockup slot; bilingual outlined lettering retained.",
+  "ownerReferenceColors": {
+    "cream": "#DDCDC1",
+    "bronze": "#BB946C",
+    "navy": "#101B25",
+    "light": "#F5F4F0"
+  },
+  "socialPreview": {
+    "file": "social-preview.png",
+    "sha256": "d0b464ed3ef6caf43e11bd51972023252b5c83824c69a10e83ac978820fb31d8"
+  },
+  "previousPdfMark": {
+    "width": 652,
+    "height": 748,
+    "stroke": 114,
+    "radius": 269,
+    "dotDiameter": 172,
+    "center": [
+      326,
+      498
+    ],
+    "clearSpace": 344
+  }
+}

@@ -1,0 +1,123 @@
+@font-face {
+  font-family: Alexandria;
+  src: url('/fonts/alexandria-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  /* Official six-color identity: exact, immutable primitives. */
+  --color-near-black: #161616;
+  --color-sand: #D3C3B9;
+  --color-slate: #3D4D55;
+  --color-greige: #A79E9C;
+  --color-bronze: #B58863;
+  --color-navy: #102A36;
+
+  /* Phase 01.4: semantic light/dark surfaces, anchored to owner's swatches. */
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --ops-bg: #EFE9DF;
+  --surface-muted: #EAE2D7;
+  --text: #142536;
+  --muted: #586672;
+  --border: #DED8CE;
+  --border-strong: #75828A;
+  --brand: #101B25;
+  --brand-dark: #101B25;
+  --brand-hover: #334759;
+  --brand-muted: var(--ops-bg);
+  --on-action: #F5F4F0;
+  --accent: var(--color-bronze);
+  --focus: #365B78;
+  --focus-dark: #DDCDC1;
+  --nav-selected-bg: #DDCDC1;
+  --nav-selected-text: #101B25;
+  --inverse-bg: #101B25;
+  --inverse-surface: #203242;
+  --inverse-text: #F5F4F0;
+  --inverse-muted: #B2BDC7;
+  --inverse-border: #405464;
+  --inverse-focus: #DDCDC1;
+  --scrim: #101B2570;
+
+  /* Legacy API names are compatibility aliases only. */
+  --gold: var(--accent);
+  --gold-ink: #785433;
+  /* Labels and symbols distinguish these tones; hue is not the sole cue. */
+  --success: #365B53;
+  --success-bg: #E5EDE8;
+  --warning: #775022;
+  --warning-bg: #F1E7D6;
+  --danger: #854B45;
+  --danger-bg: #F4E6E2;
+  --info: #35566D;
+  --info-bg: #E5EBEF;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --shadow: 0 2px 10px #101B2506;
+  --shadow-lg: 0 16px 40px #101B2529;
+  --font-sans: Alexandria, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-11: 44px;
+  --space-12: 48px;
+  --sidebar-width: 248px;
+  --content-max: 1600px;
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-ease: cubic-bezier(.2,.7,.25,1);
+  font-family: var(--font-sans);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101B25;
+  --ops-bg: #132231;
+  --surface: #1B2D3D;
+  --surface-muted: #253849;
+  --text: #F5F1E8;
+  --muted: #B1BFCC;
+  --border: #35495A;
+  --border-strong: #72879A;
+  --brand: #DDCDC1;
+  --brand-dark: #101B25;
+  --brand-hover: #D6B69A;
+  --brand-muted: #253849;
+  --on-action: #101B25;
+  --accent: #C69A70;
+  --gold-ink: #D6B69A;
+  --focus: #E1B98F;
+  --focus-dark: #DDCDC1;
+  --inverse-bg: #0D1822;
+  --inverse-surface: #1B2D3D;
+  --inverse-text: #F5F1E8;
+  --inverse-muted: #B1BFCC;
+  --inverse-border: #405464;
+  --scrim: #081525B0;
+  --success: #B5D5C5;
+  --success-bg: #243F3B;
+  --warning: #E6C292;
+  --warning-bg: #483A2B;
+  --danger: #E9B2AA;
+  --danger-bg: #473233;
+  --info: #BED4E4;
+  --info-bg: #263D50;
+  --shadow: none;
+  --shadow-lg: 0 16px 40px #08152588;
+}
+html[lang='ar'] {
+  font-family: var(--font-sans);
+}
