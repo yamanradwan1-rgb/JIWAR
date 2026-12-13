@@ -202,3 +202,7 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 - S05 / NFR-08. Existing npm lock and React retained. Original W00 analyzer rerun before product edits: 65 TS files, 361 internal references, 285 runtime and 334 total pairs, zero cycles. Do not reuse the historical analyzer to approve later changes.
 - Next: use the locked TypeScript resolver to enforce API, browser, module and legacy-data boundaries; reject S05 prohibited controls; include service contracts and test sources explicitly. Preserve the exact legacy expectations. Worker 1 independent review, no W04 acceptance yet. Roll back isolated code to 45d95b1, not to the baseline repository.
+
+### 2026-12-13 12:44 UTC · recovery/g2-w03-integration
+
+G2-W04-ARCH-R2 · First review returned 13 mismatches in 25 and unselected TSX probes. Guard 34fcb7cb: 34/34, independent 25/25, all eight deliberate TS mismatches rejected. Existing npm lock retained. See [record and measurement limits](../../evidence/W04-boundaries.md). Next: measure route and FE behavior, then independent W05 data preparation.

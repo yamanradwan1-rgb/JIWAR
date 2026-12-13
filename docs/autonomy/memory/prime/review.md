@@ -6,6 +6,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
+- Generation 2: [active reservation](../../RECOVERY.md), see dated review entries below. Earlier records are historical.
+
 - 2026-12-13T05:03:25Z · Cross-lane compatibility confirmed for Worker 2’s five plans · Prime / review · W01-FE-R4, W01 / FR-01–28, NFR-01–12 (acceptance v1).
 - checkpoint/w01-prime · Reviewed d39dde9 against 71dd07a, not a merged tree. No change to the previous scoped verdict.
 - Next: Release this reservation to lead for directory reconciliation.
@@ -158,3 +160,7 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 1. Prime / review, NFR-10 / S04. After C2 handoff, checked the V and G tree against the integrated candidate; prior contract-digest discrepancy remains recorded. Scope: local demo only.
 2. [Independent report](../../evidence/W03-preview-review.md) records G fixtures, then the separately reviewed real local output. The 29/29 exercise uses the actual build-only decision and is not a hosted access test. Browser matched expected bytes including 30 known missing-image responses, 9 denials, 36 frames and 2 language resets.
 3. PASS for the bounded local V contract. W1 independently accepted C2 build-only and T local; W2 accepted G local. No live or route acceptance inferred. Retain original negative evidence. Integrate only the seven reviewed documentation paths against 9fd8a402 and recheck tool trees and product bytes.
+
+### 2026-12-13 12:44 UTC · recovery/g2-w03-integration
+
+G2-W04-BE-R · 7083d78: independent rerun 18/18 supplied and 31 additional business decisions. See [protocol and limits](../../evidence/W04-boundaries.md). Accept only deterministic intent / policy / transaction-port scope, not database persistence or the operational towel journey. Next front-end integration 2ee9ebb and browser evidence.

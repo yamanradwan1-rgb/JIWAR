@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.engineering.tsbuildinfo",
+    "erasableSyntaxOnly": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "modules/**/*.ts", "packages/**/*.ts", "apps/**/*.ts", "tests/contracts/**/*.ts", "tests/integration/**/*.ts"
+  ],
+  "exclude": ["apps/*-web/**/*", "packages/ui/**/*", "packages/design-tokens/**/*", "packages/api-client/**/*", "packages/i18n/**/*"]
+}

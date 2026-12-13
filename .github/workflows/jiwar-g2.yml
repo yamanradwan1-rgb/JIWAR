@@ -53,6 +53,8 @@ jobs:
           done
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run test:boundaries
+      - run: npm run test:contracts
       - run: npm run build
       - name: Confirm application entry point and unchanged lock
         run: |

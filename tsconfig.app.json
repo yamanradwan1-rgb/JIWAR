@@ -18,5 +18,8 @@
     "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": [
+    "src", "apps/*-web/**/*", "packages/ui/**/*", "packages/design-tokens/**/*",
+    "packages/api-client/**/*", "packages/i18n/**/*"
+  ]
 }
