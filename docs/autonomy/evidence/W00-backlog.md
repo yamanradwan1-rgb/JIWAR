@@ -13,6 +13,7 @@ together: discovery and planning are not product verification.
 | W00-FE | Worker 2 → Prime | checkpoint/w00-frontend; worker-2 records and W00-frontend report only | Same source; actual browser results with first failures, separate asset diagnosis, route/RTL/theme/accessibility audit. No changes to tests or product. |
 | W00-TOOLS | Worker 1 → Prime | checkpoint/w00-backend; worker-1 operations and W00-tools only | After W00-P review. Verify isolated PostgreSQL availability and clean restart without system changes, real data or business schema. |
 | W00-I-A-R | Worker 1 → Prime | checkpoint/w00-backend; worker-1 review only | Reproduce the [source graph](W00-architecture.md) with another parser, include Vite glob matches, detect input drift and distinguish type-only cycles. |
+| W00-QA | Worker 1 → Prime | checkpoint/w00-backend; worker-1 QA record and W00-test-boundary report only | After W00-I-A-R. Check configured and strict additive coverage in an isolated copy; identify local-key initialization without altering baseline gates. |
 | W00-I | Prime → Worker 2 | checkpoint/w00-integrated; reviewed W00 tips, shared evidence/status and S02 only | Three reports, exact source reconciliation, independent review, closure or explicit blockers and verified checkpoint. |
 
 ## Next eligible queue

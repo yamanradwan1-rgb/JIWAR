@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:40:45Z · First-run report integrated, supplemental review open · Prime / integration · W00-I-M3, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Checkpoint branch 7a008dc, merging f7d4675 and 74c15fb.
-- Next: Verify reports and controlled differential evidence; retain current W00-I reservation.
+- 2026-12-13T03:56:37Z · Linked supplemental report; no new merge · Prime / integration · W00-I-D4, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Reviewed Prime 4638d97 plus immutable W00-FE-WIP3 reference a1c7670.
+- Next: Confirm public-safe scope and exact input identities, then sync the report only.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -74,3 +74,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Canonical 1ceb91c is the previous checkpoint. Test inputs, production-format output, formal configuration and lockfile are unchanged. No preview or schema.
 9. No proof of device behavior, live availability, authenticated workflows, multi-client PostgreSQL or release readiness. The empty media manifest does not establish a license.
 10. Next: finish the independent production-format check of remaining timing cases, inspect the standalone surface census and obtain the integrated review.
+
+## W00-I-D4-integration · 2026-12-13T03:56:37Z · Linked supplemental report; no new merge
+
+1. Re-read current W00-I obligations, gate S02 and application inputs. Prime reviews the measurements; Worker 2 will review this report, not their own implementation.
+2. Preserve each original outcome and hash, ensure the two repeat sets are disjoint and compiled comparison unchanged, and distinguish storage flags from actual writes.
+3. Only shared status, queue, W00-reconciliation, S02 and the four active Prime records. No branch merge, application, publication change or schema migration.
+4. Keep integrated first-run history as it stands. Later independent studies point to their exact public commits rather than mutating another lane’s evidence.
+5. Independent report checks verified 270 original identities, same 21 and remaining 12 distinct diagnostic identities. Surface record checks reproduced 229 flags from 231 visits and rejected three invalid copies.
+6. Original full suite and supplementary audit remain red. A compiled single-case pass does not erase the earlier two failures or prove the development-server cause.
+7. Static SHA and evidence inputs linked from W00-reconciliation. Hash-check the six raw outputs plus helper source, lock and 112 build outputs again before handoff.
+8. Keep 1f6c52f as the preceding canonical checkpoint. Create a private local recovery bundle and require matching canonical tree and remote SHA. No reset of newer work.
+9. Remaining browser visuals, test scope and independent W00 review are external to this report. No final branch integration, protected CI or preview proof.
+10. Review both remaining specialist reports against raw outputs and absent browser capabilities. No formal W01 admission yet.

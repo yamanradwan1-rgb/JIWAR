@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:33:59Z · Source and regression reconciliation continuing · Prime / lead · W00-I-L2, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · 7a008dc, canonical 1ceb91c. W00-TOOLS received; W00-FE browser run still active.
-- Next: Audit source coupling and independently reconcile all first outcomes. No implementation or W01 promotion.
+- 2026-12-13T03:55:15Z · Additional W00 checks reserved · Prime / lead · W00-I-L3, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Prime W00-I, Worker 1 W00-QA, Worker 2 W00-FE; no additional agents.
+- Next: Check diagnostic dispositions and separate source reports before W00 review.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -66,3 +66,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Checkpoint W00-I-WIP2 fetched at 03:31:43Z: 1ceb91caf558a0c5c544a4dae26a442d63318fa9, tree 71fbdc529dde72c8868a5ba4fb5255adb8f87200. Recovery by verified Git tree, no preview changes.
 9. The lack of a supported PostgreSQL service remains separate from the static analysis and browser inventory. No test thresholds changed.
 10. Continue the W00-I architecture portion with the Prime architecture record, then return to W00-I review. No additional implementation lane begins.
+
+## W00-I-L3-lead · 2026-12-13T03:55:15Z · Additional W00 checks reserved
+
+1. Reconciled W00-I and two lane handoffs. Worker 1 completed W00-I-A-R at 754be5e, published f7d4675. Worker 2 continues W00-FE from 433937e, published a1c7670.
+2. Hold W01 until the inventory dossier is independently reviewed. W00 records measured failures, not an operational feature result.
+3. Worker 1 W00-QA on checkpoint/w00-backend: only worker-1/qa.md and W00-test-boundary.md under the respective memory and evidence directories. Worker 2 remains on own W00-FE reservation. Prime reviews both.
+4. Scope W00-QA to actual tool inclusion, additive strict checks and shared-storage initialization. Test diagnostics must not overwrite configured results or suppress them. No browser contention.
+5. Re-read service boundaries and role ledger. Browser surface report: flags on 229 pages, present local key on 227. Launching W00-QA from the prior completed independent review avoids duplicate ownership.
+6. An existing key does not prove a network write or database. Shared sandbox is not an access control boundary. Stop any experiment needing broader permissions.
+7. Worker 2 will review the independent Prime reconciliation after completing W00-FE. Worker 1 already reproduced the baseline restoration and source graph.
+8. Scope rollback to isolated diagnostic exports. Publish no raw evidence or products, no new Git merges. Do not touch main or integration.
+9. Additional matrix still in progress. Separate engineering readiness from latest verified checkpoint, device availability and scheduled monitoring.
+10. Continue W00-I and record the exact dossiers held for review; pause only the dependent transition.

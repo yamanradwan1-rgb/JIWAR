@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:40:45Z · Nine checkpoints verified · Prime / operations · W00-I-O3, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Canonical integrated 1ceb91c, frontend 74c15fb, backend f7d4675.
-- Next: Verify the combined record as another isolated checkpoint before the supplemental handoff.
+- 2026-12-13T03:55:15Z · Eleven distinct syncs verified; supplemental crawl retained · Prime / operations · W00-I-O4, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Local 4638d97 and published 1f6c52f have the same tree; no new merge authorized.
+- Next: Publish only reviewed files to isolated checkpoint refs. Keep audit bundles and raw evidence private.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -79,3 +79,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Main and integration still match f3ab518. The checkpoint/w00-integrated branch is not the integration branch. No hosted preview or production transaction.
 9. W03 protection and private runtime durability remain separate requirements. Remote source evidence alone does not establish either.
 10. Preserve these references and restore from the verified canonical tip in any future clean worktree. Continue oldest checkpoint first.
+
+## W00-I-O4-operations · 2026-12-13T03:55:15Z · Eleven distinct syncs verified; supplemental crawl retained
+
+1. Rechecked git status, worktrees, reservations, read-only delivery ledger and immutable source. Last local Prime tree e770edf2c415370a2fbac283d53713623b3859f5.
+2. Require a clean expected checkpoint parent, public-content review, delivery approval, no deployment wiring and verified canonical commit and tree for every sync.
+3. Read-only surface audit against the 112-file hash-checked build. No project changes, cloud settings, credential changes, ref deletions or force pushes.
+4. After the latest delivery constraint, do not perform new merges. Preserve chronological canonical links across independent checkpoint refs.
+5. W00-I-WIP3 reached 1f6c52fe1c3d77f10803d3a2184aa0fd99e6ca6b at 03:42:04 UTC. W00-FE-WIP3 reached a1c7670a05c0500069e4c29de96324dc26acd742 at 03:46:37 UTC. Both matched remote and fetched local SHA; zero pending at this check.
+6. Unmodified surface-audit.mjs exited 1 on compiled output, 231/231 destinations visited; 229 flags, mostly existing local keys, not 229 broken pages. Server observed 25 missing media fetches for 15 distinct paths.
+7. Matched all 229 flags to raw records. Independent classifier rejected a synthetic unexpected write, dropped flag and different missing path. Crawl SHA 75a309c2786c5427df0275e02d06f77f9e8f8862755eb7671d42aec070a1a3f0.
+8. Temporary loopback server closed; original test output private and immutable. No off-host recovery guarantee. Restore the baseline bundle for reproduction.
+9. Storage presence in the shared browser cannot count independent writes. This crawl is supplemental, not a full test registry, semantic confirmation or field observation.
+10. Record crawl and regression comparisons in shared evidence. Check the next authorized candidate including public-content review before sync.

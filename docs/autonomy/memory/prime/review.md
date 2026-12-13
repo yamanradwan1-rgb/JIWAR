@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:39:49Z · First browser inventory verified, not a passing suite · Prime / review · W00-I-R3, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Worker 2 source 707863d; canonical 74c15fb. All first-run IDs reconciled.
-- Next: Preserve all first outcomes, then inspect process-isolated repeats, compiled-build comparison and responsive sample.
+- 2026-12-13T03:55:15Z · Targeted rechecks reproduced; original remains red · Prime / review · W00-I-R4, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Clean 4638d97; W00-FE-WIP3 canonical a1c7670 reviewed separately.
+- Next: Retain original failures. Reconcile supplemental browser matrix and the test-boundary review.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -61,3 +61,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep the original media requirement red. Test artifacts do not belong in public Git. No preview or deploy. Recreate the source from f3ab518 and use an independent build/output directory for any diagnostic.
 9. The historical photo references returned status 200 with an HTML payload, not WebP. A passing empty manifest check supplies no evidence of photo rights. A fixed bar in a full-page screenshot does not establish a live obstruction.
 10. Retain W00-I. Compare any repeated non-photo failures against the exact build with a separate single worker, then verify the static surface and browser matrix.
+
+## W00-I-R4-review · 2026-12-13T03:55:15Z · Targeted rechecks reproduced; original remains red
+
+1. Resumed W00-I after 1f6c52f. Re-read AGENTS, current project decisions, activity, role handoffs and first evidence. Checked all three worktree heads and role owners.
+2. Match the original IDs, input sources and runner settings. No changing thresholds or suppressing first-run failures. Worker 2 owns W00-FE; Prime reviews.
+3. No tracked source, runner or test edits. Used an external controller, fresh loopback port for surface cases and private evidence. Reviewed reporting changes at a1c7670.
+4. Keep tests blocked before launch separate from assertion failures. Use a static build comparison only for the single remaining non-photo timeout.
+5. Reconciled 270 distinct cases with discovery. Targeted repeats executed original 21 (10 passed, 10 photo failures, one timing failure) and remaining 12 (12 passed on alternate Chromium). My independent single-case built-output repeat passed in 25,535 ms against 30,000 ms.
+6. The same brand case previously exceeded the whole-test limit and then failed waiting for a heading. Passing in a different server configuration is not evidence of a single cause. Original image failures did not improve.
+7. Compared same identity 2be5f82513aeb59a5477-2fa8a3e75df754a81bd8 in all three reports. Static report fingerprint 3d1e58c360aa7380ebce81b941f0863742e19c654dbe38b64f54bf0adfd71ea6.
+8. Compiled input matched all 112 entries. Restore f3ab518 for any clean rerun, do not overwrite historical evidence. No preview or release.
+9. Pinned Chromium 159 still unavailable. This is not a pass on a supported device, a browser-stability claim or a new aggregate regression score.
+10. Keep W00-I assigned. Verify the surface report independently, then request review of the W00 evidence after remaining scope checks.
