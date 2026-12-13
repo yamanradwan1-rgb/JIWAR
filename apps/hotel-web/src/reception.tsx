@@ -1,12 +1,16 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, CalendarDays, DoorOpen, Link2, RefreshCw, Search } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import type { RoomCardViewV1 } from '../../../packages/contracts/src/room-card.ts';
+import { RoomCard } from './room-card.tsx';
+import { readRoomCard, type RoomCodeTransport } from './room-code.ts';
+import { ArrowRightLeft, CalendarDays, DoorOpen, Link2, QrCode, RefreshCw, Search } from 'lucide-react';
 import type {
   ReceptionChangeV1, ReceptionViewV1, RoomV1,
 } from '../../../packages/contracts/src/stays.ts';
 import { allowedChanges, parseUtcMinute, readReception, roomLabel, type ReceptionTransport } from './reception-api.ts';
 import './reception.css';
 
-type Props = { ar: boolean; send: ReceptionTransport; recheck: () => void; lockNavigation: (value: boolean) => void };
+type Props = { ar: boolean; send: ReceptionTransport; roomCode: RoomCodeTransport; recheck: () => void; lockNavigation: (value: boolean) => void };
 type Translate = (en: string, arabic: string) => string;
 type Snapshot = { label: string; room: RoomV1 | null; now: number };
 type Change = { source: Snapshot; command: ReceptionChangeV1; destination?: Snapshot };
@@ -113,11 +117,13 @@ function unchanged(change: Change, current: Snapshot, other?: Snapshot) {
 }
 
 /** Server-scoped desk. Keep displayed rooms and any retryable operation only inside the current session. */
-export function Reception({ ar, send, recheck, lockNavigation }: Props) {
+export function Reception({ ar, send, roomCode, recheck, lockNavigation }: Props) {
   const [screen, show] = useState<Screen>({ kind: 'lookup' });
   const [operation, select] = useState<Operation>();
   const [error, warn] = useState<Message>();
   const [preview, showLink] = useState(false);
+  const [card, showCard] = useState<RoomCardViewV1>();
+  const [printing, setPrinting] = useState(false);
   const [schedule, setSchedule] = useState(false);
   const [busy, setBusy] = useState(false);
   const present = useRef(true);
@@ -138,15 +144,15 @@ export function Reception({ ar, send, recheck, lockNavigation }: Props) {
   }, [lockNavigation, locked]);
   useLayoutEffect(() => {
     if (busy) return;
-    const selector = operation ? 'form input' : screen.kind === 'lookup' ? '[name=room]' : '[data-focus]';
+    const selector = card ? '[data-card]' : operation ? 'form input' : screen.kind === 'lookup' ? '[name=room]' : '[data-focus]';
     panel.current?.querySelector<HTMLElement>(selector)?.focus();
-  }, [screen, operation, busy]);
+  }, [screen, operation, busy, card]);
   useLayoutEffect(() => {
     if (!busy && error) panel.current?.querySelector<HTMLElement>('[role=alert]')?.focus();
   }, [busy, error]);
 
   function reset() {
-    warn(undefined); select(undefined); setSchedule(false); showLink(false);
+    warn(undefined); select(undefined); setSchedule(false); showLink(false); showCard(undefined); setPrinting(false);
   }
   function run(action: () => Promise<void>) {
     if (pending.current) return;
@@ -163,6 +169,23 @@ export function Reception({ ar, send, recheck, lockNavigation }: Props) {
     if (kind !== 'denied' && kind !== 'signed_out' && kind !== 'step_up') return false;
     reset(); show({ kind });
     return true;
+  }
+  function checkCard(current: RoomV1, print: boolean) {
+    run(async () => {
+      showLink(false); showCard(undefined); setPrinting(false);
+      const result = await readRoomCard(roomCode, current, window.location.origin);
+      if (!present.current) return;
+      const { kind } = result;
+      if (kind === 'signed_out' || kind === 'step_up' || kind === 'denied') {
+        lost({ kind });
+        return;
+      }
+      if (!print || kind !== 'card') return showCard(result);
+      // A fresh server check, not a previous preview or a browser flag, precedes every dialog.
+      flushSync(() => { showCard(result); setPrinting(true); });
+      try { window.print(); }
+      catch { setPrinting(false); showCard({ kind: 'unavailable' }); }
+    });
   }
   async function read(label: string): Promise<Snapshot | null> {
     const answer = await readReception(send, { kind: 'read', label });
@@ -301,16 +324,24 @@ export function Reception({ ar, send, recheck, lockNavigation }: Props) {
               }}>{title[kind]}</button>)}
         </div>
         <div className="jo-actions jr-tools">
-          {room && <button type="button" className={secondary} aria-expanded={preview} onClick={() => showLink(!preview)}>
+          {room && <button type="button" className={secondary} aria-expanded={preview} disabled={busy}
+            onClick={() => { showCard(undefined); setPrinting(false); showLink(!preview); }}>
             <Link2 size={16} aria-hidden/>{t('Preview room link', 'معاينة رابط الغرفة')}
           </button>}
-          <button type="button" className={secondary} onClick={() => lookup(data.label)}>
+          {room && <button type="button" className={secondary} aria-expanded={card?.kind === 'card'} disabled={busy}
+            onClick={() => card?.kind === 'card' ? reset() : checkCard(room, false)}>
+            <QrCode size={16} aria-hidden/>{card?.kind === 'card'
+              ? t('Close room card', 'إغلاق بطاقة الغرفة') : t('Preview room card', 'معاينة بطاقة الغرفة')}
+          </button>}
+          <button type="button" className={secondary} disabled={busy} onClick={() => lookup(data.label)}>
             <RefreshCw size={16} aria-hidden/>{t('Refresh room', 'تحديث الغرفة')}
           </button>
-          <button type="button" className={secondary} onClick={() => { reset(); show({ kind: 'lookup' }); }}>
+          <button type="button" className={secondary} disabled={busy} onClick={() => { reset(); show({ kind: 'lookup' }); }}>
             <DoorOpen size={16} aria-hidden/>{t('Find another room', 'البحث عن غرفة أخرى')}
           </button>
         </div>
+        {room && card && <RoomCard ar={ar} label={room.label} view={card} print={() => checkCard(room, true)}
+          printing={printing} setPrinting={setPrinting}/>}
         {preview && room && <div className="jr-link">
           <p>{t('This path identifies the room only. It does not activate guest access.',
             'هذا المسار يحدّد الغرفة فقط ولا يفعّل وصول النزيل.')}</p>

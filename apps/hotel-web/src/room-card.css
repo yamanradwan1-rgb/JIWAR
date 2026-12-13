@@ -1,0 +1,32 @@
+.jr-ticket {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-inline: auto;
+  inline-size: min(100%, 19rem);
+  background: #fff;
+  color: #101e2c;
+  text-align: center;
+  font-size: 13px;
+  padding: 16px;
+  border: 1px solid #d7d3ca;
+  border-radius: 10px;
+}
+.jr-ticket .jr-room { color: #775128; display: flex; align-items: center; gap: 6px; font-weight: 600; flex-wrap: wrap; justify-content: center; }
+.jr-ticket .jr-room bdi { font-size: 20px; overflow-wrap: anywhere; max-width: 100%; }
+.jr-ticket svg { direction: ltr; display: block; inline-size: min(100%, 244px); aspect-ratio: 1; }
+.jr-card { align-items: center; }
+.jr-card-copy { display: grid; justify-items: start; min-width: 0; gap: 14px; overflow-wrap: anywhere; }
+.jr-card-copy code { color: var(--muted); max-width: 100%; }
+.jr-print { display: none; }
+@media (min-width: 760px) {
+  .jr-card { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 24px; }
+}
+@media print {
+  body.jo-office > :not(.jr-print) { display: none !important; }
+  html, body.jo-office { min-height: 0; background: white; }
+  .jr-print { display: block; break-inside: avoid; padding-block: 4mm; }
+  .jr-ticket { inline-size: min(100%, 100mm); padding: 5mm; border-radius: 0; print-color-adjust: exact; }
+  .jr-ticket svg { inline-size: min(100%, 70mm); }
+}

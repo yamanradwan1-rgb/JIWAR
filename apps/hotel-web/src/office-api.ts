@@ -1,3 +1,4 @@
+import type { RoomCardRequestV1 } from '../../../packages/contracts/src/room-card.ts';
 import type { ReceptionCommandV1 } from '../../../packages/contracts/src/stays.ts';
 import type {
   PropertyCommandV1, PropertyProfileV1, PropertyViewV1,
@@ -78,7 +79,7 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
 export function createOfficeApi(send: Send = fetch) {
-  async function post(resource: 'session' | 'property' | 'reception', body: unknown): Promise<unknown> {
+  async function post(resource: 'session' | 'property' | 'reception' | 'room-code', body: unknown): Promise<unknown> {
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), 15_000);
     try {
@@ -99,6 +100,7 @@ export function createOfficeApi(send: Send = fetch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    roomCode: (input: RoomCardRequestV1) => post('room-code', input),
     reception: (command: ReceptionCommandV1) => post('reception', command),
     request: async (command: PropertyCommandV1) => result(command, await post('property', command)),
   };
