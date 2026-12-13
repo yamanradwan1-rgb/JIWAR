@@ -4,27 +4,62 @@ python3 -I -B tooling/provenance/gate.py /absolute/result /absolute/private-pin
 The pin comes from a separate trusted operator. It cannot attest to its own
 freshness, authenticate anyone or authorize publication. No network or writes.
 """
+import hashlib
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
 import json
+import os
 from pathlib import Path
 import re
-import runpy
+import stat
 import sys
 
 
-# Load only the other file in the operator-reviewed gate export. Isolated Python
-# does not add the script directory, a caller directory or PYTHONPATH.
-FILES = runpy.run_path(str(Path(__file__).resolve().with_name("artifacts.py")))
-Refused = FILES["Refused"]
-require = FILES["require"]
+# Update only with an independently reviewed change to the companion source.
+READER = "61167135645c1a9f72e0cf3fc25879eb062597681b45cc2c9da6d5ec8ea25232"
+
+
+class PinnedReader(SourceFileLoader):
+    """No package lookup or bytecode cache: compile exactly the bytes checked."""
+
+    def get_code(self, fullname):
+        flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK | os.O_NOFOLLOW
+        if not stat.S_ISREG(os.lstat(self.path).st_mode):
+            raise ImportError
+        with os.fdopen(os.open(self.path, flags), "rb") as stream:
+            node = os.fstat(stream.fileno())
+            if not stat.S_ISREG(node.st_mode) or node.st_nlink != 1:
+                raise ImportError
+            raw = stream.read(48 * 1024)
+        if len(raw) != node.st_size or hashlib.sha256(raw).hexdigest() != READER:
+            raise ImportError
+        return self.source_to_code(raw, self.path)
+
+
+def local_reader():
+    path = Path(__file__).resolve(strict=True).with_name("artifacts.py")
+    loader = PinnedReader("_provenance_reader", str(path))
+    module = module_from_spec(spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+try:
+    FILES = local_reader()
+except Exception:
+    sys.stdout.buffer.write(b'{"error":"UNAVAILABLE"}\n')
+    sys.exit(1)
+Refused = FILES.Refused
+require = FILES.require
 REVISION = "f3ab5182dfe1de64e681cf0b9f6ae8843041031f"
 BUILD = {
-    "artifact": FILES["ARTIFACT"],
+    "artifact": FILES.ARTIFACT,
     "checks": ["source", "lock", "offline-install", "typecheck", "lint", "build",
                "discovery", "artifact", "source-recheck"],
     "deploy": False,
     "e2e": "NOT_RUN",
     "files": 112,
-    "inventory": FILES["INVENTORY"],
+    "inventory": FILES.INVENTORY,
     "lock": "0e921a1cc0b67984f50c8a57f456da5cc3d4ea9a0b84388077ea5ab36a959d63",
     "outcome": "BUILT_ONLY",
     "profile": "w03-demo-build-v1",
@@ -61,7 +96,7 @@ def read_pin(raw):
 
 def verify_receipt(control, receipt):
     pin = read_pin(control)
-    require(FILES["sha"](receipt) == pin["receipt"], "RECEIPT")
+    require(FILES.sha(receipt) == pin["receipt"], "RECEIPT")
     # Never trust fields parsed from an author response. The operator pins
     # and the frozen profile determine the entire byte sequence independently.
     expected = canonical(dict(BUILD, run=pin["run"], runner=pin["runner"]))
@@ -72,8 +107,8 @@ def verify_receipt(control, receipt):
 
 def evaluate(args):
     require(len(args) == 2, "USAGE")
-    first = FILES["snapshot"](*args, verify_receipt)
-    second = FILES["snapshot"](*args, verify_receipt)
+    first = FILES.snapshot(*args, verify_receipt)
+    second = FILES.snapshot(*args, verify_receipt)
     require(first == second, "CHANGED")
     return second[0]
 

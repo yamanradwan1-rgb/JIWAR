@@ -14,6 +14,7 @@ import sys
 import time
 
 GATE = Path(__file__).resolve().with_name("gate.py")
+CASES = "cac91ad0261c9a4d940c1c2a17296a1ae33812db0e13d8113bf6bf0d253532ba"
 ARTIFACT = "94ee6c8880b4607bf5666f248b5c30f531ffec17b0ae32c283cc9738d88a2f59"
 INVENTORY = "bae847f41e58198afe5c305b3e40a9442e2053f03113b78bf4394b4df3e8010d"
 REVISION = "f3ab5182dfe1de64e681cf0b9f6ae8843041031f"
@@ -98,11 +99,11 @@ class Suite:
         self.pin.write_bytes(encode(self.operator))
         self.records = []
 
-    def check(self, name, error=None, *, args=None, generation=1, optimized=False):
+    def check(self, name, error=None, *, args=None, generation=1, optimized=False, gate=GATE):
         require(all(r["case"] != name for r in self.records))
         if args is None:
             args = [self.root, self.pin]
-        command = [sys.executable, "-I", "-B", *(["-O"] if optimized else []), str(GATE), *args]
+        command = [sys.executable, "-I", "-B", *(["-O"] if optimized else []), str(gate), *args]
         before = snapshot(self.home)
         start = time.monotonic_ns()
         proc = subprocess.run(command, cwd=self.out, capture_output=True, timeout=8,
@@ -256,24 +257,98 @@ class Suite:
             extra.unlink()
         self.check("restored-control")
 
+    def companion(self):
+        # Only copy the frozen sources. Never load code from a candidate result.
+        safe = self.home / "reviewed.py"
+        shutil.copyfile(GATE.with_name("artifacts.py"), safe)
+        for kind in ("control", "absent", "link", "hard", "changed"):
+            folder = self.home / kind
+            folder.mkdir()
+            gate = folder / "gate.py"
+            shutil.copyfile(GATE, gate)
+            helper = folder / "artifacts.py"
+            if kind == "control":
+                shutil.copyfile(safe, helper)
+            elif kind == "link":
+                helper.symlink_to(safe)
+            elif kind == "hard":
+                helper.hardlink_to(safe)
+            elif kind == "changed":
+                helper.write_bytes(safe.read_bytes() + b"\n")
+            expected = None if kind == "control" else "UNAVAILABLE"
+            self.check("reader-" + kind, expected, gate=gate, optimized=True)
+
+    def binding(self):
+        alias = self.out / "alias"
+        alias.symlink_to(self.home)
+        self.check("alias-ancestor-result", "PATH", args=[alias / "result", self.pin])
+        self.check("alias-ancestor-pin", "PATH", args=[self.root, alias / "operator.json"])
+        deep = self.root / "dist/images/showcase/dead-sea-coast.webp"
+        self.substitute(deep, "ARTIFACT", "deep", "alter")
+        original = deep.read_bytes()
+        manifest = self.root / "artifacts.sha256"
+        previous = manifest.read_bytes()
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        replacement = previous.replace(digest(original).encode(), digest(changed).encode())
+        require(replacement != previous)
+        try:
+            deep.write_bytes(changed)
+            manifest.write_bytes(replacement)
+            self.check("rewritten-manifest", "MANIFEST")
+            altered = dict(self.receipt, artifact=digest(replacement))
+            self.document("rewritten-manifest-receipt", "RECEIPT", receipt=encode(altered))
+        finally:
+            deep.write_bytes(original)
+            manifest.write_bytes(previous)
+        moved = deep.with_name("unexpected.webp")
+        require(not moved.exists())
+        deep.rename(moved)
+        try:
+            self.check("wrong-name-same-count", "ARTIFACT")
+        finally:
+            moved.rename(deep)
+        self.check("restored-graph")
+
+    def readonly(self):
+        paths = [self.pin, self.root, *self.root.rglob("*")]
+        try:
+            for item in paths:
+                item.chmod(0o500 if item.is_dir() else 0o400)
+            self.check("owner-read-only")
+        finally:
+            for item in paths:
+                item.chmod(0o700 if item.is_dir() else 0o600)
+
+
+def inventory(records):
+    return digest(encode([[r["case"], r["expected"]] for r in records]))
+
 
 def execute(baseline, out):
     require(baseline.is_absolute() and baseline.resolve(strict=True) == baseline)
     require(out.is_absolute() and out.resolve() == out and not out.is_relative_to(baseline))
-    require(out.parent.is_dir() and not stat.S_IMODE(out.parent.stat().st_mode) & 0o077)
+    require(out.parent.is_dir() and not (stat.S_IMODE(out.parent.stat().st_mode) & 0o077))
+    require(out.parent.stat().st_uid == os.geteuid())
+    require(not out.is_relative_to(GATE.parent))
     out.mkdir(mode=0o700)
     start = time.monotonic_ns()
     inputs = source()
     suite = Suite(baseline, out)
     suite.schema()
     suite.disk()
+    suite.binding()
+    suite.companion()
+    suite.readonly()
     failures = [row["case"] for row in suite.records if not row["matched"]]
-    summary = dict(cases=len(suite.records), failures=failures, first=next(iter(failures), None),
+    observed = inventory(suite.records)
+    complete = len(suite.records) == 140 and observed == CASES
+    summary = dict(cases=len(suite.records), inventory=observed, complete=complete,
+                   failures=failures, first=next(iter(failures), None),
                    ledger=digest((out / "checks.jsonl").read_bytes()), source=inputs,
                    unchanged=inputs == source(), elapsed_ns=time.monotonic_ns() - start)
     (out / "summary.json").write_bytes(encode(summary))
     print(encode(summary).decode(), end="")
-    return int(bool(failures) or not summary["unchanged"])
+    return int(bool(failures) or not complete or not summary["unchanged"])
 
 
 if __name__ == "__main__":
