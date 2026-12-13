@@ -8,6 +8,7 @@ from hashlib import sha256
 from itertools import count
 import json
 import os
+import shutil
 import subprocess
 
 PRIME, OWNER, REVIEWER = "prime", "worker-1", "worker-2"
@@ -500,6 +501,41 @@ def missing_candidate(t):
     check(not status["ok"] and not claim["ok"], "missing source still trusted")
 
 
+def missing_baseline(t, suffix, kind):
+    """Omit only one loose object from a duplicate of the disposable fixture."""
+    t.init(task(), task("B", REVIEWER, deps=["A"]))
+    approval = t.reviewed()
+    t.invoke(approval)
+    check(t.status()["ready"] == ["B"], "missing-baseline prerequisite")
+    oid = t.git("rev-parse", t.base + suffix)
+    check(t.git("cat-file", "-t", oid) == kind, "incorrect baseline object")
+    check(not any(p.is_symlink() for p in t.repo.rglob("*")), "unexpected fixture link")
+    preserved = t.folder / "intact"
+    t.repo.rename(preserved)
+    absent = preserved / ".git" / "objects" / oid[:2] / oid[2:]
+    before = bits(preserved)
+    expected = dict(before)
+    del expected[absent.relative_to(preserved)]  # Manifest only. Never change the original.
+
+    def omit(directory, names):
+        return [name for name in names if os.path.join(directory, name) == str(absent)]
+
+    shutil.copytree(preserved, t.repo, ignore=omit)
+    check(bits(preserved) == before and bits(t.repo) == expected, "not a single omission")
+    main = t.repo / ".git" / "refs" / "heads" / "main"
+    check(main.read_text().strip() == t.base and
+          t.git("cat-file", "-t", approval["sha"]) == "commit", "reference or candidate lost")
+    try:
+        t.git("cat-file", "-e", oid)
+    except subprocess.CalledProcessError:
+        pass  # The sole missing object is the selected baseline component.
+    else:
+        raise AssertionError("omitted object resolved")
+    status = t.invoke({"op": "status"}, None)
+    grant = t.invoke(t.claim("B", REVIEWER), None)
+    check(not status["ok"] and not grant["ok"], "incomplete baseline still trusted")
+
+
 def scenario(fn, label="", *args):
     def run(folder, report, transport, env):
         t = Trial(folder, report, transport, env)
@@ -519,3 +555,7 @@ CASES += [scenario(corruption, key, key) for key in ("missing", "altered", "chan
 CASES += [scenario(late_review), scenario(running), scenario(orphan), scenario(system_clock)]
 CASES += [scenario(held_writer), scenario(running, "expiry", True)]
 CASES += [scenario(missing_candidate)]
+CASES += [scenario(missing_baseline, label, suffix, kind) for label, suffix, kind in [
+    ("commit", "", "commit"), ("tree", "^{tree}", "tree"),
+    ("subtree", ":fixture", "tree"), ("blob", ":fixture/base.json", "blob"),
+]]
