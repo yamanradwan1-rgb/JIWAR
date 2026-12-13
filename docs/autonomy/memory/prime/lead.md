@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:52:14Z · Separate corrections after two review returns · Prime / lead · W02-L4, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Worker 1 W02-S corrections on checkpoint/w02-storage; Worker 2 W02-D-R on checkpoint/w02-recovery; Prime W02-P-06 corrections only.
-- Next: Freeze P-06, require a fresh storage author run, then separate desk and probe reviews without reassigning concurrent work.
+- 2026-12-13T06:02:59Z · Scheduling return and scoped retest · Prime / lead · W02-L5, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Only Prime edits tooling/acceptance/supervisor_order.py, desk and supervisor evidence and its two records. Runtime frozen. Worker 1 S-07/S-08 operations, Worker 2 S-R2 review.
+- Next: Hold publication of any closure. Require an exact EXPIRED result, preserved event order and real CLI negative before advancing.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -261,3 +261,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Preserve all first outcomes, do not start a second authority on stale state and never substitute publication for validation. The register is a proposal, not an approval system.
 9. No public preview, hosting, access policy or integration change, no additional agents or claims about cloud continuity.
 10. Next separate reviews: supervisor and recovery authoring by Worker 1 after releasing storage authorship; strengthened storage probes by Worker 2 after desk review. Maintain only one reservation per worker.
+
+## W02-L5-lead · 2026-12-13T06:02:59Z · Scheduling return and scoped retest
+
+1. Rechecked AGENTS, worktrees, scoped assignments, latest known inputs and independent D-R. P-06 b8ba573eaaa89732e0d1da1eef21f15711651079 matches e8e8c9b6d2c69b308224f1146c8b8ddea93313d4; ten-file digest unchanged. Unattended operation not in scope.
+2. Worker 1 froze the storage oracle at 1977b4fdfc3be6ca17b06bdff23cf37fe19d384d and began S-07 evidence on that and P-06. Worker 2 released D-R at bbdde8871408a3ffda1e0805854964b16be707fe, then took S-R2 review of the storage oracles only.
+3. The handoff register is accepted only for a single supervised operator on those exact bytes and subject to an external high-water mark, Git history verification, role size and manual isolation. No integration or approval authority.
+4. Prime repeated all 40 storage and 31 recovery groups separately. Worker 1 saw 39/40: a scheduling miss, not proof of either expiry admission or rejection. Events were verify:start A at 0, verify A at 0 then claim B at 60001. Only one unchanged isolated comparison was authorized; no automatic retry.
+5. Worker 2 confirmed that S-06 now rejects the previous five controls but an independent expired-verification projection still accepted three different wrong reasons for refusal. The affected storage oracle is not accepted.
+6. After reporting S-07, Worker 1 retains authorship of only storage_cases.py, storage_probes.py, the storage note and own operations record under S-08. Pre-open the competing command when feasible. No change to the runner timeout, no relaxation or retry-until-pass.
+7. Worker 2 may inspect this revision and repeat independent controls, but defers the full clean 40-group review to the next corrected submission. No other lane authorization. Prime will complement process races with a separate white-box order test, not replace them.
+8. Fresh order suite tests accepted before, refused at and after expiry, plus stale generation, using unchanged ledger functions, the real smoke child, and controlled operation order. Worker 1 independently reviews this with P-06 later. No production hooks or free command settings.
+9. At the role-size threshold stop opening further desk assignments and archive the author record with a linked immutable revision. Retain all distant and recent evidence without copying raw logs into Git.
+10. Keep the first outcome and every corrective iteration. Do not authorize integration, second authorities, hosting, new team members or public previews.

@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T05:54:57Z · Corrections exercised, independent gate open · Prime / operations · W02-P-06B, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Exact ten-file candidate P-06. Keep D-01 unchanged; policy-bound clients must recheck, not reuse past results.
-- Next: Review the frozen third-party probes on fresh exports before evaluating the supervised local gate.
+- 2026-12-13T06:06:05Z · Ordered supplement green; three contrasts red as intended · Prime / operations · W02-O-01B, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Seven test cases only; runtime, register and external worker probes unchanged on checkpoint/w02-supervisor.
+- Next: Request Worker 1 review against P-06 and O-01; do not conflate author, peer and ordered evidence.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -261,3 +261,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Rollback by retaining immutable D-01 and P-05. Recreate experimental state per version, never substitute a changed policy into a prior run.
 9. No change to actual authority or hosting. This is not cross-host recovery, a trusted clock, an unattended launch or a product measurement.
 10. Hand exact P-06 to both workers, record GitHub checkpoint, run corrected storage and existing recovery probes, and await separate reviews.
+
+## W02-O-01A-operations · 2026-12-13T06:02:59Z · Isolate the age boundary without changing the runtime
+
+1. Verified matching GitHub commit e8e8c9b6d2c69b308224f1146c8b8ddea93313d4 and immutable source; P-06, S-06 and D-R direct comparisons succeeded. Re-read the W02 handoff and NFR-09 constraints.
+2. Require no recorded success or timeout when the result reaches the ledger at or after expiry. Distinguish a slow observer from a late writer using ordered durable events; avoid changing any wall-clock test limit.
+3. Separate deterministic author test, evidence notes, lead and operations only on checkpoint/w02-supervisor, no changes to already frozen implementations or peer suites.
+4. Fresh isolated export: npm ci offline added 182 packages, typecheck, lint and build exited zero. Same 112 output hashes 94ee6c8880b4607bf5666f248b5c30f531ffec17b0ae32c283cc9738d88a2f59, 270 names in 16 files bae847f41e58198afe5c305b3e40a9442e2053f03113b78bf4394b4df3e8010d. Discovery only. The old red browser outcomes are not changed.
+5. Replayed storage 40/40 using S-06 in 226.071s; verified 940 entries dfaaf27ddbe7a84af273e758c843295317800170522e1344a98c745fd4e49577, 534 calls. External review caught a wrong-reason acceptance not covered by that green run. Keep both the original red and the competing complete run.
+6. Verified 31/31 recovery groups on P-06 in 303.801s, trace hashes plus 1,437 paired request/response channels, 130 refusals, 70 identical historical replays, 41 distinct proofs. Summary 8d27bcb3832b34165be7a24d4ddc52e2d4c5d3047968e1754b6b2396177630f4. No claim of independent review by the implementer.
+7. Checked review desk manifest 10409d08ebf225b99a71fa2df5dc79b5dc84ceb92a7e8e09a6046a064c0a3c2f and seven nested indexes, all 2,336 hashes plus 2 synthetic links. Earlier reviewer-script errors retained. Policy substitution across P-05 and P-06 refused in both directions.
+8. Restored a local seven-ref private bundle for main and the local and canonical P-06, S-06 and S-R1 references to a fresh bare repository. Full strict fsck and all paired trees matched: 941 objects, 6,356,664 bytes, SHA256 743e38484645bd8a5abd129a7a02aedf6a3c0461afd3278321f318bc3261f48c, no configured remote.
+9. Git restoration does not establish off-host retention. Newer review checkpoints remain separate. A desk status read alone cannot check a superseded task file or non-role artifact.
+10. Retain immutable P-06, add only an ordered white-box diagnostic and documentary clarifications, then switch to review when the ordered exercise and candidate are captured.
+
+## W02-O-01B-operations · 2026-12-13T06:06:05Z · Ordered supplement green; three contrasts red as intended
+
+1. Confirmed P-06 tree b3ae4a89e206669ca7276fb399d7f0cadbb2fe74 stayed unchanged in both runtime folders. New scope is the order test and documentation only. S-07 published at b8783bbfe38d31a6899e8538625459259736e3c0 with first failure intact.
+2. Exercise results before, at and after deadline, plus after reissue. Capture causal order and reject wrong reasons, double effects or any active evidence from a stale result.
+3. New tooling/acceptance/supervisor_order.py SHA256 8704a708aa2c903f6ef136c8e7bac3d3f1504edcee0778d3305c116f9033232d. Updated W02-supervisor and W02-desk with limits and external review. No live data or credentials.
+4. Directly compose the same admission functions, not a test switch in production. Always finish the child before advancing logical time and admission. This complements, never replaces, cross-process races.
+5. python3 -I -B tooling/acceptance/supervisor_order.py with fresh disposable path: 7/7 in 23.484s. Seven trace files record 117 CLI helper calls. Internal calls are not counted as CLI. Output SHA256 73a8120fc65651dcf040253cd8e63b367d327f5f63cf71df6906a5abb2caaed2.
+6. Ran each of three intentionally different private copies under -O. Off-by-one age, unrelated refusal and wrong stale code triggered exactly 2, 4 and 1 focused failures. No errors or waived failure. Original ten inputs and test rehashed unchanged.
+7. Rechecked 941 and 940 files for S-07 original 39/40 and isolated 40/40, plus seven supplemental private indexes. The manual restoration test and external heading pin are separate from the supervised desk. Two synthetic symlink targets were verified as such, not read as work files.
+8. Keep the previous immutable e8e8c9b6d2c69b308224f1146c8b8ddea93313d4 test environment and fresh synthetic ledgers. No mutation to reviewed branch code, policies or integration.
+9. S-08 oracle correction and independent P-06/O-01, S-08 and R-03 decisions outstanding. Do not use implementation author as sole evaluator. Availability and protected delegation remain unproven.
+10. Hand fixed order test and original P-06 to the separate reviewer after releasing their author role; continue the supervised recovery path.
