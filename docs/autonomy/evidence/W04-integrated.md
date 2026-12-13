@@ -21,3 +21,16 @@ Rollback: isolate the frontend branch, rebuild 213efdf9, and retain the failing 
 [Client 58ab6353](https://github.com/yamanradwan1-rgb/JIWAR/commit/58ab6353a3e47885731f02c9e8a8baf257a96fc9) from Worker 2, reviewed by Prime. The real API client and server intent handler were joined through JSON serialization with an isolated in-memory test store. A frozen two-towel command survived later edits; three simultaneous calls resulted in one send and one stored test request, all three saw unknown on an interrupted reply. Explicit retry returned the original 250 minor units despite a changed offer. Reauthorization after revocation denied the next call. Five malformed receipts (version, amount, currency, quantity, additional field) were not accepted. Independent script SHA-256 56f7c6dfdbd57acc542a75c37e13e0f0b06719d3a004368f7d0d971d8a0ee7ec.
 
 Prime verified clean offline install, 27 contract tests, 34 guard tests, root typecheck, lint and build on the integrated candidate. All 112 output files matched the frontend manifest above and the same 277 test locations were discovered byte-for-byte. No replay of the same 277 cases is asserted: the client is not wired into the legacy demonstration. A real HTTP transport, identity, audited persistence and cross-property operational browser journey are still required. The separate [FE CI run](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49111913765) on f2f213d5 also passed its configured scope.
+
+## G2-W04-ROUTES · independent measurements · 2026-12-13 UTC
+
+Worker 2 verified the 112-file manifests for 1d6ab0d and the 2ee9ebb build, also unchanged by the new client. Chromium 158, private local production artifact interception, 390×844 touch and 1440×900 desktop, three fresh contexts per route, two revisions: 48 runs plus two 320×640 controls. Direct EN navigation then actual Arabic switch. No page errors or horizontal overflow. Script + CSS response body bytes and gzip level 9 estimate, **not** network transfer or field timings:
+
+| Route | Before, B / gzip | After, B / gzip | After FCP medians, touch / desktop (ms) |
+|---|---:|---:|---:|
+| / | 495652 / 154446 | 496216 / 154649 | 92 / 92 |
+| /guest/services | 700464 / 208113 | 701028 / 208309 | 72 / 132 |
+| /guest/services/extra-towels | 700464 / 208113 | 701028 / 208309 | 96 / 104 |
+| /hotel | 750272 / 222058 | 750836 / 222254 | 100 / 96 |
+
+All 43 reconstructed chunks matched emitted bytes. No server, domain, database or new client modules in the demo. Existing demo stores still load. No new JS or CSS on language switch. Three known photo misses on each of home and services, none on the other two routes. Existing 320-wide English city label breaks mid-word; Arabic on one line. Keep this issue separate from the reload fix. Private result digest 7ec64106cc107f2d863bfd4a03d0ec65febc07072a23c984593e0217b4ef8ecd.

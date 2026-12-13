@@ -282,3 +282,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 - Canonical f2f213d5 passed hosted CI. [Review and first outcomes](../../evidence/W04-integrated.md): isolated scrollbar 12/12, separate from 255/277. Client 58ab6353 verified 27/27 contracts, 34/34 guard and byte-identical frontend build. No store in the demo.
 - Isolated database branch 454480f4 off 213efdf9: lock ad422929, 15 additive MIT/ISC entries, no existing dependency changed. Synthetic 17.12 on loopback. First two suites passed, then EPIPE acknowledgement and malformed Unicode scope controls failed. Corrected; 4/4 passed, root typecheck, lint, build and scoped contract/guard passed. Dist matches 1d6ab0d before locale. No owner data. Worker 2 review pending; Worker 1 owns 002 and store; Prime next checks upgrades. No accepted database deployment or auth.
+
+### G2-W05-DB-R / G2-W04-ROUTES · 2026-12-13 13:01 UTC
+
+- [51ac6ad4 CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49112278877) passed on the typed client. Worker 2 returned [the route comparison](../../evidence/W04-integrated.md) and approved [the bootstrap](../../evidence/W05-database.md) in its isolated scope. 51ac6ad4 rollback; 454480f4 incoming, no overlaps. Clean combined export 27/27 contract, 34/34 boundary, 4/4 database, lint, types, build. The four other independent DB cases are not part of the repository count.
+- Next: review Worker 1's separate 002 and application adapter against a genuine prior schema and a restored database. Worker 2 separately exercises browser client and actual database, synthetic identity only. No identity, W05 release or UI acceptance inferred.
