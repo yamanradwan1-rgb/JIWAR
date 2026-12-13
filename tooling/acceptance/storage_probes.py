@@ -3,6 +3,7 @@
 Python 3.12+ on Linux: python3 -I -B tooling/acceptance/storage_probes.py
   {--volume-only | /absolute/reviewed/supervisor/cli.py} /absolute/new/run
 The first mode measures this filesystem only. Never supply an unreviewed CLI.
+Use --guards-only without a destination for synthetic oracle checks (no subject).
 """
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Lock
@@ -363,12 +364,29 @@ class Channel:
                   "evidence bytes or digest mismatch")
         return reply
 
+    @staticmethod
+    def denied_as(reply, expected):
+        check(reply.get("ok") is False and reply.get("error") == expected and
+              "lease" not in reply and "receipt" not in reply,
+              "inconclusive: expected " + expected + " denial")
+
+    @staticmethod
+    def race_outcome(op, reply):
+        # A lock timeout, actor error or other unrelated refusal is not a race win.
+        expected = {"claim": "CONFLICT", "review": "STALE_LEASE", "restore": "EXISTS"}
+        check(op in expected, "unclassified race")
+        if reply.get("ok") is not True:
+            Channel.denied_as(reply, expected[op])
+
     def race(self, requests, targets=None):
         gate = Barrier(len(requests))
         with ThreadPoolExecutor(max_workers=gate.parties) as pool:
             actions = [pool.submit(self.invoke, req, None, gate=gate, target=dst)
                        for req, dst in zip(requests, targets or [None] * gate.parties, strict=True)]
-            return [action.result(timeout=LIMIT + 5) for action in actions]
+            replies = [action.result(timeout=LIMIT + 5) for action in actions]
+        for request, reply in zip(requests, replies, strict=True):
+            self.race_outcome(request["op"], reply)
+        return replies
 
 
 def stop_worker():
@@ -388,6 +406,45 @@ def inputs(target):
     if target:
         names.extend(sorted(target.parent.glob("*.py")))
     return {f.name: digest(f.read_bytes()) for f in names}
+
+
+def oracle_checks(cases):
+    """Exercise helpers without modifying a ledger or inflating the real case count."""
+    append, approval = cases["expect_append"], cases["expect_approval"]
+    first = dict(seq=1, op="init", digest="1" * 64)
+    event = dict(seq=2, op="review", actor="worker-2", task="A", epoch="sample")
+    req = dict(event, sha="2" * 40, evidence="3" * 64)
+    receipt = dict(ok=True, state="DONE", sha=req["sha"], evidence=req["evidence"])
+    row = dict(state="DONE", decision="approve", checkpoint=req["sha"], tested=req["sha"],
+               evidence=req["evidence"], reviewer="worker-2", owner="worker-1", generation=2,
+               lease=None)
+    prefix = [first]
+    good = [(append, (prefix, [first, event], [req])), (approval, (req, receipt, row, 2))]
+    bad = [(append, (prefix, view, [req])) for view in (
+        prefix, [first, event, dict(event, seq=3)], [dict(first, digest="changed"), event],
+        [first, dict(event, actor="worker-1")], [first, dict(event, task="B")],
+        [first, dict(event, op="claim")], [first, dict(event, seq=3)],
+        [first, dict(event, epoch="old")])]
+    for field in ("tested", "checkpoint", "evidence", "generation", "decision", "lease", "reviewer"):
+        bad.append((approval, (req, receipt, dict(row, **{field: "changed"}), 2)))
+    for field in ("sha", "evidence", "state"):
+        bad.append((approval, (req, dict(receipt, **{field: "changed"}), row, 2)))
+    for op, error in (("claim", "CONFLICT"), ("review", "STALE_LEASE"), ("restore", "EXISTS")):
+        good.append((Channel.race_outcome, (op, dict(ok=False, error=error))))
+        for wrong in ("BUSY", "ACTOR", "STORAGE"):
+            bad.append((Channel.race_outcome, (op, dict(ok=False, error=wrong))))
+    for error in ("BUSY", "REQUEST_CONFLICT"):
+        good.append((Channel.denied_as, (dict(ok=False, error=error), error)))
+        bad.append((Channel.denied_as, (dict(ok=False, error="ACTOR"), error)))
+    for fn, args in good:
+        fn(*args)
+    for fn, args in bad:
+        try:
+            fn(*args)
+        except AssertionError:
+            continue
+        raise AssertionError("oracle accepted a negative control: " + fn.__name__)
+    return {"positive": len(good), "rejected": len(bad)}
 
 
 def main(target, directory):
@@ -413,6 +470,7 @@ def main(target, directory):
     results = [case_result(root, volume)]
     if cli:
         scenario = runpy.run_path(str(CASES))
+        report["oracle_checks"] = oracle_checks(scenario)
         for fn in scenario["CASES"]:
             results.append(case_result(root, fn, cli, environment(root)))
     report.update(results=results, ms=elapsed(start), resources=resources(),
@@ -428,6 +486,9 @@ def main(target, directory):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--guards-only"]:
+        send(oracle_checks(runpy.run_path(str(CASES))))
+        raise SystemExit(0)
     if len(sys.argv) == 4 and sys.argv[1] == "_worker_stop":
         stop_worker()
     if len(sys.argv) != 3:

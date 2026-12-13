@@ -160,6 +160,16 @@ def dag(t):
     check(t.snapshot()["state"] == "DONE", "not done")
 
 
+def expect_append(before, after, requests):
+    """Every distinct winner adds its own event, with the complete prefix intact."""
+    keys = ("op", "task", "actor", "epoch")
+    expected = {tuple(r[k] for k in keys) for r in requests}
+    delta = after[len(before):]
+    check(after[:len(before)] == before and len(delta) == len(expected), "event prefix or count")
+    check({tuple(e[k] for k in keys) for e in delta} == expected and
+          all(e["seq"] == i for i, e in enumerate(delta, len(before) + 1)), "event identity")
+
+
 def race_claims(t, flavor):
     a, b, parallel = task(), task("B", REVIEWER), False
     if flavor == "same-owner":
@@ -180,14 +190,14 @@ def race_claims(t, flavor):
     winners = [(r, a) for r, a in zip(batch, results) if a["ok"]]
     check(len(winners) == (3 if flavor == "replay" else 2 if parallel else 1), "race winners")
     events = t.history()
-    new = events[len(initial):]
-    check(events[:len(initial)] == initial and len(new) == (2 if parallel else 1) and
-          all(x["op"] == "claim" for x in new), "race claim count")
+    expect_append(initial, events, [req for req, _ in winners])
+    check(len(events) - len(initial) == (2 if parallel else 1), "race claim count")
     for req, reply in winners:
         check(t.invoke(req) == reply and t.snapshot(req["task"])["lease"] == reply["lease"],
               "historical duplicate")
     req = winners[0][0]
-    t.invoke(dict(req, now_ms=1), False)
+    conflict = t.invoke(dict(req, now_ms=1), False)
+    t.transport.denied_as(conflict, "REQUEST_CONFLICT")
     check(t.history() == events, "receipt replay mutated history")
 
 
@@ -394,28 +404,41 @@ def transfer(t):
     t.invoke(restore, False, target=t.folder / "repeated")
 
 
+def expect_approval(request, receipt, task_row, generation):
+    sha, proof = request["sha"], request["evidence"]
+    check(receipt["ok"] is True and receipt["state"] == "DONE" and
+          receipt["sha"] == sha and receipt["evidence"] == proof, "wrong approval receipt")
+    check(task_row["state"] == "DONE" and task_row["decision"] == "approve" and
+          task_row["checkpoint"] == task_row["tested"] == sha and task_row["evidence"] == proof
+          and task_row["owner"] == OWNER and task_row["reviewer"] == REVIEWER and
+          task_row["lease"] is None and task_row["generation"] == generation, "wrong DONE target")
+
+
 def late_review(t):
     """A new owner-generation tests the same object; its predecessor cannot authorize it."""
     t.init(task())
     old = t.reviewed()
-    t.invoke(dict(old, now_ms=60_000), False)
+    t.transport.denied_as(t.invoke(dict(old, now_ms=60_000), False), "EXPIRED")
     t.invoke(t.command_for(old, "reconcile", PRIME, observed="isolated", now_ms=60_000))
     fresh = t.invoke(t.claim())
     t.invoke(t.command_for(fresh, "checkpoint", sha=old["sha"]))
     result = t.invoke(t.command_for(fresh, "verify", sha=old["sha"]))
-    t.invoke(dict(old, request="late-approval"), False)
+    check(result["outcome"] == "PASS" and result["evidence"] != old["evidence"], "old proof")
+    t.transport.denied_as(t.invoke(dict(old, request="late-approval"), False), "STALE_LEASE")
     check(t.snapshot()["state"] == "REVIEW", "stale reviewer released task")
     current = t.command_for(fresh, "review", REVIEWER, sha=old["sha"], decision="approve",
                             evidence=result["evidence"])
     before = t.history()
     pair = [current, dict(current, request="second-approval")]
     replies = t.race(pair)
-    check(sum(o["ok"] for o in replies) == 1, "duplicate approval")
-    history = t.history()
-    check(len(history) > len(before) and t.snapshot()["state"] == "DONE", "lost approval")
-    for req, reply in zip(pair, replies):
-        if reply["ok"]:
-            check(t.invoke(req) == reply and t.history() == history, "approval not idempotent")
+    winners = [(q, r) for q, r in zip(pair, replies, strict=True) if r["ok"]]
+    check(len(winners) == 1 and not any(e["op"] == "review" for e in before), "duplicate approval")
+    winner, reply = winners[0]
+    history, done = t.history(), t.snapshot()
+    expect_append(before, history, [winner])
+    expect_approval(winner, reply, done, fresh["generation"])
+    check(t.invoke(winner) == reply and t.history() == history and t.snapshot() == done,
+          "approval not idempotent")
 
 
 def running(t, expiry=False):
@@ -475,10 +498,14 @@ def held_writer(t):
     t.init(task())
     before, claim = t.history(), t.claim()
     with t.transport.writer_lock():
-        t.invoke(claim, False)
-    check(t.history() == before, "partial claim under contention")
-    t.invoke(claim)
-    check(len(t.history()) == len(before) + 1, "incorrect retry after external lock")
+        t.transport.denied_as(t.invoke(claim, False), "BUSY")
+    check(t.history() == before and t.snapshot()["state"] == "READY", "partial claim")
+    grant = t.invoke(claim)
+    expect_append(before, t.history(), [claim])
+    row = t.snapshot()
+    check(row["state"] == "CLAIMED" and row["owner"] == OWNER and
+          row["generation"] == grant["generation"] == 1 and
+          row["lease"] == grant["lease"] and row["lease"], "wrong claim after release")
 
 
 def missing_candidate(t):
