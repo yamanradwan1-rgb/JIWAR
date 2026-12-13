@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:14:07Z · W00 inventory verified; W01 handoff queued · Prime / lead · W00-I-L5, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · S02 decision recorded. W00-I, W00-I-R and W00-I-S-R closing, independent branches preserved.
-- Next: After verified transfer, reserve W01-P, W01-BE and W01-FE on separate branches.
+- 2026-12-13T04:19:13Z · All three W01 planning lanes acknowledged · Prime / lead · W01-P-02, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · W01-P at 3b0f7c6; Worker 1 from 619efa1; Worker 2 from b484f4d.
+- Next: Verify WIP transfer. Continue remaining studies without granting implementation approval.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -105,3 +105,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Resume from the published per-lane checkpoints, use a private verification export when needed, and never change or overwrite ongoing parallel work.
 9. Remaining limits include private durability, authority separation, CI protection, database concurrency, optional activation, photographic rights and approved user trials. No owner decision is needed for reversible planning.
 10. On verified W00 handoff open W01 with an explicit versioned acceptance map and scoped studies, not a fresh team. No product implementation until applicable dependencies pass.
+
+## W01-P-01-lead · 2026-12-13T04:16:59Z · W01 accepted after verified W00 transfer
+
+1. Read AGENTS, current decisions and inventory sign-off, W00 status, original study ownership, acceptance and verification policies, role handoffs and the two independent review records. Preserved separate branches and both reviewers.
+2. Require a traceable plan for each of 28 FRs, eight PRD quality dimensions and four operating constraints, scope switches, measured evidence targets and direct source verification. No product acceptance is implied.
+3. Prime owns shared status and study index, acceptance v1, own role files, S01, S03, S05, S08, S18, S20, S22, S23 and new S24. The reviewed S02 remains the W00 decision.
+4. W01-BE uses the protocol’s nine backend studies, Worker 2 review. W01-FE covers five experience studies, Prime review. Worker 1 reviews Prime separately. No new agents, merges or product edits.
+5. W00-I-05 published and fetched 3b0f7c619a0a49b36e255917a09324a16dcb7c35 at 04:15:21 UTC; matching tree 7fbb9fcbf3586fa98d390ad2a77aad6f607d6d08. Verified clean original and exact source diff. Switched this lane to a new branch from that canonical commit.
+6. Private planning drafts are not an approval. Preserve missing rights, staffing and pilot choices. Do not choose transport, implement settlement, commission a provider or size production from the current machine.
+7. Re-read both DOCX originals in document order: 269 nonempty paragraphs or table rows per language, 22 sections, 10 tables, 109 rows, 28 FRs, eight quality bullets, 13 operational and eight commercial measures each.
+8. Preserve all W00 snapshots and begin each W01 lane from its own canonical published tip. For any missing prerequisite, keep the associated planning item open instead of accepting a fallback.
+9. Missing authorization for operational settings, third-party services and deployment is outside the technical planning gate. Actual device, capacity and multi-client storage tests remain pending.
+10. Build the scoped public contracts and run the standalone validator with and without Python optimizations. Require independent checks for source drift, profile errors and missing negative or recovery criteria.
+
+## W01-P-02-lead · 2026-12-13T04:19:13Z · All three W01 planning lanes acknowledged
+
+1. Worker 1 confirmed checkpoint/w01-backend and Worker 2 confirmed checkpoint/w01-frontend from the respective verified W00 branches. Prime owns checkpoint/w01-prime.
+2. Ensure exact document and study coverage, retain all W00 failures as historical, and expose planned references to both independent lanes without editing another author’s files.
+3. Updated shared status and study index for the W01 plan. Provided the two lanes stable FR, NFR, TWL, DIN, JRN, OP and BIZ references. No feature activation.
+4. Add-on profiles exist only as evaluation plans. The base hotel, including internal administration from a separate authority, must operate without either optional domain. No live connector, payment, room posting or publication.
+5. Reviewed both original documents and re-ran structural checks with all 28 functional and 12 cross-cutting cards, 41 scenarios and 21 measurement definitions. Staged verification found no runtime, test, lock or build configuration differences.
+6. Application functionality remains unverified and the original browser outcome remains red. W01-P is not finished. S02 is the sole completed inventory decision at intake.
+7. Worker 1 reviews this lane only after its own handoff. Neither the checksum check nor the writer’s automated validator counts as independent approval.
+8. Checkpoint is a separately recoverable draft; revert only the document changes if scope needs correction. Preserve predecessors and private evidence.
+9. Private storage lifetime, branch protection, preview authority and service implementation are independent gates. No account-wide settings or deployment changes requested or made.
+10. Publish the reviewed draft, then complete the other eight owned cards. Continue the two specialist lanes in parallel.

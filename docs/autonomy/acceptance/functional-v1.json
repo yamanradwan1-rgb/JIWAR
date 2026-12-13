@@ -1,0 +1,1311 @@
+[
+  {
+    "id": "FR-01",
+    "original": {
+      "label": {
+        "en": "Stay-linked access — Core",
+        "ar": "وصول مرتبط بالإقامة — أساسي"
+      },
+      "criterion": {
+        "en": "Guests can access only their property and stay-authorized services; ineligible transactions are rejected",
+        "ar": "يستطيع النزيل الوصول لمنشأته وخدمات إقامته فقط؛ ترفض العمليات غير المؤهلة"
+      }
+    },
+    "source": [
+      "14:FR-01",
+      "6.1",
+      "7",
+      "16"
+    ],
+    "scope": "core",
+    "waves": [
+      "W09",
+      "W10"
+    ],
+    "requires": [
+      "W06",
+      "W07",
+      "W08"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S09",
+      "S16"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Authorized activation",
+      "hotel identity and stay window",
+      "welcome and approved navigation"
+    ],
+    "cases": {
+      "allow": "Activate a current synthetic stay with the hotel-approved proof. The guest sees only property A and its eligible services, without a conventional guest account.",
+      "deny": "Room or QR alone, wrong property, early arrival, checked-out and revoked sessions yield no service submission or other stay details.",
+      "concurrent": "Close or transfer the stay while the guest reviews. Check validity again in the write transaction; no post-closure command is accepted.",
+      "recover": "Reload an old activation and restart the API. Re-fetch the authoritative scope, never promote a fixture or use a stale grant."
+    },
+    "observe": "Session-to-stay link and version, exact effective interval, guest page projection, refusal outcome and zero rejected business writes."
+  },
+  {
+    "id": "FR-02",
+    "original": {
+      "label": {
+        "en": "Stay isolation — Core",
+        "ar": "عزل الإقامات — أساسي"
+      },
+      "criterion": {
+        "en": "A subsequent guest in the same room cannot see the previous guest's requests",
+        "ar": "لا تظهر طلبات نزيل سابق للنزيل التالي في الغرفة"
+      }
+    },
+    "source": [
+      "14:FR-02",
+      "6.1",
+      "6.4",
+      "15"
+    ],
+    "scope": "core",
+    "waves": [
+      "W09"
+    ],
+    "requires": [
+      "W07",
+      "W08"
+    ],
+    "studies": [
+      "S06",
+      "S08",
+      "S09"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Room reuse",
+      "transfer",
+      "history, drafts and notification scope"
+    ],
+    "cases": {
+      "allow": "Stay B checks into the same room after A leaves. B receives an empty personal timeline and can request independently.",
+      "deny": "Deny retrieval of A’s receipts or drafts through B’s activity, search, detail, download and event paths. An old device must not see B.",
+      "concurrent": "Race A’s delayed submit and B’s activation. Serial order may vary, but a prior record can never be attached to B.",
+      "recover": "Reconnect each old browser and redeliver an old event after restart. Clear ineligible pending data and re-scope all reads before rendering."
+    },
+    "observe": "Distinct stay IDs and transfer history, request ownership, separate browser views, export scope and scoped event recipients."
+  },
+  {
+    "id": "FR-03",
+    "original": {
+      "label": {
+        "en": "Service catalog — Core",
+        "ar": "كتالوج الخدمات — أساسي"
+      },
+      "criterion": {
+        "en": "Correct options are shown according to availability, pricing, and operating hours",
+        "ar": "تظهر الخيارات الصحيحة وفق التوفر والسعر وساعات العمل"
+      }
+    },
+    "source": [
+      "14:FR-03",
+      "6.2",
+      "7"
+    ],
+    "scope": "core",
+    "waves": [
+      "W11"
+    ],
+    "requires": [
+      "W09",
+      "W10"
+    ],
+    "studies": [
+      "S09",
+      "S10",
+      "S15"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Categories, search and descriptions",
+      "housekeeping, amenities, maintenance and reception",
+      "complimentary, priced and unavailable states"
+    ],
+    "cases": {
+      "allow": "Show the current category, localized price or free label, operating hours and actual responsible department. Allow an eligible choice.",
+      "deny": "An unavailable or closed service cannot be ordered even by direct navigation. Offer the approved reception fallback.",
+      "concurrent": "Change price, hours or service availability between list and review. Inform the guest and require review again, without an order.",
+      "recover": "After a stale cache or a property-day boundary, refresh the catalog. If offline, show an explicit unavailable decision, never a valid-looking receipt."
+    },
+    "observe": "Effective catalog revision, property-local boundary inputs, review UI in both languages and no request on rejected paths."
+  },
+  {
+    "id": "FR-04",
+    "original": {
+      "label": {
+        "en": "Request submission — Core",
+        "ar": "إرسال الطلب — أساسي"
+      },
+      "criterion": {
+        "en": "A single request is created with a reference, quantity, note, and correct department",
+        "ar": "ينشأ طلب واحد بمرجع وكمية وملاحظة والقسم الصحيح"
+      }
+    },
+    "source": [
+      "14:FR-04",
+      "6.2",
+      "7",
+      "13.A"
+    ],
+    "scope": "core",
+    "waves": [
+      "W12"
+    ],
+    "requires": [
+      "W09",
+      "W11"
+    ],
+    "studies": [
+      "S06",
+      "S09",
+      "S10",
+      "S24"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Review and edit",
+      "quantity and bilingual note",
+      "one server receipt",
+      "correct routing"
+    ],
+    "cases": {
+      "allow": "An active guest submits two extra towels with an Arabic note. Return one durable reference and a housekeeping queue item; do not require reception mediation.",
+      "deny": "Invalid quantity, unknown service, expired stay, changed submission under the same key or no route must not create a second or partial request.",
+      "concurrent": "Submit concurrent copies and repeat the same draft under a different key. The same operation produces one receipt, one first transition and one logical event.",
+      "recover": "Interrupt the response after commit, restart the API and retry from a new authorized session for the same guest. Return the original reference; a pre-commit fault leaves nothing."
+    },
+    "observe": "One request, validated note and quantity, department and guest ownership, first audit event, deduplication record and outbox, exercised in separate guest and staff contexts."
+  },
+  {
+    "id": "FR-05",
+    "original": {
+      "label": {
+        "en": "Request management — Core",
+        "ar": "إدارة الطلبات — أساسي"
+      },
+      "criterion": {
+        "en": "Authorized staff can search, assign, and update the status of requests",
+        "ar": "يستطيع الموظف المخول البحث والتعيين وتحديث الحالة"
+      }
+    },
+    "source": [
+      "14:FR-05",
+      "7",
+      "13.A"
+    ],
+    "scope": "core",
+    "waves": [
+      "W12"
+    ],
+    "requires": [
+      "W08",
+      "W11"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S10"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Department queue, search and filters",
+      "acceptance and assignment",
+      "reassignment, escalation and exception paths"
+    ],
+    "cases": {
+      "allow": "Authorized staff locate the request, accept it, assign an on-duty colleague, progress and complete it. Show the queue effect in each view.",
+      "deny": "Wrong department, revoked membership, illegal transition or silent re-open of a terminal request changes no business state.",
+      "concurrent": "Two staff assign the same version to different people. Exactly one succeeds. The other sees a conflict and the current assignee, with no second assignment event.",
+      "recover": "Repeat after a lost reply and refresh filters. Preserve assignment history; retry documented cancellation, rejection and issue transitions only when permitted."
+    },
+    "observe": "Versioned request, actor, previous and next assignee, change reason, scoped search results and independent activity timeline."
+  },
+  {
+    "id": "FR-06",
+    "original": {
+      "label": {
+        "en": "Guest activity updates — Core",
+        "ar": "تحديث نشاط النزيل — أساسي"
+      },
+      "criterion": {
+        "en": "Status history matches the actual authorized order status",
+        "ar": "يتطابق سجل الحالة مع واقع الطلب المصرح به"
+      }
+    },
+    "source": [
+      "14:FR-06",
+      "6.4",
+      "7",
+      "9.4",
+      "13.A"
+    ],
+    "scope": "core",
+    "waves": [
+      "W13"
+    ],
+    "requires": [
+      "W12"
+    ],
+    "studies": [
+      "S10",
+      "S11",
+      "S12"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Unified activity",
+      "reference, state and timeline",
+      "provider-specific responsibility"
+    ],
+    "cases": {
+      "allow": "Track an accepted and then completed service. Dining, gift and voucher projections appear only once their own modules and records are eligible.",
+      "deny": "No other stay’s activity or unauthorized details. Do not imply that an optional provider is a hotel department.",
+      "concurrent": "Receive an older event after a newer one and repeat a delivery. Never regress the view or duplicate a timeline row.",
+      "recover": "Reconnect after losing one change; reconcile against the authorized source and clear obsolete local pending indicators."
+    },
+    "observe": "Match event IDs, reference, order version and current state between server, staff and guest. Measure commit-to-render delay separately from transport delivery."
+  },
+  {
+    "id": "FR-07",
+    "original": {
+      "label": {
+        "en": "Room and QR management — Core",
+        "ar": "إدارة الغرف وQR — أساسي"
+      },
+      "criterion": {
+        "en": "The hotel can configure access and invalidate the stay context",
+        "ar": "يستطيع الفندق تهيئة الوصول وإنهاء صلاحية سياق الإقامة"
+      }
+    },
+    "source": [
+      "14:FR-07",
+      "6.1",
+      "7",
+      "16"
+    ],
+    "scope": "core",
+    "waves": [
+      "W09"
+    ],
+    "requires": [
+      "W06",
+      "W07",
+      "W08"
+    ],
+    "studies": [
+      "S07",
+      "S09",
+      "S16"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Room condition and lifecycle",
+      "QR generation, preview, print and rotation",
+      "manual arrival, transfer and departure"
+    ],
+    "cases": {
+      "allow": "Authorized reception activates a synthetic stay, previews the room link, records a transfer and closes the stay with an auditable change.",
+      "deny": "A revoked link or a duplicate room reference in another property cannot reactivate a closed stay. No personal proof value printed in a shared code.",
+      "concurrent": "Race rotation with a scan and process an old arrival after departure. Apply the authoritative version; reject stale grants without opening the stay.",
+      "recover": "Replay a duplicate or missing manual/fake PMS update after restart. Resolve ambiguous state via authorized reconciliation, not last-write-wins."
+    },
+    "observe": "Room assignment intervals, redacted QR version, revoked context, actor and manual/fake source records. No real provider or room charge."
+  },
+  {
+    "id": "FR-08",
+    "original": {
+      "label": {
+        "en": "Staff and departments — Core",
+        "ar": "الفريق والأقسام — أساسي"
+      },
+      "criterion": {
+        "en": "Staff responsibilities are limited to their property, role, and department",
+        "ar": "تنحصر مهام الموظف ضمن منشأته ودوره وقسمه"
+      }
+    },
+    "source": [
+      "14:FR-08",
+      "4",
+      "7",
+      "15"
+    ],
+    "scope": "core",
+    "waves": [
+      "W06",
+      "W07",
+      "W08"
+    ],
+    "requires": [
+      "W05"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S10"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Staff membership",
+      "role and property",
+      "department, shift and delegated responsibility"
+    ],
+    "cases": {
+      "allow": "Separate reception, housekeeping, F&B, maintenance, marketing and manager permissions. An authorized member sees the correct department queue for the active assignment.",
+      "deny": "No cross-property or wrong-department changes through listing, editing, export, notification or a background job; high-impact admin operations require additional verification.",
+      "concurrent": "Remove a role during an open session. New actions and deliveries must use the latest rights, including queued work and a reused database connection.",
+      "recover": "After restart or reconnect, reject a stale session and preserve the revocation audit. Authorized employees at other properties remain unaffected."
+    },
+    "observe": "Permission matrix, session version, decision and action history, before/after row counts, independent staff and admin session observations."
+  },
+  {
+    "id": "FR-09",
+    "original": {
+      "label": {
+        "en": "Property and service management — Core",
+        "ar": "إدارة منشآت وخدمات — أساسي"
+      },
+      "criterion": {
+        "en": "Each property, its content, and its settings can be independently configured",
+        "ar": "يمكن تهيئة كل منشأة ومحتواها وإعداداتها بشكل مستقل"
+      }
+    },
+    "source": [
+      "14:FR-09",
+      "5",
+      "7",
+      "9.5",
+      "20"
+    ],
+    "scope": "core",
+    "waves": [
+      "W07",
+      "W11",
+      "W20"
+    ],
+    "requires": [
+      "W05",
+      "W06"
+    ],
+    "studies": [
+      "S03",
+      "S06",
+      "S10",
+      "S20"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Organization and property",
+      "locale, currency and identity",
+      "support contacts, policies and operating schedules"
+    ],
+    "cases": {
+      "allow": "Configure a resort and city hotel independently. Different branding, help channels, menu availability and service locations apply to their own pages.",
+      "deny": "An editor scoped to A cannot alter B or publish approved content across properties without an explicit authorized action.",
+      "concurrent": "Two managers edit the same settings revision. Require version-aware conflict resolution and avoid overwriting an independent property change.",
+      "recover": "Republish a previously approved content version. Refresh the correct property cache, preserve history and retain the other property’s configuration."
+    },
+    "observe": "Two property revisions, before/after audit, effective public configuration and corresponding authorized UI and API projections."
+  },
+  {
+    "id": "FR-10",
+    "original": {
+      "label": {
+        "en": "Campaigns — Core",
+        "ar": "الحملات — أساسي"
+      },
+      "criterion": {
+        "en": "Authorized users can create, edit, schedule, pause, and publish campaigns",
+        "ar": "يستطيع المخول إنشاء وتعديل وجدولة وإيقاف الحملة ونشرها"
+      }
+    },
+    "source": [
+      "14:FR-10",
+      "8.1",
+      "8.2",
+      "13.C"
+    ],
+    "scope": "core",
+    "waves": [
+      "W18"
+    ],
+    "requires": [
+      "W17"
+    ],
+    "studies": [
+      "S08",
+      "S14",
+      "S15"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Square AR/EN artwork, accessible title, description, terms and alt text",
+      "priority and destination",
+      "draft, preview, publish, duplicate, pause, resume and archive"
+    ],
+    "cases": {
+      "allow": "An authorized marketer creates a draft linked to selected hotel items, previews each language, publishes, duplicates as a new draft, pauses, resumes and archives.",
+      "deny": "Reject unauthorized editing, malformed schedules, unapproved artwork or a target outside the property. Drafts and archives never enter active placements.",
+      "concurrent": "A publisher and scheduler update one revision concurrently. Exactly one transition wins; a stale scheduled job cannot reactivate a paused or archived campaign.",
+      "recover": "Retry publication after a lost reply. Preserve revision, state, linked targets and one logical publish event without duplicating exposure eligibility."
+    },
+    "observe": "Versioned campaign and targeting snapshot, publication audit, AR/EN preview, property-local clock and placement list."
+  },
+  {
+    "id": "FR-11",
+    "original": {
+      "label": {
+        "en": "Campaign eligibility — Core",
+        "ar": "أهلية الحملة — أساسي"
+      },
+      "criterion": {
+        "en": "Campaigns do not appear outside their conditions; advertising space disappears when none qualify",
+        "ar": "لا تظهر الحملة خارج شروطها وتختفي مساحة الإعلان عند غيابها"
+      }
+    },
+    "source": [
+      "14:FR-11",
+      "8.2",
+      "8.3",
+      "13.C"
+    ],
+    "scope": "core",
+    "waves": [
+      "W18"
+    ],
+    "requires": [
+      "W09",
+      "W17"
+    ],
+    "studies": [
+      "S09",
+      "S13",
+      "S14"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Separate visibility and benefit windows",
+      "stay stage and meal plan",
+      "weekday, destination, item and property-local time"
+    ],
+    "cases": {
+      "allow": "Show a breakfast promotion only when eligible. An advance announcement can be visible before the benefit, with no early discount.",
+      "deny": "Exclude a guest already covered by the plan and hide an empty placement entirely. Unknown, expired or unauthorized contexts receive no targeted benefit.",
+      "concurrent": "Cross the end time, midnight or a property-local clock transition during checkout. Re-evaluate eligibility using authoritative instants at the decision boundary.",
+      "recover": "Invalidate stale eligibility after a meal-plan change or event loss and recompute from source. Do not depend on the guest clock or a cached prior decision."
+    },
+    "observe": "Boundary table with UTC instants and local zone, actual placement count, eligibility reason code and exact discount before/after each boundary."
+  },
+  {
+    "id": "FR-12",
+    "original": {
+      "label": {
+        "en": "Product-linked offers — Core",
+        "ar": "ارتباط العرض بالمنتج — أساسي"
+      },
+      "criterion": {
+        "en": "Guests reach the specified destination and the correct discount applies at order time",
+        "ar": "يصل النزيل إلى الوجهة المحددة ويطبق الخصم الصحيح وقت الطلب"
+      }
+    },
+    "source": [
+      "14:FR-12",
+      "8.1",
+      "8.3",
+      "9.3",
+      "13.C"
+    ],
+    "scope": "core",
+    "waves": [
+      "W18"
+    ],
+    "requires": [
+      "W13",
+      "W17"
+    ],
+    "studies": [
+      "S13",
+      "S14"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Announcement, percentage and fixed offers",
+      "service, menu, category, item and information targets",
+      "attribution and discount exclusivity"
+    ],
+    "cases": {
+      "allow": "A poolside Happy Hour link opens the right venue and eligible items. Only qualifying lines receive the selected rule; record attribution separately from price.",
+      "deny": "No benefit for a closed point, unrelated item or pre-start offer. A dead target cannot silently redirect to another property or create a booking.",
+      "concurrent": "Overlap two promotions and expire the chosen one during review. Apply the documented winner at most once per eligible item or require a fresh quote.",
+      "recover": "After navigation replay or delayed attribution, retain the approved snapshot. A campaign edit cannot alter a confirmed amount or duplicate a conversion."
+    },
+    "observe": "Link target, eligibility basis, line-level source and discount, fresh quote when needed, one attribution relationship and no inferred causality."
+  },
+  {
+    "id": "FR-13",
+    "original": {
+      "label": {
+        "en": "Dining catalog — Core",
+        "ar": "كتالوج الطعام — أساسي"
+      },
+      "criterion": {
+        "en": "Menus, items, and add-ons available at the selected restaurant are shown",
+        "ar": "تعرض القوائم والأصناف والإضافات المتاحة للمطعم المختار"
+      }
+    },
+    "source": [
+      "14:FR-13",
+      "9.1",
+      "9.5"
+    ],
+    "scope": "core",
+    "waves": [
+      "W14"
+    ],
+    "requires": [
+      "W07",
+      "W08",
+      "W09",
+      "W13"
+    ],
+    "studies": [
+      "S06",
+      "S13",
+      "S15",
+      "S24"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "In-house venues, cuisine and hours",
+      "category, dietary details, item media, options and priced add-ons",
+      "staff availability control"
+    ],
+    "cases": {
+      "allow": "Guests choose an open hotel kitchen, browse its localized catalog and add an available item with a permitted option. Staff can update the menu independently.",
+      "deny": "Reject unavailable or cross-venue options, closed kitchens and unknown add-on quantities. An external partner is never required to serve the hotel menu.",
+      "concurrent": "An editor disables an item or modifier while two guests are choosing. Refresh both clients and refuse stale orders while retaining historical snapshots.",
+      "recover": "Recover after an interrupted catalog publication. Only one complete approved revision is eligible, with no mixed item and price versions."
+    },
+    "observe": "Authoritative restaurant and product identities, catalog revision, availability decisions and UI for eligible, unavailable, empty and error states."
+  },
+  {
+    "id": "FR-14",
+    "original": {
+      "label": {
+        "en": "Order cart — Core",
+        "ar": "سلة الطلب — أساسي"
+      },
+      "criterion": {
+        "en": "Quantities and options are displayed and price changes are revalidated",
+        "ar": "تعرض الكميات والخيارات وتتحقق من تغير الأسعار"
+      }
+    },
+    "source": [
+      "14:FR-14",
+      "9.1",
+      "9.3"
+    ],
+    "scope": "core",
+    "waves": [
+      "W15"
+    ],
+    "requires": [
+      "W14"
+    ],
+    "studies": [
+      "S09",
+      "S13",
+      "S15"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "One cart per in-house restaurant and authorized stay",
+      "quantity, paid options and note",
+      "explicit change review"
+    ],
+    "cases": {
+      "allow": "Maintain two venue carts without sharing items. Review and edit quantity, options and notes and show itemized subtotal, reductions and charges.",
+      "deny": "Invalid items, quantities, expired stays and reused out-of-scope drafts cannot be submitted. A changed item or total requires explicit renewed review.",
+      "concurrent": "Edit one cart from two sessions against the same version. Detect the losing update; do not silently duplicate or discard lines.",
+      "recover": "Reopen the authorized session after interruption and restore a valid revision or provide an explicit recovery choice. Never replay a stale cart into a new stay."
+    },
+    "observe": "Cart ownership and version, separate venue totals, user-visible reconciliation of changes and unchanged confirmed-order count after refusal."
+  },
+  {
+    "id": "FR-15",
+    "original": {
+      "label": {
+        "en": "Delivery locations — Core",
+        "ar": "مواقع التسليم — أساسي"
+      },
+      "criterion": {
+        "en": "Guests can select a served destination; closed or ineligible destinations are rejected",
+        "ar": "يمكن اختيار وجهة مخدومة وتُرفض المواقع المغلقة أو غير المؤهلة"
+      }
+    },
+    "source": [
+      "14:FR-15",
+      "9.2",
+      "9.5",
+      "13.B"
+    ],
+    "scope": "core",
+    "waves": [
+      "W16"
+    ],
+    "requires": [
+      "W14"
+    ],
+    "studies": [
+      "S09",
+      "S10",
+      "S13"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Current room",
+      "pool, beach and approved service areas",
+      "zone, lounger, cabana, table or point",
+      "instructions and responsible department"
+    ],
+    "cases": {
+      "allow": "For room, pool and beach examples, resolve the eligible venue, service window, precise destination and instructions. An urban property can omit pool and beach entirely.",
+      "deny": "Reject closed areas, unserved points, unauthorized rooms, mismatched zones, closed venues and items unavailable at the selected destination.",
+      "concurrent": "Close a chair or transfer the guest while review is open. Recheck the exact point and room relation at submission and refuse a stale destination.",
+      "recover": "On reconnect, mark withdrawn points unavailable. A confirmed receipt retains the original location label, version and instructions for authorized handling."
+    },
+    "observe": "Destination hierarchy and property ownership, venue-to-zone routing, immutable location snapshot, service decision and staff delivery view."
+  },
+  {
+    "id": "FR-16",
+    "original": {
+      "label": {
+        "en": "Price review — Core",
+        "ar": "مراجعة السعر — أساسي"
+      },
+      "criterion": {
+        "en": "The order total reflects discounts, charges, tax, and the settlement policy",
+        "ar": "يطابق إجمالي الطلب الخصم والرسوم والضريبة وسياسة التسوية"
+      }
+    },
+    "source": [
+      "14:FR-16",
+      "9.3",
+      "16",
+      "20"
+    ],
+    "scope": "core",
+    "waves": [
+      "W15",
+      "W17"
+    ],
+    "requires": [
+      "W14"
+    ],
+    "studies": [
+      "S13",
+      "S17",
+      "S18"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Integer minor units",
+      "item options",
+      "discount, service fee and tax order",
+      "non-settling price review"
+    ],
+    "cases": {
+      "allow": "Compute a server quote from authorized prices and a versioned synthetic policy. Reconcile eligible discounts, fee, tax and total in fils; clearly label settlement as unavailable.",
+      "deny": "Do not trust supplied totals, stack discounts, accept unsupported precision or assert collection. Reject invalid policy parameters or amounts outside safe numeric bounds.",
+      "concurrent": "Change a fee or discount between quote and confirmation. Require a new review and prevent a silent recalculation or business write under stale terms.",
+      "recover": "Reload a confirmed order after policy and menu changes. Re-render the exact stored line prices and rounding allocation, not current prices."
+    },
+    "observe": "Independent integer oracle, line sums and rounding edges, policy version, quote and receipt equality; no settlement entry, room posting or actual tax-policy claim."
+  },
+  {
+    "id": "FR-17",
+    "original": {
+      "label": {
+        "en": "Record integrity — Core",
+        "ar": "استقرار السجل — أساسي"
+      },
+      "criterion": {
+        "en": "Resubmission does not duplicate orders, and menu updates do not change historical values",
+        "ar": "لا تؤدي إعادة الإرسال إلى مضاعفة الطلب ولا يغير تحديث القائمة قيمته التاريخية"
+      }
+    },
+    "source": [
+      "14:FR-17",
+      "9.3",
+      "9.5",
+      "13.B"
+    ],
+    "scope": "core",
+    "waves": [
+      "W17"
+    ],
+    "requires": [
+      "W13",
+      "W15",
+      "W16"
+    ],
+    "studies": [
+      "S06",
+      "S12",
+      "S13",
+      "S17"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Atomic order creation",
+      "replay-safe command and cart version",
+      "immutable product, price, location and policy snapshots"
+    ],
+    "cases": {
+      "allow": "An eligible order writes one receipt, its complete lines, location, first transition and delivery event in one committed transaction.",
+      "deny": "Deny changed payload under a reused key, wrong-scope lookup, obsolete quote or unavailable final unit. Never present success on storage failure.",
+      "concurrent": "Race the same key, two keys against one cart revision, and two guests for the last item. Keep one result per operation and do not oversell.",
+      "recover": "Simulate interruption before commit and loss of the reply after commit. Reconcile by authorized operation identity after restart; never create another order or rewrite historical totals."
+    },
+    "observe": "Receipt count, sorted lines and immutable values, transaction and deduplication state, inventory delta, one initial outbox record and one projected effect."
+  },
+  {
+    "id": "FR-18",
+    "original": {
+      "label": {
+        "en": "Dining fulfillment — Core",
+        "ar": "تنفيذ الطعام — أساسي"
+      },
+      "criterion": {
+        "en": "Status follows an approved lifecycle and is visible to relevant parties",
+        "ar": "تنتقل الحالة ضمن دورة معتمدة وتظهر للجهات المعنية"
+      }
+    },
+    "source": [
+      "14:FR-18",
+      "9.4",
+      "13.B"
+    ],
+    "scope": "core",
+    "waves": [
+      "W17"
+    ],
+    "requires": [
+      "W13",
+      "W15",
+      "W16"
+    ],
+    "studies": [
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S17"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Kitchen assignment",
+      "accepted, preparing, ready, on the way and delivered",
+      "rejection, cancellation, clarification and delivery issues"
+    ],
+    "cases": {
+      "allow": "An authorized dispatcher and kitchen advance a new order through approved phases. Guest and department projections converge at each step.",
+      "deny": "No unauthorized assignment, skipped required phase, unresolved clarification bypass or mutation after final state. A correction is separately authorized and audited.",
+      "concurrent": "Compete kitchen acceptance with cancellation or reassignment. Only an allowed transition on the expected version wins; present an explicit conflict.",
+      "recover": "After disconnect, recover status from the latest authorized version and history. Duplicate transport delivery produces no duplicate staff notice or delivered-value entry."
+    },
+    "observe": "Transition ledger with actor, reason and sequence; recipient projections in independent sessions; separate ticket-delivery state if a fake adapter is enabled."
+  },
+  {
+    "id": "FR-19",
+    "original": {
+      "label": {
+        "en": "Analytics — Core",
+        "ar": "التحليلات — أساسي"
+      },
+      "criterion": {
+        "en": "Indicators are derived from actual operations using consistent definitions",
+        "ar": "تنشأ المؤشرات وفق العمليات الفعلية وتعريفات موحدة"
+      }
+    },
+    "source": [
+      "14:FR-19",
+      "7",
+      "12",
+      "13.B",
+      "13.C",
+      "18"
+    ],
+    "scope": "core",
+    "waves": [
+      "W19"
+    ],
+    "requires": [
+      "W18"
+    ],
+    "studies": [
+      "S06",
+      "S12",
+      "S14",
+      "S18"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Period, department, venue and destination filters",
+      "thirteen operational measures",
+      "eight business signals requiring baselines"
+    ],
+    "cases": {
+      "allow": "Reconcile request, time, delivered-value, average-order and marketing indicators against a known ledger. A zero denominator yields unavailable, not zero or infinity.",
+      "deny": "Exclude another tenant, void or canceled amount, undelivered order and duplicate exposure from the metric where inappropriate. Never label delivered value as collected revenue or conversion as causal uplift.",
+      "concurrent": "Deliver out-of-order completion, duplicate exposure and a correction during refresh. Deduplicate by event and preserve unique stay–campaign pairs at a declared watermark.",
+      "recover": "Rebuild projections from the approved history and compare each aggregate with a direct independent query, including late events at a period boundary."
+    },
+    "observe": "Golden input ledger, definitions and units, timezone and cutoff, expected values for all eligible indicators, scope reconciliation and redacted exports."
+  },
+  {
+    "id": "FR-20",
+    "original": {
+      "label": {
+        "en": "Notifications and audit — Core",
+        "ar": "الإشعارات والتدقيق — أساسي"
+      },
+      "criterion": {
+        "en": "Events are recorded and notifications reach authorized roles",
+        "ar": "تسجل الأحداث وتصل التنبيهات للأدوار المصرح بها"
+      }
+    },
+    "source": [
+      "14:FR-20",
+      "7",
+      "12",
+      "15"
+    ],
+    "scope": "core",
+    "waves": [
+      "W13"
+    ],
+    "requires": [
+      "W12"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S11",
+      "S12",
+      "S22"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Request, delay, intervention and update notices",
+      "recipient authorization",
+      "audit trail",
+      "retry and replay"
+    ],
+    "cases": {
+      "allow": "Create one logical event with the operation and notify authorized on-duty recipients. Keep role-specific content minimal and record the actor and transition.",
+      "deny": "Suppress delivery to revoked, off-duty or unrelated staff and prevent a guest from receiving another stay’s activity. No external delivery in tests.",
+      "concurrent": "Race two deliveries, revoke a role before dispatch and repeat the same event. Materialize at most one visible effect per eligible recipient and event.",
+      "recover": "Restart a dispatcher between delivery and acknowledgement. Reconcile outstanding work without silent loss, duplicate receipts or a permanent queue stall."
+    },
+    "observe": "Outbox record, per-recipient decision, inbox or equivalent idempotent projection, audit ID, ordered timeline and bounded delivery lag."
+  },
+  {
+    "id": "FR-21",
+    "original": {
+      "label": {
+        "en": "Multilingual experience — Core",
+        "ar": "تجربة متعددة اللغات — أساسي"
+      },
+      "criterion": {
+        "en": "Complete journeys work in Arabic RTL and English LTR",
+        "ar": "تعمل الرحلات كاملة بالعربية RTL والإنجليزية LTR"
+      }
+    },
+    "source": [
+      "14:FR-21",
+      "6.1",
+      "6.4",
+      "15"
+    ],
+    "scope": "core",
+    "waves": [
+      "W10",
+      "W25"
+    ],
+    "requires": [
+      "W09"
+    ],
+    "studies": [
+      "S04",
+      "S10",
+      "S15",
+      "S23"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Guest, employee and enabled partner flows",
+      "Arabic RTL and English LTR",
+      "light/dark",
+      "native phone and optional display frame"
+    ],
+    "cases": {
+      "allow": "Complete each enabled journey in both directions and themes with translated loading, validation, failure, success and empty states. Keep reference numbers, dates and currency readable.",
+      "deny": "Long Arabic labels, mixed-direction amounts, small screens, zoom or reduced motion must not hide a required action, trap focus or silently switch the property.",
+      "concurrent": "Change language or rotate during a pending action. Preserve the correct draft and one outcome; a late response must not replace current locale or current stay.",
+      "recover": "Recover after refresh and a network interruption. Restore supported preferences, keep the authoritative record and clear ineligible drafts. Verify on real devices before sign-off."
+    },
+    "observe": "Per-viewport screenshots and reviewed diffs, DOM language/direction, keyboard and touch journeys, text expansion, native-device evidence and server-side outcome identity."
+  },
+  {
+    "id": "FR-22",
+    "original": {
+      "label": {
+        "en": "Support and information — Core",
+        "ar": "الدعم والمعلومات — أساسي"
+      },
+      "criterion": {
+        "en": "Guests can access help, facilities, and policies",
+        "ar": "يمكن للنزيل الوصول للمساعدة والمرافق والسياسات"
+      }
+    },
+    "source": [
+      "14:FR-22",
+      "6.3",
+      "6.4",
+      "15"
+    ],
+    "scope": "core",
+    "waves": [
+      "W10"
+    ],
+    "requires": [
+      "W09"
+    ],
+    "studies": [
+      "S08",
+      "S10",
+      "S15"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Facilities and opening hours",
+      "reception",
+      "approved policies and help channels",
+      "clearly noncommercial local guidance"
+    ],
+    "cases": {
+      "allow": "Guests reach current property information, help and support from main navigation and failed journeys, in Arabic and English.",
+      "deny": "Do not show another property’s policy, disabled contact, private staff details or unsupported booking or partnership claims. Test contacts never reach real recipients.",
+      "concurrent": "Update a help record during navigation and switch property contexts. Render one approved version scoped to the active property, not stale mixed content.",
+      "recover": "On interruption, show an explicitly valid fallback or an honest unavailability state. Revalidate time-sensitive guidance and clear the previous property on logout."
+    },
+    "observe": "Property and content versions, channel allowlist and display times, no external sends, observed fallback and localized navigation."
+  },
+  {
+    "id": "FR-23",
+    "original": {
+      "label": {
+        "en": "Gifts and occasions — Add-on",
+        "ar": "الهدايا والمناسبات — إضافي"
+      },
+      "criterion": {
+        "en": "Orders reach the correct provider, with preparation and delivery visible to guests",
+        "ar": "يصل الطلب للمنفذ الصحيح ويظهر للنزيل مسار التجهيز والتسليم"
+      }
+    },
+    "source": [
+      "14:FR-23",
+      "10",
+      "13.D",
+      "20"
+    ],
+    "scope": "gifts",
+    "waves": [
+      "W22"
+    ],
+    "requires": [
+      "W20"
+    ],
+    "studies": [
+      "S08",
+      "S15",
+      "S19",
+      "S20"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Approved hotel or merchant provider",
+      "options, quantity, personalization, gift message and requested time",
+      "restricted handoff point"
+    ],
+    "cases": {
+      "allow": "With gifts explicitly enabled for a synthetic property, route an eligible bouquet to the configured provider, keep the requested time tentative until acceptance and show preparation and delivery.",
+      "deny": "Default-off module, unsupported zone, unavailable item, unapproved provider or invalid point blocks a new gift. No unnecessary disclosure of room or contact details.",
+      "concurrent": "Two clients request the last slot. The authorized provider confirms at most the available capacity; a simultaneous cancellation follows the defined transition policy.",
+      "recover": "Reconcile an interrupted submission by operation identity, then recover provider and guest status after restart, with no duplicate fulfillment."
+    },
+    "observe": "One gift record, fulfillment owner, requested versus confirmed time, minimal authorized handoff data, versioned transitions and separate guest/provider timelines."
+  },
+  {
+    "id": "FR-24",
+    "original": {
+      "label": {
+        "en": "Gift partner management — Add-on",
+        "ar": "إدارة شركاء الهدايا — إضافي"
+      },
+      "criterion": {
+        "en": "Providers can manage their catalogs, coverage, and orders",
+        "ar": "يمكن للمزود التحكم بكتالوجه وتغطيته وأوامره"
+      }
+    },
+    "source": [
+      "14:FR-24",
+      "10",
+      "20"
+    ],
+    "scope": "gifts",
+    "waves": [
+      "W22"
+    ],
+    "requires": [
+      "W20"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S08",
+      "S19"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Merchant team, catalog, product image and variants",
+      "availability, property coverage, preparation, fulfillment and reports"
+    ],
+    "cases": {
+      "allow": "An authorized provider manages only its own listings, assigned property coverage and accepted orders. Distinguish hotel-fulfilled and independent-provider responsibilities.",
+      "deny": "Deny another merchant’s catalog and customer records, inherited staff access after removal and any export beyond the permitted fulfillment fields.",
+      "concurrent": "Revoke coverage while a guest reviews and race provider acceptance with reassignment. Require a valid current relationship and one accountable provider.",
+      "recover": "If the module is suspended, halt new orders; route existing obligations to an authorized resolution queue, preserving the historical snapshot and minimum necessary visibility."
+    },
+    "observe": "Provider and property keys, role matrix, coverage revision, catalog snapshot, one fulfillment history, scoped export and revocation evidence."
+  },
+  {
+    "id": "FR-25",
+    "original": {
+      "label": {
+        "en": "External restaurant network — Optional",
+        "ar": "شبكة المطاعم الخارجية — اختياري"
+      },
+      "criterion": {
+        "en": "Offers are available only to eligible hotels, partners, and stays",
+        "ar": "يتاح العرض فقط للفندق والشريك والإقامة المؤهلة"
+      }
+    },
+    "source": [
+      "14:FR-25",
+      "11",
+      "13.E",
+      "20"
+    ],
+    "scope": "external",
+    "waves": [
+      "W23"
+    ],
+    "requires": [
+      "W20"
+    ],
+    "studies": [
+      "S08",
+      "S19",
+      "S20"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Default-off partner network",
+      "approved branch, offer, terms and eligibility",
+      "branch staff and reports"
+    ],
+    "cases": {
+      "allow": "With a deliberate synthetic entitlement and an eligible stay, show the approved offer, location, terms and valid branches only. Keep hotel menus independent.",
+      "deny": "No network entry, direct operation, reminder or voucher issuance when disabled, expired, unrelated to the hotel or ineligible. Do not offer partner reservations, delivery or payment.",
+      "concurrent": "Disable a branch or end eligibility between discovery and issue. Recheck the current scope atomically and do not create an invalid voucher.",
+      "recover": "Expire stale placements after reconnect. Preserve historical ledger scope for permitted resolution; verify that services, dining, promotions and enabled gifts still work without the network."
+    },
+    "observe": "Effective entitlements, branch authorization, issuance count, hotel-only journey, zero disabled placements and no partner dependency in the core."
+  },
+  {
+    "id": "FR-26",
+    "original": {
+      "label": {
+        "en": "Vouchers — Optional",
+        "ar": "القسائم — اختياري"
+      },
+      "criterion": {
+        "en": "Validation alone does not change status; redemption is confirmed only once",
+        "ar": "لا يغير التحقق الحالة وحده، ويؤكد الاستعمال مرة واحدة"
+      }
+    },
+    "source": [
+      "14:FR-26",
+      "11",
+      "13.E"
+    ],
+    "scope": "external",
+    "waves": [
+      "W23"
+    ],
+    "requires": [
+      "W20"
+    ],
+    "studies": [
+      "S06",
+      "S08",
+      "S19"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Eligible issuance",
+      "read-only branch validation",
+      "distinct one-time confirmation",
+      "minimal receipt and report"
+    ],
+    "cases": {
+      "allow": "Issue an eligible voucher; cashier validation alone leaves the use state untouched. One explicit authorized confirmation consumes it once and updates history.",
+      "deny": "Reject wrong branch, expired, revoked, previously redeemed, unauthorized or disabled voucher without a second use or disclosure of room data.",
+      "concurrent": "Two cashiers validate the same voucher and confirm concurrently. Exactly one consumption and a single reporting effect; the loser sees an accurate already-used outcome.",
+      "recover": "Disconnect after confirmation commits. Reconcile by the original operation without a second use, even if the same client returns after restart."
+    },
+    "observe": "Pre/post voucher state, exactly one consumption record and report delta, minimized cashier projection and no settlement, reservation or external delivery record."
+  },
+  {
+    "id": "FR-27",
+    "original": {
+      "label": {
+        "en": "Module controls — Core",
+        "ar": "التحكم بالوحدات — أساسي"
+      },
+      "criterion": {
+        "en": "Disabling external restaurants does not interrupt hotel restaurant operations or ordering",
+        "ar": "إيقاف المطاعم الخارجية لا يمنع تشغيل أو الطلب من مطاعم الفندق"
+      }
+    },
+    "source": [
+      "14:FR-27",
+      "5",
+      "11",
+      "13.E",
+      "17"
+    ],
+    "scope": "core",
+    "waves": [
+      "W20",
+      "W23"
+    ],
+    "requires": [
+      "W19"
+    ],
+    "studies": [
+      "S03",
+      "S19",
+      "S20",
+      "S24"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Hotel-only profile",
+      "separate gifts and external switches",
+      "server capability checks",
+      "protected in-flight history"
+    ],
+    "cases": {
+      "allow": "Start with both additions disabled and no partner accounts, credentials or data. Complete hotel services, internal dining, promotions and reporting; test the three other switch combinations with synthetic data only.",
+      "deny": "A hidden menu is not sufficient: disallow disabled URLs, commands, notifications, background jobs, exports and deep links. A partner flag must never grant hotel or platform privileges.",
+      "concurrent": "Switch external access off while a hotel order commits and a partner offer is open. The hotel order survives; forbid new partner actions and reconcile prior obligations explicitly.",
+      "recover": "Restore the property configuration after restart or a missed invalidation. Unknown entitlement fails closed for the optional module without disabling core hotel service."
+    },
+    "observe": "Effective server-side matrix and version, request/notification records, guest and employee views in two properties, and a successful core journey with partner adapters absent."
+  },
+  {
+    "id": "FR-28",
+    "original": {
+      "label": {
+        "en": "Platform administration — Core",
+        "ar": "إدارة المنصة — أساسي"
+      },
+      "criterion": {
+        "en": "Configure hotel accounts, permissions, activation, and support within an internal scope",
+        "ar": "تهيئة حسابات الفنادق والصلاحيات والتفعيل والدعم ضمن نطاق داخلي"
+      }
+    },
+    "source": [
+      "14:FR-28",
+      "4",
+      "5",
+      "17",
+      "20"
+    ],
+    "scope": "internal",
+    "waves": [
+      "W21",
+      "W24"
+    ],
+    "requires": [
+      "W20"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S08",
+      "S20",
+      "S23"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Separate internal administration",
+      "group and property onboarding",
+      "entitlements, role changes, scoped support and audited emergency handling"
+    ],
+    "cases": {
+      "allow": "An authorized internal operator with additional verification configures a hotel account and scoped support grant without exposing privileged modules in the guest application.",
+      "deny": "A guest, hotel employee or unrelated support member cannot access internal actions. Closed or expired support sessions cannot retain privileges or export unrelated data.",
+      "concurrent": "Two administrators concurrently edit entitlements while support is revoked. Resolve by expected version, preserve revocation and do not orphan an in-flight hotel request.",
+      "recover": "Recover after interrupted provisioning from an idempotent plan. Verify rollback or completion and audit the state transitions without automatic invoices or external contact."
+    },
+    "observe": "Separate entry and permission boundaries, role and scope decision, entitlement revision, support expiry and change history; no HQ capability in guest assets."
+  }
+]

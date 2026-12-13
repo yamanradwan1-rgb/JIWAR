@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:38:24Z · Measured and independently reproduced · Prime / architecture · W00-I-A2, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · f3ab518 application under 7a008dc; exact analyzer 807a290d… and report ec11a966….
-- Next: Attach Worker 1 control results and retain candidate as an inventory artifact only.
+- 2026-12-13T04:19:13Z · Acceptance structure checked, product unverified · Prime / architecture · W01-P-A2, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · S24 and five machine-readable collections on 3b0f7c6. WIP awaiting independent review.
+- Next: Prepare the remaining Prime studies and a separate read-only handoff for Worker 1.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -52,3 +52,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Do not apply this fixed-input diagnostic to later product trees as a deployment check. Recovery at canonical 1ceb91c; no migration or preview effect.
 9. Static reachability is not runtime delivery, stay isolation or a no-dead-code guarantee. CSS/JSON are leaves. The existing typecheck does not cover tests.
 10. Return to integration and independent review of W00-FE-WIP2. Pending supplemental browser results cannot replace the original failures.
+
+## W01-P-A1-architecture · 2026-12-13T04:16:59Z · Designing the acceptance and migration boundary
+
+1. Reconciled W00 architecture handoff: Worker 1 and Worker 2 reproduced the 506-reference, 285-runtime-pair analysis. Read current S02 decision, prior study cards and original DOCX requirements before using the private working maps.
+2. Acceptance model must distinguish planning from execution, requirements from tests, and optional activation from core denial checks. S24 must preserve the historical no-write test while requiring real server effects in the operating project.
+3. Only acceptance documents, locally runnable verification, S24 and the assigned planning records. Do not add a runtime dependency, another application or an alternate preview.
+4. Keep fixed bilingual sources, four case families per card, eighteen towel checks, eighteen dining checks and five end-to-end journey descriptions. Include metric denominators, unavailable states and anti-double-count controls.
+5. Private preparation re-read the Word document tables and compared original English and Arabic IDs to the matrix. Initial extraction count corrected from an assumed 270 to 269 body entries per document; 270 is the distinct browser discovery total, not a document length.
+6. Cold timing, missing photo rights and ambiguous shared state remain known evidence limits. Preserve task results in a separate ledger, never populate a card with a pass inferred from documentation.
+7. Prepare reviewer inputs for Worker 1 from a checked snapshot. Reviewers must use their own source derivations and fresh negative cases.
+8. Rollback is to the prior versioned contract and an explicit reconsideration if either input digest changes. Do not rewrite issued requirements silently.
+9. New S24 resolves an acceptance design gap, not the implementation. S05 will own package and module alternatives; S10 owns service transitions; S11 the future event transport choice.
+10. Check document hashes, all configured profiles and the absence of product diffs. Open the next studies only in the assigned ownership boundaries.
+
+## W01-P-A2-architecture · 2026-12-13T04:19:13Z · Acceptance structure checked, product unverified
+
+1. Compared the 28 bilingual FR texts and all eight trust bullets to the two pinned Word originals, the 31-wave roadmap and the 24-entry study index. Rechecked the explicit 18-step service milestone and the 18 mandatory dining cases.
+2. Contract v1 separates four synthetic profiles, mandatory capabilities and disabled integrations. Keep the external flag independent from hotel dining and the entire internal surface separate from public actor scopes.
+3. Five JSON files, a guide, a check-only Python 3.11+ program and a migration study. The long declarative files keep each document-derived row and its case groups readable; they contain no generated executable code or runtime configuration.
+4. Reusable service, dining and recovery rules must not silently join the old no-write assertions to the operating project. S24 compares three paths and requires separate test compositions with no implicit business fallback.
+5. python3 docs/autonomy/acceptance/check-v1.py and python3 -O both accepted the document-derived structure, all 40 scoped cards and 160 distinct expectations and rejected 25 in-memory changes. 41 scenarios include unactivated add-ons. There are 13 operational and eight commercial measurement plans.
+6. Ten independent CLI failure checks in a disposable export rejected a duplicate key, changed original, matrix and study drift, changed criterion, self-review, missing observable, missing denominator, premature acceptance and removed room-posting prohibition.
+7. Restored the 81-file documentation and PRD export byte-for-byte and reran the isolated optimized CLI successfully. Private log digest bee2f93f3bfad1619479c76ab0113ac1d62ccc02ae13e025c32191b2c7310082. No implementation tests were credited.
+8. Rollback by restoring the original planning snapshot without touching source or product records. A new source digest or changed acceptance criteria require review and an explicit new version.
+9. These tests verify traceability, not adequacy of a policy, a real phone, server enforcement, database isolation or delivery. Independent review remains a separate step.
+10. Cross-reference S03, S08 and the other assigned studies. Keep the proposed role assignments distinct from supervisor leases, actual reviewers and evidence.

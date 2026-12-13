@@ -1,0 +1,600 @@
+[
+  {
+    "id": "TWL-001",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-01",
+      "FR-02",
+      "FR-07"
+    ],
+    "title": "Current, authorized stay",
+    "exercise": "At synthetic property A activate a current stay. As negative twins try an early, expired and replaced stay in the same room.",
+    "evidence": "Authorized stay ID, property and expiry match the authoritative record. No grant or receipt for the negative twins."
+  },
+  {
+    "id": "TWL-002",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-03",
+      "FR-21",
+      "FR-22"
+    ],
+    "title": "Find towels in the service catalog",
+    "exercise": "Browse the localized live catalog and open the extra-towel entry. Close the service at its policy boundary and revisit.",
+    "evidence": "Category, price or free label, service hours and availability mirror the property revision. A closed item cannot reach submit."
+  },
+  {
+    "id": "TWL-003",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-04",
+      "FR-21"
+    ],
+    "title": "Review and submit",
+    "exercise": "Select two towels, add a bilingual note, edit it once, review the exact quantity and edited note, then submit.",
+    "evidence": "Only confirmation sends the command; one operation key and one durable server reference identify the resulting request."
+  },
+  {
+    "id": "TWL-004",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-01",
+      "FR-03",
+      "FR-04"
+    ],
+    "title": "Authoritative validation",
+    "exercise": "Using a sanctioned test client, try an invalid quantity, changed catalog and a stay closed between review and confirmation.",
+    "evidence": "Each receives the applicable refusal or explicit re-review without a committed request, assignment or acceptance message."
+  },
+  {
+    "id": "TWL-005",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-04",
+      "NFR-06"
+    ],
+    "title": "Commit an actual receipt",
+    "exercise": "Inspect the new record and effect ledger from a separate read-only database connection after acknowledgement.",
+    "evidence": "Exactly one request for the stay and property, versioned service, quantity, validated note and reference. Initial event, idempotency and outbox commit atomically."
+  },
+  {
+    "id": "TWL-006",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-03",
+      "FR-04",
+      "FR-08"
+    ],
+    "title": "Route to housekeeping",
+    "exercise": "Configure housekeeping as the responsible department. Submit a second test with no valid routing rule.",
+    "evidence": "The normal row is visible in housekeeping only. A missing route never produces an orphaned operational success."
+  },
+  {
+    "id": "TWL-007",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-05",
+      "FR-08",
+      "FR-20"
+    ],
+    "title": "Receive in a separate staff session",
+    "exercise": "Sign in as an on-duty housekeeping user on a separate browser. Open the queue without following a guest link. Try the same view as a different department.",
+    "evidence": "The correct queue and detail show the real new reference and note. Other departments get no unauthorized detail or alert."
+  },
+  {
+    "id": "TWL-008",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-05",
+      "FR-08"
+    ],
+    "title": "Assign once under contention",
+    "exercise": "Two authorized employees assign the same version to different people at the same time.",
+    "evidence": "Exactly one assignment wins. The second sees a conflict with the updated version; actor, old and new owner and times are auditable."
+  },
+  {
+    "id": "TWL-009",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-05",
+      "FR-20"
+    ],
+    "title": "Advance the service state",
+    "exercise": "Accept and start fulfillment using approved transitions. Repeat the same transition and try a disallowed backward transition.",
+    "evidence": "Only legal transitions advance version and history; duplicate delivery never produces a second staff action."
+  },
+  {
+    "id": "TWL-010",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-06",
+      "FR-20"
+    ],
+    "title": "Guest sees current status",
+    "exercise": "During fulfillment compare the guest timeline to the employee view. Deliver an older and a duplicate notification after a newer state.",
+    "evidence": "Reference and state converge without regression or duplicate timeline entries. Verify recipients and commit-to-render timing separately."
+  },
+  {
+    "id": "TWL-011",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-05",
+      "FR-06"
+    ],
+    "title": "Complete and stop",
+    "exercise": "Confirm fulfillment as an authorized employee; retry the completion, then try reopening a terminal state without a correction workflow.",
+    "evidence": "One completion and terminal history entry. The active queue removes it; guest history keeps it. Neither retry creates another fulfillment."
+  },
+  {
+    "id": "TWL-012",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-05",
+      "FR-20"
+    ],
+    "title": "Reconcile the audit trail",
+    "exercise": "Reconstruct the request chronology from accepted events in independent storage. Compare it with both UI timelines.",
+    "evidence": "Actor class, department, state, version, server time and correlation link match. Free-text notes and session material are absent from operational logs."
+  },
+  {
+    "id": "TWL-013",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-04",
+      "NFR-06"
+    ],
+    "title": "Two kinds of duplicate",
+    "exercise": "Submit the same normalized command concurrently with one key, repeat one draft with different keys, and change payload under the original key.",
+    "evidence": "One business record and initial logical event. Equivalent retries resolve to the original receipt; changed content conflicts. A deliberate new draft may create a distinct request."
+  },
+  {
+    "id": "TWL-014",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-04",
+      "FR-06",
+      "FR-20"
+    ],
+    "title": "Recover after connection loss",
+    "exercise": "Exercise interruption before commit and loss of the response after commit. Disconnect the staff view over one change, then reconnect.",
+    "evidence": "No partial record before commit; after commit the same reference is recovered. Offline does not look successful, and both views reconcile without duplicated effects."
+  },
+  {
+    "id": "TWL-015",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-04",
+      "FR-06",
+      "FR-20"
+    ],
+    "title": "Restart from storage",
+    "exercise": "Restart API and background consumer between commit and delivery. Reopen the same authorized stay from a new context.",
+    "evidence": "Original reference, payload and timeline survive. Pending work resumes, recipients remain scoped and recovery creates no duplicate row or effect."
+  },
+  {
+    "id": "TWL-016",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W12",
+    "requirements": [
+      "FR-01",
+      "FR-02",
+      "FR-05",
+      "FR-08",
+      "FR-20"
+    ],
+    "title": "Keep the next property out",
+    "exercise": "Run synthetic property B alongside A, including equal room labels, and query only the approved test fixtures from B and a replacement stay in A.",
+    "evidence": "Neither sees nor changes A’s original request, note, notification or export. Check server records and client projections, not just hidden controls."
+  },
+  {
+    "id": "TWL-017",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-21"
+    ],
+    "title": "Run both languages",
+    "exercise": "Repeat the complete flow in Arabic RTL and English LTR, then cross the guest and employee languages. Exercise dark and light themes, interruption and reload.",
+    "evidence": "Correct translated status, bidirectional reference, intact authored note and usable controls on both sides. A preference must not carry over to a new stay."
+  },
+  {
+    "id": "TWL-018",
+    "scope": "core",
+    "source": "PRD:13.A + protocol:06-roadmap + protocol:10-verification",
+    "wave": "W13",
+    "requirements": [
+      "FR-01",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-08"
+    ],
+    "title": "Prove independent browsers",
+    "exercise": "Use separate processes or storage-isolated browser contexts for guest, assigned employee and forbidden observer. Avoid preseeded shared request IDs.",
+    "evidence": "Independent authenticated context identifiers, no shared storage or fixture bridge. Each visible result reconciles to the same persisted command and only its authorized scope."
+  },
+  {
+    "id": "DIN-001",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-01",
+      "FR-13",
+      "FR-14",
+      "FR-15",
+      "FR-16",
+      "FR-17"
+    ],
+    "title": "Eligible dining order",
+    "exercise": "Active guest orders a meal and drink from a hotel outlet with one modifier and a serviced destination.",
+    "evidence": "One order, routed ticket and immutable server-priced lines in integer minor units. No charge or room posting."
+  },
+  {
+    "id": "DIN-002",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-01",
+      "FR-02",
+      "FR-17"
+    ],
+    "title": "Expired stay",
+    "exercise": "Expire the stay after the review screen opens, before confirmation.",
+    "evidence": "No order, ticket or stock decrement. Return the approved stay-ended path without disclosing another occupant."
+  },
+  {
+    "id": "DIN-003",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-15",
+      "FR-17"
+    ],
+    "title": "Closed pool",
+    "exercise": "Close the guest’s selected pool while the cart is open.",
+    "evidence": "Server refuses the closed venue; the guest can select another eligible destination and review again."
+  },
+  {
+    "id": "DIN-004",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-15",
+      "FR-17"
+    ],
+    "title": "Lounger withdrawn",
+    "exercise": "Keep the pool open, retire only the selected sun lounger before confirmation.",
+    "evidence": "No fallback to another chair or room. No new order before explicit location selection and reconfirmation."
+  },
+  {
+    "id": "DIN-005",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-13",
+      "FR-14",
+      "FR-17"
+    ],
+    "title": "Item sold out",
+    "exercise": "Retire a selected menu item or required modifier after adding it.",
+    "evidence": "No silent substitution, new ticket or deduction. The affected line is called out on the review screen."
+  },
+  {
+    "id": "DIN-006",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-14",
+      "FR-16",
+      "FR-17"
+    ],
+    "title": "Reprice and reconfirm",
+    "exercise": "Change the menu price, modifier cost or charge policy between review and confirmation.",
+    "evidence": "Old version is refused with a new itemized quote. Only deliberate acceptance of that quote can commit."
+  },
+  {
+    "id": "DIN-007",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-14",
+      "FR-17"
+    ],
+    "title": "Double submission",
+    "exercise": "Double-tap, then repeat concurrently under a different request key for the same cart revision.",
+    "evidence": "One order, stock change, receipt and initial event. A new cart revision is not treated as a replay."
+  },
+  {
+    "id": "DIN-008",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-17",
+      "FR-18"
+    ],
+    "title": "Missing response after commit",
+    "exercise": "Drop the success response, change the current menu, then retry the identical command.",
+    "evidence": "An authorized retry resolves the original reference and snapshot, not a new quote. A changed payload under that key conflicts."
+  },
+  {
+    "id": "DIN-009",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-06",
+      "FR-18",
+      "FR-20"
+    ],
+    "title": "Staff acceptance reaches the guest",
+    "exercise": "A separate authorized outlet session accepts the order and progresses through the configured state machine.",
+    "evidence": "The guest receives the ordered status history, and ineligible users receive neither the order nor the notification."
+  },
+  {
+    "id": "DIN-010",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-01",
+      "FR-08",
+      "FR-17"
+    ],
+    "title": "Another hotel",
+    "exercise": "Exercise scoped list, detail, mutation and event projections for another synthetic hotel with similar room and menu labels.",
+    "evidence": "No cross-property fields, exports, alerts or state changes. Repeat on a reused connection after context switching."
+  },
+  {
+    "id": "DIN-011",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-16",
+      "FR-17"
+    ],
+    "title": "Immutable history",
+    "exercise": "After confirmation, edit menu labels, tax configuration, delivery policy and prices.",
+    "evidence": "Read and export the original lines, price basis, fees, taxes, discount, location and total without recomputing the receipt from live data."
+  },
+  {
+    "id": "DIN-012",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-13",
+      "FR-17"
+    ],
+    "title": "Last available unit",
+    "exercise": "Two distinct authorized carts compete for one unit. Retry the winning command after losing the response.",
+    "evidence": "One committed allocation. The other cart gets an explicit shortage; stock never drops below zero and reconciliation balances."
+  },
+  {
+    "id": "DIN-013",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-13",
+      "FR-14",
+      "FR-15",
+      "FR-16",
+      "FR-18",
+      "FR-21"
+    ],
+    "title": "Arabic dining",
+    "exercise": "Complete guest and outlet flow in Arabic, including modifiers, mixed-script note, delivery point and itemized total.",
+    "evidence": "RTL reading and keyboard order, references, amount precision and receipt match the authorized persisted record."
+  },
+  {
+    "id": "DIN-014",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-13",
+      "FR-14",
+      "FR-15",
+      "FR-16",
+      "FR-18",
+      "FR-21"
+    ],
+    "title": "English dining",
+    "exercise": "Repeat in English, switch to Arabic during review, then return to English on the same cart.",
+    "evidence": "LTR layout and localized terms return. No lost lines, changed price or duplicate submission due to language changes."
+  },
+  {
+    "id": "DIN-015",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-17",
+      "FR-18",
+      "FR-20"
+    ],
+    "title": "Restart with a pending order",
+    "exercise": "Restart the API and event consumer after acceptance; reopen both users independently.",
+    "evidence": "The same order and status survive. The next permitted transition works once and no delivery is lost or duplicated."
+  },
+  {
+    "id": "DIN-016",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-18",
+      "FR-19",
+      "FR-20"
+    ],
+    "title": "Duplicate event",
+    "exercise": "Deliver the same confirmation and delivery events twice and a stale event after the terminal state.",
+    "evidence": "One notification and one delivered order in downstream counts, no status regression and a replay-safe consumer position. Recheck analytics at W19."
+  },
+  {
+    "id": "DIN-017",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-11",
+      "FR-12",
+      "FR-14",
+      "FR-16",
+      "FR-17"
+    ],
+    "title": "Discount expires",
+    "exercise": "Cross the last valid instant of an applied offer between review and confirmation.",
+    "evidence": "Recalculate on the server and request confirmation of the higher total. No silent order or post-expiry discount. Repeat with live campaign rules at W18."
+  },
+  {
+    "id": "DIN-018",
+    "scope": "core",
+    "source": "protocol:10-verification",
+    "wave": "W17",
+    "requirements": [
+      "FR-17",
+      "FR-18",
+      "FR-20"
+    ],
+    "title": "Cancellation by stage",
+    "exercise": "Cancel while the approved policy permits it and again after the cutoff. Race cancellation against acceptance on a shared version.",
+    "evidence": "Only the authorized transition wins. Log actor and reason, restore any eligible allocation once and preserve the outcome without a refund claim."
+  },
+  {
+    "id": "JRN-A",
+    "scope": "core",
+    "source": "PRD:13.A",
+    "wave": "W13",
+    "requirements": [
+      "FR-01",
+      "FR-02",
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-20",
+      "FR-21"
+    ],
+    "title": "Hotel service",
+    "exercise": "Require all 18 TWL checks on the same compatible contract. Repeat critical paths with independent guest and staff contexts.",
+    "evidence": "One authorized request, server audit, staff completion, visible recovery and isolation. Before the milestone passes, no expansion into operational dining."
+  },
+  {
+    "id": "JRN-B",
+    "scope": "core",
+    "source": "PRD:13.B",
+    "wave": "W19",
+    "requirements": [
+      "FR-13",
+      "FR-14",
+      "FR-15",
+      "FR-16",
+      "FR-17",
+      "FR-18",
+      "FR-19",
+      "FR-20",
+      "FR-21",
+      "FR-27"
+    ],
+    "title": "Poolside dining",
+    "exercise": "Run all 18 DIN cases. Repeat successful location handoffs for room, pool and beach with in-house dining only, an exact served point and delivery note.",
+    "evidence": "Outlet receives and delivers once. Counts, values, order state and location reconcile to base records, with optional external partners disabled."
+  },
+  {
+    "id": "JRN-C",
+    "scope": "core",
+    "source": "PRD:13.C",
+    "wave": "W19",
+    "requirements": [
+      "FR-10",
+      "FR-11",
+      "FR-12",
+      "FR-13",
+      "FR-16",
+      "FR-17",
+      "FR-19",
+      "FR-21",
+      "FR-27"
+    ],
+    "title": "Hotel campaign",
+    "exercise": "Create, schedule, pause and publish a drink offer. Test Happy Hour, breakfast inclusion, separate visibility and redemption windows, direct link, and no valid offer.",
+    "evidence": "Only eligible stays see the correct destination. Empty slot disappears. Server discount, de-duplicated reach and attributed order value reconcile without a causal revenue claim."
+  },
+  {
+    "id": "JRN-D",
+    "scope": "gifts",
+    "source": "PRD:13.D",
+    "wave": "W22",
+    "requirements": [
+      "FR-21",
+      "FR-23",
+      "FR-24",
+      "FR-27"
+    ],
+    "title": "Special occasion",
+    "exercise": "Only on an approved synthetic gift profile: order a bouquet with a private message and intended time; change coverage and test cancellation. External dining remains off.",
+    "evidence": "Only the assigned supplier receives the authorized details, preparation, approved handoff and delivery are tracked, and denied suppliers see nothing."
+  },
+  {
+    "id": "JRN-E",
+    "scope": "external",
+    "source": "PRD:13.E",
+    "wave": "W23",
+    "requirements": [
+      "FR-21",
+      "FR-25",
+      "FR-26",
+      "FR-27"
+    ],
+    "title": "Optional voucher",
+    "exercise": "Only on an approved synthetic partner profile: separate branch checks eligibility without consumption, confirm twice concurrently and repeat after timeout. Then disable external dining.",
+    "evidence": "One atomic consumption, no second acceptance, no partner data across branches. Hotel services, in-house dining, campaigns and individually enabled gifts remain available."
+  }
+]

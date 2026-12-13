@@ -1,0 +1,128 @@
+{
+  "version": "acceptance-v1",
+  "scope": "synthetic planning and verification; never a production configuration",
+  "approval": "UNVERIFIED",
+  "tested_sha": null,
+  "evidence": [],
+  "inputs": {
+    "EN": "9bc84603efa7f0692c4ed9ace34dbf17121b8d5c12877dbe2134289552843624",
+    "AR": "d74070658bbd5829b7e04f09b86556c1ae6e3f2e8f57198e3f12932845b1ddb6"
+  },
+  "coverage": {
+    "functional": 28,
+    "quality": 12,
+    "categories": {
+      "core": 23,
+      "internal": 1,
+      "gifts": 2,
+      "external": 2
+    },
+    "casesPerCard": [
+      "allow",
+      "deny",
+      "concurrent",
+      "recover"
+    ],
+    "scenarios": {
+      "TWL": 18,
+      "DIN": 18,
+      "JRN": 5
+    },
+    "metrics": {
+      "OP": 13,
+      "BIZ": 8
+    }
+  },
+  "defaultProfile": "hotel",
+  "profiles": {
+    "hotel": {
+      "gifts": false,
+      "external": false,
+      "allow": [
+        "core",
+        "internal",
+        "cross-cutting"
+      ],
+      "exclude": [
+        "gifts",
+        "external"
+      ]
+    },
+    "hotel-gifts": {
+      "gifts": true,
+      "external": false,
+      "allow": [
+        "core",
+        "internal",
+        "cross-cutting",
+        "gifts"
+      ],
+      "exclude": [
+        "external"
+      ]
+    },
+    "hotel-external": {
+      "gifts": false,
+      "external": true,
+      "allow": [
+        "core",
+        "internal",
+        "cross-cutting",
+        "external"
+      ],
+      "exclude": [
+        "gifts"
+      ]
+    },
+    "hotel-both": {
+      "gifts": true,
+      "external": true,
+      "allow": [
+        "core",
+        "internal",
+        "cross-cutting",
+        "gifts",
+        "external"
+      ],
+      "exclude": []
+    }
+  },
+  "disabledForEveryProfile": [
+    "livePms",
+    "livePos",
+    "payments",
+    "roomPosting",
+    "messageDeliveryToRealPeople",
+    "customerDeployment"
+  ],
+  "exposureRules": {
+    "core": "Every profile: prove hotel services, hotel dining, campaigns, analytics and help with both options absent.",
+    "internal": "Every profile: separately authenticated administration only. Neither guests nor ordinary hotel operators may navigate to or use it.",
+    "gifts": "Explicit add-on approval and provider, hotel, stay, product and location eligibility must all hold.",
+    "external": "Explicit hotel approval, selected partner and branch, allowed offer and current stay. No automatic enrollment.",
+    "cross-cutting": "Apply to every enabled surface, including denial of every unselected module."
+  },
+  "stages": {
+    "TWL": "All eighteen checks are prerequisites of the first complete service milestone; do not expand live product work into dining before acceptance.",
+    "DIN": "First exercise at W17 with synthetic policies. Recheck campaign and reporting crossovers at W18 and W19.",
+    "JRN": "Repeat the five original journeys only in eligible profiles. Require denial proofs for each absent option."
+  },
+  "evidenceFields": [
+    "case_id",
+    "acceptance_version",
+    "profile",
+    "actor_scope",
+    "source_sha",
+    "build_digest",
+    "seed_digest",
+    "schema_revision",
+    "environment",
+    "command",
+    "observed",
+    "expected",
+    "first_outcome",
+    "reviewer",
+    "private_evidence_reference",
+    "limitations"
+  ]
+}

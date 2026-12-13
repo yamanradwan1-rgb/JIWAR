@@ -1,0 +1,399 @@
+[
+  {
+    "id": "OP-01",
+    "source": "12:1",
+    "label": {
+      "en": "Request volume",
+      "ar": "حجم الطلبات"
+    },
+    "unit": "requests",
+    "grain": "property × creation window × department × type",
+    "calculation": "count",
+    "requires": [
+      "accepted service-request records",
+      "original routing and type"
+    ],
+    "measure": "Count distinct created request IDs, including subsequent cancellations; distinguish an unaccepted command from a committed request.",
+    "denominator": null,
+    "unavailable": "Missing source or unresolved duplicates; zero only for a complete empty window.",
+    "control": "A retry, reassignment or multiple transitions cannot add another request."
+  },
+  {
+    "id": "OP-02",
+    "source": "12:2",
+    "label": {
+      "en": "Open requests",
+      "ar": "الطلبات المفتوحة"
+    },
+    "unit": "requests",
+    "grain": "property × as-of instant × current state",
+    "calculation": "count",
+    "requires": [
+      "versioned service states",
+      "terminal state policy"
+    ],
+    "measure": "Latest authorized state at the as-of instant is not terminal. Include older unfinished requests, even if created before this report window.",
+    "denominator": null,
+    "unavailable": "Unconfirmed state history or terminal set.",
+    "control": "Closing after the cutoff does not change the historic backlog. A second completion cannot reduce it twice."
+  },
+  {
+    "id": "OP-03",
+    "source": "12:3",
+    "label": {
+      "en": "Response time",
+      "ar": "زمن الاستجابة"
+    },
+    "unit": "seconds",
+    "grain": "property × creation cohort × department × request type",
+    "calculation": "duration",
+    "requires": [
+      "created timestamp",
+      "first valid acceptance"
+    ],
+    "measure": "First recorded acceptance minus creation. Show distribution and number still awaiting first acceptance separately.",
+    "denominator": null,
+    "unavailable": "No accepted requests, missing clock order or unknown acceptance semantics.",
+    "control": "Reassignment and second acceptance do not restart the clock. Missing responses are not zero seconds."
+  },
+  {
+    "id": "OP-04",
+    "source": "12:4",
+    "label": {
+      "en": "Delivery time",
+      "ar": "زمن التسليم"
+    },
+    "unit": "seconds",
+    "grain": "property × creation cohort × service or dining type",
+    "calculation": "duration",
+    "requires": [
+      "created timestamp",
+      "approved delivery or fulfillment timestamp"
+    ],
+    "measure": "First confirmed fulfillment minus creation; separate service completion from dining delivery. Report completed sample and unresolved remainder.",
+    "denominator": null,
+    "unavailable": "No valid pair or negative interval.",
+    "control": "Preparation and handoff are not delivery. A cancelled operation does not become a zero-duration delivery."
+  },
+  {
+    "id": "OP-05",
+    "source": "12:5",
+    "label": {
+      "en": "Completion rate",
+      "ar": "نسبة الإنجاز"
+    },
+    "unit": "fraction",
+    "grain": "property × creation cohort × department",
+    "calculation": "ratio",
+    "requires": [
+      "service cohort",
+      "state history at cutoff"
+    ],
+    "measure": "Distinct requests completed by the cutoff.",
+    "denominator": "All committed requests in that creation cohort, including cancelled or rejected requests.",
+    "unavailable": "Empty denominator or incomplete status ledger.",
+    "control": "Two completed plus one cancelled and one still open produce 2/4, not 2/2."
+  },
+  {
+    "id": "OP-06",
+    "source": "12:6",
+    "label": {
+      "en": "Completed order value",
+      "ar": "قيمة الطلبات المكتملة"
+    },
+    "unit": "integer minor units",
+    "grain": "property × currency × delivery window",
+    "calculation": "sum",
+    "requires": [
+      "delivered hotel dining orders",
+      "immutable price snapshots"
+    ],
+    "measure": "Sum one frozen reviewed total per delivered hotel order. Keep charges, tax and discount components traceable and exclude external orders.",
+    "denominator": null,
+    "unavailable": "Unknown currency, missing delivery, missing snapshot or incomplete input. Never infer collected cash.",
+    "control": "Two deliveries of one event still contribute one order. A later price change does not alter the total."
+  },
+  {
+    "id": "OP-07",
+    "source": "12:7",
+    "label": {
+      "en": "Average order value",
+      "ar": "متوسط قيمة الطلب"
+    },
+    "unit": "minor units per order",
+    "grain": "property × currency × delivery window",
+    "calculation": "ratio",
+    "requires": [
+      "same eligible order set as OP-06"
+    ],
+    "measure": "Exact OP-06 integer sum.",
+    "denominator": "Count of distinct delivered orders contributing to OP-06.",
+    "unavailable": "No delivered orders, mixed currencies or incomplete totals.",
+    "control": "Keep the fraction exact until display. A delivered zero-total order contributes one denominator unit."
+  },
+  {
+    "id": "OP-08",
+    "source": "12:8",
+    "label": {
+      "en": "Performance by restaurant",
+      "ar": "الأداء حسب المطعم"
+    },
+    "unit": "orders, minor units, fraction",
+    "grain": "property × outlet × currency × creation cohort",
+    "calculation": "breakdown",
+    "requires": [
+      "order, frozen venue association and state events"
+    ],
+    "measure": "For each outlet count distinct orders, sum delivered value by cutoff and count delivered orders.",
+    "denominator": "Per-outlet creation cohort for the completion share only.",
+    "unavailable": "Unknown outlet attribution or incomplete totals; empty per-outlet cohort yields no rate.",
+    "control": "Renaming a venue preserves its identity. Never combine a creation cohort share with a delivery-window numerator."
+  },
+  {
+    "id": "OP-09",
+    "source": "12:9",
+    "label": {
+      "en": "Performance by location",
+      "ar": "الأداء حسب الموقع"
+    },
+    "unit": "orders, minor units",
+    "grain": "property × destination type × zone × currency × order cohort",
+    "calculation": "breakdown",
+    "requires": [
+      "immutable destination and order history"
+    ],
+    "measure": "Count orders by the ordered destination and sum corresponding delivered value by cutoff, separately for room, pool and beach.",
+    "denominator": null,
+    "unavailable": "Unclassified destination or missing snapshot yields an explicit unknown bucket, not a guessed location.",
+    "control": "Retiring a chair does not move earlier activity to the room bucket. Do not expose guest room labels as aggregate dimensions."
+  },
+  {
+    "id": "OP-10",
+    "source": "12:10",
+    "label": {
+      "en": "Campaign reach",
+      "ar": "وصول الحملة"
+    },
+    "unit": "unique stay–campaign pairs",
+    "grain": "property × campaign × exposure window",
+    "calculation": "count",
+    "requires": [
+      "eligible exposure event",
+      "campaign revision",
+      "pseudonymous stay link"
+    ],
+    "measure": "Count distinct eligible stay and campaign pairs exposed during the window. Do not equate asset loading with exposure.",
+    "denominator": null,
+    "unavailable": "No approved exposure rule or an incomplete observation stream.",
+    "control": "Repeated exposures of the same campaign to one stay count once; a second stay in that room is a distinct pair."
+  },
+  {
+    "id": "OP-11",
+    "source": "12:11",
+    "label": {
+      "en": "Click-through rate",
+      "ar": "معدل النقر"
+    },
+    "unit": "fraction",
+    "grain": "property × campaign × exposure cohort",
+    "calculation": "ratio",
+    "requires": [
+      "OP-10 cohort",
+      "approved engagement event"
+    ],
+    "measure": "Exposed stay–campaign pairs with at least one qualifying interaction inside the approved window.",
+    "denominator": "Same OP-10 exposed pairs.",
+    "unavailable": "No exposed pairs, incomplete event input or undefined interaction window.",
+    "control": "Repeated taps count once. Exclude unexposed interactions and retain a separate quality counter."
+  },
+  {
+    "id": "OP-12",
+    "source": "12:12",
+    "label": {
+      "en": "Attributed conversion rate",
+      "ar": "معدل التحويل المرتبط"
+    },
+    "unit": "fraction",
+    "grain": "property × campaign × exposure cohort",
+    "calculation": "ratio",
+    "requires": [
+      "OP-10 cohort",
+      "campaign attribution rule and eligible orders"
+    ],
+    "measure": "Exposed pairs linked to at least one attributed order meeting the approved order-state and time policy.",
+    "denominator": "Same OP-10 exposed pairs.",
+    "unavailable": "Missing attribution policy, incomplete join or zero exposures.",
+    "control": "Multiple orders per pair do not multiply the numerator. Report association, not causal lift. Keep a separate delivered subset."
+  },
+  {
+    "id": "OP-13",
+    "source": "12:13",
+    "label": {
+      "en": "Discount value",
+      "ar": "قيمة الخصومات"
+    },
+    "unit": "integer minor units",
+    "grain": "property × campaign × currency × completion window",
+    "calculation": "sum",
+    "requires": [
+      "immutable discount allocations",
+      "completed orders"
+    ],
+    "measure": "Sum eligible committed discount allocations exactly once per delivered order line, subject to the allocation policy.",
+    "denominator": null,
+    "unavailable": "Ambiguous allocation, currency mismatch or missing historical discount.",
+    "control": "Do not sum an order-level discount and its line allocations together. Reconcile to the frozen total, not current percentage."
+  },
+  {
+    "id": "BIZ-01",
+    "source": "18:1",
+    "label": {
+      "en": "Guest activation",
+      "ar": "تفعيل النزلاء"
+    },
+    "unit": "fraction",
+    "grain": "property × eligible stay cohort",
+    "calculation": "ratio",
+    "requires": [
+      "eligible stay population",
+      "activation evidence"
+    ],
+    "measure": "Unique eligible stays that activate within the measurement period.",
+    "denominator": "All eligible stays in the same cohort.",
+    "unavailable": "Incomplete eligibility census, unknown policy or zero eligible stays.",
+    "control": "Multiple devices do not expand the activated population."
+  },
+  {
+    "id": "BIZ-02",
+    "source": "18:2",
+    "label": {
+      "en": "Guest engagement",
+      "ar": "تفاعل النزلاء"
+    },
+    "unit": "fraction",
+    "grain": "property × activated stay cohort",
+    "calculation": "ratio",
+    "requires": [
+      "activation cohort",
+      "eligible service or offer interaction"
+    ],
+    "measure": "Activated stays with an approved service or offer use while active.",
+    "denominator": "Same activated stay cohort.",
+    "unavailable": "Unknown engagement policy, incomplete events or no activated stays.",
+    "control": "Mere page loads are not usage. One stay with many actions counts once."
+  },
+  {
+    "id": "BIZ-03",
+    "source": "18:3",
+    "label": {
+      "en": "Incremental hotel revenue",
+      "ar": "الإيراد الإضافي داخل الفندق"
+    },
+    "unit": "currency-specific incremental margin",
+    "grain": "property × comparable periods and currency",
+    "calculation": "comparison",
+    "requires": [
+      "approved collected-sales ledger",
+      "matched baseline and variable costs"
+    ],
+    "measure": "Compare net collected margin with a fair approved baseline, applying discounts and variable costs once. Keep operational savings and added costs separate.",
+    "denominator": null,
+    "unavailable": "Unavailable: collection and settlement out of scope, no comparable authorized baseline.",
+    "control": "Gross order value, a discount or a tracked campaign click cannot substitute for collected incremental revenue."
+  },
+  {
+    "id": "BIZ-04",
+    "source": "18:4",
+    "label": {
+      "en": "Digital requests",
+      "ar": "الطلبات الرقمية"
+    },
+    "unit": "fraction",
+    "grain": "property × request or order type × creation window",
+    "calculation": "ratio",
+    "requires": [
+      "digital and non-digital channels",
+      "deduplicated service and dining records"
+    ],
+    "measure": "Operations initiated digitally under the agreed channel rule.",
+    "denominator": "All comparable operations across all channels in the same scope.",
+    "unavailable": "Unavailable without an approved all-channel denominator; digital-only data cannot establish a share.",
+    "control": "A digital order later entered manually is still one operation."
+  },
+  {
+    "id": "BIZ-05",
+    "source": "18:5",
+    "label": {
+      "en": "Team efficiency",
+      "ar": "كفاءة الفرق"
+    },
+    "unit": "seconds",
+    "grain": "property × department × request type and comparable shifts",
+    "calculation": "duration",
+    "requires": [
+      "OP-03 and OP-04 comparable cohorts",
+      "staffing policy"
+    ],
+    "measure": "Compare response and fulfillment distributions and coverage by period, not a single blended average.",
+    "denominator": null,
+    "unavailable": "No comparable events, missing department or sample too small under policy.",
+    "control": "A change in request mix is not automatically a saving. Report samples and assumptions first."
+  },
+  {
+    "id": "BIZ-06",
+    "source": "18:6",
+    "label": {
+      "en": "Guest satisfaction",
+      "ar": "رضا النزيل"
+    },
+    "unit": "ratings, complaints and response share",
+    "grain": "property × service cohort × policy version",
+    "calculation": "breakdown",
+    "requires": [
+      "accepted rating scale",
+      "complaints policy and records"
+    ],
+    "measure": "Show rating distribution and complaint counts under the property’s approved definitions.",
+    "denominator": "Comparable invited stays only for the response share.",
+    "unavailable": "Unavailable without an approved collection method, adequate sample and privacy policy.",
+    "control": "No complaint or no response is not a positive guest rating."
+  },
+  {
+    "id": "BIZ-07",
+    "source": "18:7",
+    "label": {
+      "en": "Hotel retention",
+      "ar": "الاحتفاظ بالفنادق"
+    },
+    "unit": "fraction",
+    "grain": "property subscription cohort × renewal window",
+    "calculation": "ratio",
+    "requires": [
+      "approved subscription periods",
+      "eligible renewal population"
+    ],
+    "measure": "Distinct properties retained under the approved renewal policy.",
+    "denominator": "All properties in the same eligible renewal cohort.",
+    "unavailable": "Unavailable without authoritative contract state or an eligible renewal population.",
+    "control": "A demo entitlement, trial extension or flag change does not by itself evidence renewal."
+  },
+  {
+    "id": "BIZ-08",
+    "source": "18:8",
+    "label": {
+      "en": "Expansion",
+      "ar": "التوسع"
+    },
+    "unit": "modules, properties",
+    "grain": "group × comparable onboarding or expansion period",
+    "calculation": "breakdown",
+    "requires": [
+      "approved property/group enrollment",
+      "additional module adoption"
+    ],
+    "measure": "Separate adoption of additional eligible modules from activation of additional properties in the group.",
+    "denominator": null,
+    "unavailable": "Unavailable without approved onboarding and adoption criteria and eligible client records.",
+    "control": "Repeated import and multiple staff accounts are not expansion. Do not treat test flags as paid adoption."
+  }
+]

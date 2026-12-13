@@ -1,0 +1,492 @@
+[
+  {
+    "id": "NFR-01",
+    "label": "Usability",
+    "source": [
+      "15.1",
+      "6.1",
+      "6.4"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W10",
+      "W25"
+    ],
+    "requires": [
+      "W09"
+    ],
+    "studies": [
+      "S04",
+      "S10",
+      "S15"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Mobile-first navigation",
+      "explicit empty, loading, delayed, success, error and offline states",
+      "accessible touch"
+    ],
+    "cases": {
+      "allow": "Complete guest and staff tasks without the presentation guide. Key actions are reachable on the narrowest target and with a virtual keyboard.",
+      "deny": "Reject false confirmations, competing primary actions, clipped essential labels, unreachable dialogs and submission while a decision is unresolved.",
+      "concurrent": "Rotate, resize, use Back, double tap or change language while a request is pending. Preserve only one command and the correct field context.",
+      "recover": "Resume safely after interruption, communicating status and fallback support without silently placing a new order."
+    },
+    "observe": "Task completion by journey, step count, elapsed time, user-observed failure point and review of each required UI state.",
+    "original": {
+      "en": "Usability: Mobile-first experience, short journeys, clear success, error, loading, and empty states, and touch-friendly controls.",
+      "ar": "سهولة الاستخدام: تجربة Mobile-first، مسارات مختصرة، وضوح حالات النجاح والخطأ والتحميل والفراغ، وأزرار كبيرة مناسبة للمس."
+    }
+  },
+  {
+    "id": "NFR-02",
+    "label": "Visual identity",
+    "source": [
+      "15.2",
+      "5"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W10",
+      "W20",
+      "W25"
+    ],
+    "requires": [
+      "W04"
+    ],
+    "studies": [
+      "S08",
+      "S15",
+      "S24"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Threshold mark and Alexandria",
+      "property versus platform identity",
+      "correct media, contrast, typography and spacing"
+    ],
+    "cases": {
+      "allow": "Compare approved artwork, colors, type loading and clear space in both directions and themes. Inspect 320, 360, 390, 430, 768, 1024, 1366, 1440 and 1920 CSS pixels.",
+      "deny": "Flag unlicensed images, misleading item photography, missing glyphs, transformed marks, broken image icons and invisible fallback text.",
+      "concurrent": "Change property, theme and direction during media loading. The last valid identity wins; a late response cannot brand another hotel.",
+      "recover": "Block one image or font in an isolated fixture. Show honest fallback content and restore normal rendering after retry. Never impersonate the property."
+    },
+    "observe": "Before, after and reviewed differences under fixed clock and fonts. Match asset origin, scope, byte hash, displayed label, intrinsic dimensions and legal review state.",
+    "original": {
+      "en": "Visual identity: JIWAR's Threshold mark, Alexandria typeface, and approved warm color palette, while respecting the hotel's identity in the guest portal.",
+      "ar": "الهوية البصرية: علامة Threshold والخط Alexandria والطابع اللوني الدافئ المعتمد لجِوار، مع مراعاة ظهور هوية الفندق في بوابة النزيل."
+    }
+  },
+  {
+    "id": "NFR-03",
+    "label": "Accessibility",
+    "source": [
+      "15.3",
+      "6.1"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W10",
+      "W25"
+    ],
+    "requires": [
+      "W04"
+    ],
+    "studies": [
+      "S15",
+      "S23"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "WCAG 2.2 AA engineering target",
+      "keyboard, touch, zoom, assistive reading, direction, reduced motion and non-color state"
+    ],
+    "cases": {
+      "allow": "Exercise modal focus entry and return, menu and form navigation, dynamic status announcements, disabled reasons, readable currency, mixed references and visible focus in both languages.",
+      "deny": "Reject keyboard traps, inaccessible alternatives, contrast or focus failures, inert controls and state communicated solely by color. A scanner alone cannot pass this gate.",
+      "concurrent": "Interrupt opening and closing dialogs, switch navigation mode and deliver status updates while editing. Do not steal focus or duplicate announcements.",
+      "recover": "Reload or reconnect after an operation. Restore meaningful focus and the current accessible error or receipt instead of replaying an animation."
+    },
+    "observe": "Automated results plus independent manual keyboard, screen-reader, zoom, reduced-motion and real-device checklist per supported flow and language.",
+    "original": {
+      "en": "Accessibility: Keyboard navigation, text contrast, layout direction aligned with language, and status indicators that do not rely solely on color.",
+      "ar": "إتاحة الاستخدام: دعم التنقل بلوحة المفاتيح وتباين النصوص وتحويل اتجاه الواجهة مع اللغة وعدم الاعتماد على اللون وحده لتمييز الحالات."
+    }
+  },
+  {
+    "id": "NFR-04",
+    "label": "Performance",
+    "source": [
+      "15.4",
+      "6.1",
+      "9.1"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W04",
+      "W25",
+      "W27"
+    ],
+    "requires": [
+      "W03"
+    ],
+    "studies": [
+      "S05",
+      "S15",
+      "S21"
+    ],
+    "lead": "worker-2",
+    "reviewer": "prime",
+    "facets": [
+      "Bounded first route, responsive images, menu interaction and recovery on a constrained connection"
+    ],
+    "cases": {
+      "allow": "Record p75 LCP, INP and CLS separately by journey and environment. Proposed field objectives are at most 2.5s, 200ms and 0.1; report missing field data rather than inventing it.",
+      "deny": "Flag unbounded lists, synchronous full-menu work, unrelated partner bundles on core paths, inaccessible fallback or failures hidden by mean timings.",
+      "concurrent": "Measure concurrent navigation, image decode, event delivery and reconnect. Report route bytes, long tasks and query counts separately; keep the critical command responsive.",
+      "recover": "Compare cold, warm and interrupted requests after cache invalidation. Recover without stale availability or a silent fixture fallback."
+    },
+    "observe": "Pinned build, device or emulator, browser, viewport, hardware, transport, raw distributions, sample size and separate lab versus field evidence.",
+    "original": {
+      "en": "Performance: Fast loading of menus and images, responsive behavior on connections throughout hotel facilities, and measurable performance targets.",
+      "ar": "الأداء: تحميل سريع للقوائم والصور واستجابة مناسبة للاتصال داخل مرافق الفندق، مع استهداف قياسات أداء قابلة للاختبار."
+    }
+  },
+  {
+    "id": "NFR-05",
+    "label": "Privacy and rights",
+    "source": [
+      "15.5",
+      "16",
+      "20"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W01",
+      "W05",
+      "W26"
+    ],
+    "requires": [
+      "W00"
+    ],
+    "studies": [
+      "S06",
+      "S08",
+      "S23"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Purpose-limited data",
+      "scoped retention and deletion",
+      "guest, employee and partner separation",
+      "registered media provenance"
+    ],
+    "cases": {
+      "allow": "Use only synthetic subjects and purpose-scoped fields. Trace each field through collection, access, processing, export, backup and removal with an accountable decision owner.",
+      "deny": "No personal or private hotel data, secret, raw trace or unlicensed asset in public evidence. No proof of permission means no real use.",
+      "concurrent": "Revoke a relationship during a queued export. Check authorization again at execution and retrieval; neither a stale report nor a cache may recreate access.",
+      "recover": "Exercise synthetic deletion and restore. Reapply applicable tombstones, retention exceptions and scoped redaction before making restored data available."
+    },
+    "observe": "Field-purpose register, demonstrated removal and restore check, minimal-view assertions, media evidence and separate legal approval gate.",
+    "original": {
+      "en": "Privacy: Minimal guest data, isolation of stay and organization information, and approved retention and deletion policies.",
+      "ar": "الخصوصية: الحد الأدنى من بيانات النزيل، وعزل معلومات الإقامات والمؤسسات، وسياسة احتفاظ وحذف معتمدة."
+    }
+  },
+  {
+    "id": "NFR-06",
+    "label": "Authorization and integrity",
+    "source": [
+      "15.6",
+      "16",
+      "20"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W05",
+      "W06",
+      "W07",
+      "W08",
+      "W26"
+    ],
+    "requires": [
+      "W04"
+    ],
+    "studies": [
+      "S06",
+      "S07",
+      "S08",
+      "S23"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Server-side authorization and input verification",
+      "scope, revocation, correct money and non-duplicated effects"
+    ],
+    "cases": {
+      "allow": "Verify each synthetic principal and action by role, organization, property, department and resource. Recheck the latest permission and business facts on each write.",
+      "deny": "Reject invalid sessions, missing tenant context, unauthorized changes and stale quotes. No unauthorized business effect or private detail in a denial.",
+      "concurrent": "Revoke permission during a competing write and return a connection to the pool. The next operation cannot inherit scope or create a duplicate record.",
+      "recover": "Restart and replay authorized synthetic requests after revocation. Keep the denial effective and the audit readable without personal details."
+    },
+    "observe": "Scoped positive and negative matrix, persisted before/after state, audit decisions, dependency inventory and independent defensive sign-off. No unsolved high-impact issue.",
+    "original": {
+      "en": "Security: Verify session validity, permissions, pricing, and availability at the service layer; prevent duplicate transactions and voucher abuse.",
+      "ar": "الأمان: إثبات صلاحية الجلسات والتحقق من الصلاحيات والسعر والتوفر على مستوى الخدمة، ومنع تكرار العمليات وإساءة إصدار القسائم."
+    }
+  },
+  {
+    "id": "NFR-07",
+    "label": "Continuity",
+    "source": [
+      "15.7",
+      "6.4",
+      "16"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W05",
+      "W13",
+      "W28"
+    ],
+    "requires": [
+      "W04"
+    ],
+    "studies": [
+      "S06",
+      "S11",
+      "S12",
+      "S22"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Order and event durability",
+      "fallback contact",
+      "monitored restoration",
+      "explicit RPO and RTO approval"
+    ],
+    "cases": {
+      "allow": "Restore a private, synthetic data and media set into an isolated environment and reconcile the ledger, relationships, settings, effects and outstanding queues.",
+      "deny": "Do not accept unreadable backups, gaps in the recovery chain, irreversible untested changes, unconfirmed receipts or silent loss of acknowledged work.",
+      "concurrent": "Interrupt a processor between commit and delivery while a client retries. Keep exactly one committed operation and one user-visible logical effect.",
+      "recover": "Measure actual loss interval and time to verified service resumption. Stop on inconsistency, retain originals and show approved support alternatives during downtime."
+    },
+    "observe": "Recovery point, restore manifest, measured loss/time, sampled totals and ownership, event reconciliation and independently approved objectives before any availability promise.",
+    "original": {
+      "en": "Continuity: Preserve request records, manage outages, recovery, and backups, and provide an alternative contact channel during interruptions.",
+      "ar": "الاستمرارية: الحفاظ على سجلات الطلبات، وإدارة الأعطال والاستعادة والنسخ الاحتياطي، ووجود مسار بديل للتواصل عند الانقطاع."
+    }
+  },
+  {
+    "id": "NFR-08",
+    "label": "Scalability and separation",
+    "source": [
+      "15.8",
+      "16",
+      "21"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W04",
+      "W07",
+      "W27",
+      "W28"
+    ],
+    "requires": [
+      "W03"
+    ],
+    "studies": [
+      "S05",
+      "S06",
+      "S12",
+      "S21",
+      "S22"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Property, branch and module isolation",
+      "horizontal API behavior",
+      "fair queues",
+      "bounded connections and aggregate work"
+    ],
+    "cases": {
+      "allow": "Design for at least 5,000 active users, then validate using isolated load generators and representative synthetic data. Keep the workload distinct from open sockets and request rate.",
+      "deny": "Any cross-property leak, duplicate or lost acknowledged command is a failure. Generator saturation or missing samples invalidate capacity conclusions.",
+      "concurrent": "Mix reads, writes, live updates, queue processing, reports and reconnects under an intentionally hot property. Measure smaller tenants separately and check the entire pool budget.",
+      "recover": "Remove a test instance, restore capacity and drain the backlog. Reconcile each unique operation, then rerun the same workload on any proposed server candidate."
+    },
+    "observe": "Separate active-users, arrival-rate, spike, soak and recovery reports with p95/p99 by critical class, query costs, resource limits and persistent outcome counts.",
+    "original": {
+      "en": "Scalability: Separate properties, branches, departments, and product modules while standardizing foundational contracts and concepts.",
+      "ar": "قابلية التوسع: فصل المنشآت والفروع والأقسام ووحدات المنتج، مع توحيد العقود والمفاهيم الأساسية."
+    }
+  },
+  {
+    "id": "NFR-09",
+    "label": "Engineering recovery",
+    "source": [
+      "protocol:02-operation",
+      "protocol:03-memory",
+      "protocol:04-safety",
+      "protocol:17-monitoring"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W02",
+      "W03",
+      "W12"
+    ],
+    "requires": [
+      "W01"
+    ],
+    "studies": [
+      "S01",
+      "S02",
+      "S04"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Exclusive reservations",
+      "durable evidence",
+      "reproducible recovery and independent review"
+    ],
+    "cases": {
+      "allow": "Demonstrate one current lease per task, actor and conflicting path set, with dependency and review gates, immutable tested tree and bounded attempts.",
+      "deny": "Refuse expired or superseded reports, failed tests, conflicting trees and repeated work. No worker may approve its own implementation.",
+      "concurrent": "Race two claims and submit a delayed result after reassignment. Exactly one active lease and one validated completion can win.",
+      "recover": "Interrupt a synthetic worker, the supervisor and its context separately. Resume from a verified checkpoint, distinguish unknown external effects and reconcile before retry."
+    },
+    "observe": "Independent replay of interruption, duplicate, timeout, failed-test, conflict, restore and stale-result cases. Off-host persistence and actual cloud restart remain separate proof."
+  },
+  {
+    "id": "NFR-10",
+    "label": "Release and provenance",
+    "source": [
+      "protocol:04-safety",
+      "protocol:11-preview",
+      "protocol:16-handoff",
+      "protocol:17-monitoring"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W03",
+      "W29",
+      "W30"
+    ],
+    "requires": [
+      "W02"
+    ],
+    "studies": [
+      "S02",
+      "S04",
+      "S08",
+      "S23",
+      "S24"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "One private development preview",
+      "reproducible builds",
+      "checkpoint integrity",
+      "no deployment authority"
+    ],
+    "cases": {
+      "allow": "Check a source revision, single lock, evidence, schema, build and rollback together. Only the authorized private preview may show the tested integrated state and actual revision.",
+      "deny": "Reject a failed or stale candidate, anonymous access, additional preview, private artifact in public Git, changed remote head or any production deployment.",
+      "concurrent": "Race two candidate updates. Serve one verified revision without falsely labeling a prior build as current. Never force a changed remote reference.",
+      "recover": "Restore the last approved output at the same private address, reconcile Git and evidence after an uncertain checkpoint result and retain immutable source history."
+    },
+    "observe": "Exact author, reviewer, test and remote commit/tree mapping, build digest, private-access proof, release decision and no production or customer-domain action."
+  },
+  {
+    "id": "NFR-11",
+    "label": "Integration and money boundaries",
+    "source": [
+      "16",
+      "17",
+      "20",
+      "protocol:01-decisions",
+      "protocol:09-integrations"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W09",
+      "W17",
+      "W24"
+    ],
+    "requires": [
+      "W08"
+    ],
+    "studies": [
+      "S16",
+      "S17",
+      "S18",
+      "S20"
+    ],
+    "lead": "worker-1",
+    "reviewer": "worker-2",
+    "facets": [
+      "Provider-independent contracts",
+      "manual and fake adapters only",
+      "independent ticket and fulfillment state",
+      "settlement disabled"
+    ],
+    "cases": {
+      "allow": "Run the same contract against manual and synthetic adapters. Expose service and dining prices without recording collection or requiring a live PMS/POS.",
+      "deny": "No live connector, payment, room posting, refund or provider default. A simulated acknowledgement is never proof of real processing or a commercial agreement.",
+      "concurrent": "Deliver duplicate, delayed and out-of-order test events around checkout and ticket acknowledgement. Reconcile references, avoid duplicate tickets and never revive closed stays.",
+      "recover": "After ambiguous acceptance, query by correlation key or send to a manual review queue before retry. Keep the original ledger and disable an adapter without dropping orders."
+    },
+    "observe": "Contract versions, source-of-truth ownership, capabilities, synthetic ledger, manual exception state, no external sends and explicit gates for any future live integration."
+  },
+  {
+    "id": "NFR-12",
+    "label": "Independent acceptance",
+    "source": [
+      "15",
+      "20",
+      "protocol:10-verification",
+      "protocol:14-status",
+      "protocol:16-handoff"
+    ],
+    "scope": "cross-cutting",
+    "waves": [
+      "W25",
+      "W26",
+      "W29",
+      "W30"
+    ],
+    "requires": [
+      "W24"
+    ],
+    "studies": [
+      "S15",
+      "S21",
+      "S22",
+      "S23"
+    ],
+    "lead": "prime",
+    "reviewer": "worker-1",
+    "facets": [
+      "Evidence by scope",
+      "real devices and hotel trial",
+      "explicit non-production candidate decision"
+    ],
+    "cases": {
+      "allow": "Review all enabled journeys on approved equipment with authorized participants and synthetic data only. Match every required scenario to test evidence, environment, revision and independent reviewer.",
+      "deny": "No self-approval, unexplained skip, silently changed threshold, unapproved real data, simulated success, inferred hotel endorsement or release based only on screenshots.",
+      "concurrent": "Exercise separate guest/staff sessions during an operational handover and service interruption. Reconcile request ownership, activity, staff accountability and fallback procedures.",
+      "recover": "Abort a synthetic pilot safely after a stop condition, preserve redacted evidence and restore the review environment. Reopen invalidated approvals before any next candidate."
+    },
+    "observe": "Per-gate PASS, FAIL, BLOCKED or justified N/A; explicitly unverified scope, one candidate manifest and READY, NOT READY or BLOCKED without publication."
+  }
+]
