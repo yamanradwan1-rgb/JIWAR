@@ -6,6 +6,11 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 
 ## Current handoff
 
+- 2026-12-13T05:20:25Z • W02-R-01, Worker 2 / QA. Probe preparation complete; supervisor execution and independent review pending. [Evidence](../../evidence/W02-recovery.md).
+- Branch `checkpoint/w02-recovery`, starting point `1540cb72e5eef7e1c8a6f1884b760d98b0e6beab`. Prime to synchronize the isolated checkpoint and provide the exact candidate. Worker 1 reviews; no unattended operation.
+
+## Previous handoff · W00-FE-QA
+
 - 2026-12-13T03:59:57Z • W00-FE • worker-2/qa • submitted for independent review. FR-01…28 baseline coverage only (S02, S04, S15, S23). No product acceptance.
 - Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Prime holds integration and review; manual ownership until handoff, no automated lease.
 - Next: Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
@@ -152,3 +157,42 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 8. All new test servers exited. The 112 compiled files verified before and after the probes. No shared Preview or deployment. Earlier evidence retained; revert only documentation via review if needed.
 9. Pending reviewer decision, final integration validation and checkpoint synchronization by Prime. Pinned Chromium, Edge, real devices, assistive technology, approved photo rights, historic image parity and operational acceptance remain open.
 10. Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
+
+## W02-R-QA-01 • 2026-12-13T05:11:12Z • استلام اختبار التعافي المستقل
+
+1. Worker 2 / QA، حجز Prime اليدوي W02-R، ‏NFR-09 بفروعه الأربعة، المراجع Worker 1. انتهت مراجعة التخطيط وسُجل تسليمها بصورة مستقلة.
+2. قرأت AGENTS وقرارات النطاق والتشغيل والحماية والتسليم والحالة ودليل الموجات والذاكرة و[خطة S01](https://github.com/yamanradwan1-rgb/JIWAR/blob/e1d3664ab85cfb48dd99ccf4db397f8fd125041c/docs/autonomy/plans/S01.md) وعقد القبول وإصدار W02 التجريبي الأول. لا قراءة لتنفيذ المشرف لتصميم الضوابط.
+3. طابقت شجرة `2c916c5` مع `1540cb72` عند `f3930322eb8798237125b503f17dd40aefcf7934` قبل `git switch -c checkpoint/w02-recovery`. نقطة العودة `1540cb72e5eef7e1c8a6f1884b760d98b0e6beab` نظيفة. عدّلت السجل وحده عند الاستلام.
+4. بقية الحجز: `tooling/acceptance/recovery_probes.py` و`docs/autonomy/evidence/W02-recovery.md`. واجهة JSON بعملية مستقلة لكل طلب، ومخازن ومجلدات Git اصطناعية خاصة. لا استيراد للتنفيذ ولا استخدام مستودع المنتج كهدف.
+5. `git status -sb` و`git diff --quiet` و`git rev-parse`: توافق فعلي. Python 3.12.16، SQLite 3.53.1، Git 2.56.1. بصمة العقد عند الاستلام `b4141dcdea5a76d7feebed1398544831341229fce1068c682bea4e648499c46f`.
+6. لم يُشغّل المشرف أو أي حالة بعد. طلبت من Prime تحديد شكل اللقطة وقرار الرفض بعد تلف الدليل وآلية عزل المهمة غير المكتملة وحد إعادة المحاولة.
+7. معيار النجاح: الحالات التسع مع حالة مستقلة، تحقق من السجل والأدلة الفعلية ورفض الاستئناف القديم أو الموافقة الذاتية. لا يثبت تخزين محلي صلاحية سحابية غير مراقبة.
+8. تحتفظ المراجعة بالنتيجة الأولى وأي فشل ومخرجاته في نطاق خاص منفصل. يُستعاد فرع الاختبارات من البصمة أعلاه دون إتلاف شجرة أصلية أو تشغيل مستخدم.
+9. لا تدخل في نشاط عامل حقيقي ولا إرسال أو تغيير إعداد أو نشر أو اعتماد للمنتج. تبقى W00 حمراء واعتماد W01 خاصاً بالتخطيط.
+10. إعداد شواهد بعمليات مؤقتة منفصلة وفحص ضابط خاطئ عمداً، ثم التشغيل على المرجع المستقر الذي يسلّمه Prime ومراجعة Worker 1.
+
+## W02-R-QA-02 • 2026-12-13T05:17:57Z • الضابط السلبي الأول
+
+1. Worker 2 / QA، ‏W02-R على `checkpoint/w02-recovery`، الأصل `1540cb72e5eef7e1c8a6f1884b760d98b0e6beab`. راجعت العقد المنشور [W02-P-02](https://github.com/yamanradwan1-rgb/JIWAR/blob/b97dfcdc2cd98295d49d6fd05476420c5f10370d/docs/autonomy/evidence/W02-contract.md) وطابق بصمة الاستلام.
+2. أضاف Prime صراحةً `tooling/acceptance/recovery_cases.py` إلى الحجز لفصل الحالات عن أداة التشغيل. كتبت الملفين لهذا الاختبار وهذه الذاكرة فقط. لا استيراد أو قراءة لتنفيذ المشرف.
+3. ثبّت Prime أن evidence بصمة البايتات، وأن رفض العملية العادي لا يضيف حدثاً، وانتقال العمل غير المكتمل يتطلب عزلاً صريحاً بعد استكمال التأكيدات. سجلت افتراضات الاختبار في الحالات لا في عقد جديد.
+4. معيار الفشل الأول: بديل خاص خاطئ يعيد النجاح دائماً وينسى كل الحجوزات. لا يُعامل أي تشغيل لهذا البديل كتجربة للمشرف.
+5. فحص Python 3.12.16 لتركيب الملفين واكتشاف الحالات: 25. في أول بدء رفضت أداة العزل مجلداً مؤقتاً قبل إنشاء أي حالة لأنّها عثرت على اسم `.git` عند نقطة تركيب ليست مستودعاً. حفظت الخطأ الأول.
+6. صححت الكشف إلى طلب Git مستقل ببيئة محدودة؛ لا يُسمح إلا بجواب صريح «ليس مستودعاً». في جذر جديد، `python3 -I -B tooling/acceptance/recovery_probes.py CLI RUN` خرج 1 وأظهر 25/25 إخفاقاً متوقعاً للبديل المتعمد، أولها 01-before-report. عشرون بسبب غياب المهمة، وأربعة لفائزين، وواحد لقبول طلب غير صالح.
+7. بصمة الملخص الأول `d17b65ef2ee3714f9cae1b27a575e53c2331cf086808646d31a9b916889e9d5b`. المجلدات والشواهد والتتبعات محلية غير منشورة. لا تضاف النتائج لاختبارات المنتج.
+8. تبلغ عملية العامل الاصطناعي حد الخروج بعد الرد المؤكد فقط. عمليات السباق تنتظر حاجزاً مشتركاً، ولا ينهي الاختبار إلا العمليات المؤقتة التي بدأها بنفسه.
+9. بانتظار مرجع تنفيذ مستقر ومراجعة Worker 1. لا اعتماد استقلال هويات أو استرجاع مضيف أو خدمة خارجية أو تصريح تشغيل تلقائي.
+10. أضف ضوابط الدليل اليتيم والتعافي قبل التأكيد، وأعد فحص العزل والضابط الخاطئ، وثبّت نقطة محلية قبل فحص التنفيذ.
+
+## W02-R-QA-03 • 2026-12-13T05:20:25Z • تسليم الأداة قبل تجربة المشرف
+
+1. Worker 2 / QA، ‏W02-R-01، ‏NFR-09 وS01، الفرع `checkpoint/w02-recovery` من `1540cb72e5eef7e1c8a6f1884b760d98b0e6beab`. أراجع أسماء الحالات والتوقعات والملفات المسندة قبل التسليم.
+2. أجريت تغييرات محصورة في مشغّل الاستعادة وملف الحالات المجاور و[التقرير](../../evidence/W02-recovery.md) وهذا السجل. يبقى عقد Prime الأصلي دون تغيير.
+3. أضفت منع الاستعادة بدليل تالف بعد النقل، ورفض الدليل غير المفهرس ووقت النظام المفروض. صارت الحالات 28، بينها ستة سباقات بحاجز إدخال. تراجع الأداة أثر الطلب والرد وسلامة الملف لا رمز الخروج وحده.
+4. يقيس المشغّل محلياً زمن الأمر والسباق وبصمة المدخلات والمخرجات. الرمز 87 لعملية العامل المؤقت يأتي بعد الإقرار، ولا يفوّض إيقاف شخص أو عامل تشغيل فعلي.
+5. `python3 -I -B review.py` ومقارنته بـ`-O`: 12 رفضاً و4 قبول لأشكال الردود و3 حالات رفض للمسار. لا اعتماد على assert القابلة للتعطيل. الملفان 446 و482 سطراً، أطول دالة 37 سطراً، المكتبة القياسية فقط.
+6. بقي أول فشل محفوظاً. خرج تشغيلان مستقلان ضد بديل خاطئ بالرمز 1، في كل منهما 28 حالة مكتشفة ومنفذة وفاشلة للبديل دون تخطٍّ. تطابق التصنيف في سجلّي المراجعة، وتحققت بصمات 108 طلبات و108 ردود في كل تشغيل.
+7. بصمة بيان التجارب السلبية الخاصة ذي 13 بنداً في التقرير. لا نتيجة للمشرف المستهدف بعد. لا تخلط اختبار البديل المحلي بأدلة التطبيق أو السحابة.
+8. الاستعادة من الأصل أعلاه مع إعادة التحقق من السجل والفروق، ومجلد جديد لكل تجربة. لا دمج أو نشر أو تشغيل خارجي.
+9. الاعتماد النهائي وتكرار التجربة عند Worker 1 بعد استلام البصمة من Prime. لا تفتح الأداة صلاحية تشغيل غير مراقب.
+10. تسليم W02-R-01 إلى Prime للمزامنة. أستأنف عند وصول نسخة ثابتة من واجهة البروتوكول؛ أرفع أول رفض أو تعارض دون تعديل قبول المؤلف.
