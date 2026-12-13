@@ -21,6 +21,7 @@ type SessionPrincipal = Readonly<{
   kind: Audience;
   assurance: Assurance;
   verifiedAt: number;
+  checkedAt: number;
   expiresAt: number;
 }>;
 
@@ -102,13 +103,14 @@ export async function authorizeSession(
   const row = rows[0];
   if (!row) return { kind: 'signed_out' };
   const verifiedAt = Number(row.verified_at_ms);
+  const checkedAt = Number(row.checked_at_ms);
   if (sensitive && audience !== 'staff') return { kind: 'signed_out' };
-  if (sensitive && (row.assurance !== 'mfa' || Number(row.checked_at_ms) - verifiedAt >= 300000)) {
+  if (sensitive && (row.assurance !== 'mfa' || checkedAt - verifiedAt >= 300000)) {
     return { kind: 'step_up' };
   }
   return { kind: 'authorized', principal: {
     subjectId: row.subject_id, kind: audience, assurance: row.assurance,
-    verifiedAt, expiresAt: Number(row.expires_at_ms)
+    verifiedAt, checkedAt, expiresAt: Number(row.expires_at_ms)
   } };
 }
 

@@ -47,10 +47,16 @@ test('a verified assertion binds one issuer and subject, not a contact field or 
     const second = await issue(issuer, proof({ issuer: 'two' }));
     const { handle } = first;
     assert.ok(handle.length === 43 && handle !== second);
+    const before = await afterChange(admin, p.verifiedAt);
     const result = await locked(runtime, handle);
     const peer = await locked(runtime, second);
     assert.ok(result.kind === 'authorized' && result.principal.subjectId === a);
     assert.ok(peer.kind === 'authorized' && peer.principal.subjectId === b);
+    const after = await afterChange(admin, before);
+    assert.ok(Number.isSafeInteger(result.principal.checkedAt));
+    assert.ok(result.principal.checkedAt >= before && result.principal.checkedAt <= after);
+    assert.ok(peer.principal.checkedAt >= result.principal.checkedAt && peer.principal.checkedAt <= after);
+    // The database decision timestamp belongs to the server only.
     assert.deepEqual(await inspectSession(runtime, handle, 'staff'), {
       version: 1, kind: 'active', audience: 'staff', expiresAt: p.expiresAt
     });
