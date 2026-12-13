@@ -25,6 +25,36 @@ PROFILES = {'hotel': (False, False), 'hotel-gifts': (True, False),
             'hotel-external': (False, True), 'hotel-both': (True, True)}
 OFF = {'livePms', 'livePos', 'payments', 'roomPosting',
        'messageDeliveryToRealPeople', 'customerDeployment'}
+EVIDENCE = {
+    'case_id', 'acceptance_version', 'profile', 'actor_scope', 'source_sha',
+    'build_digest', 'seed_digest', 'schema_revision', 'environment', 'command',
+    'observed', 'expected', 'first_outcome', 'reviewer',
+    'private_evidence_reference', 'limitations',
+}
+MATRIX_WAVES = ('09–10 09 11 12 12 13 09 08 07+20 18 18 18 14 15 16 15 17 17 '
+                '19 13 10+25 10 22 22 23 23 20+23 21').split()
+MILESTONES = {
+    'TWL': 'PRD:13.A + protocol:06-roadmap + protocol:10-verification',
+    'DIN': 'protocol:10-verification',
+}
+JOURNEYS = {
+    'A': ('W13', {'FR-04', 'FR-05', 'FR-06'}),
+    'B': ('W19', {'FR-13', 'FR-14', 'FR-15', 'FR-16', 'FR-17', 'FR-18', 'FR-19'}),
+    'C': ('W19', {'FR-10', 'FR-11', 'FR-12', 'FR-19'}),
+    'D': ('W22', {'FR-23', 'FR-24'}),
+    'E': ('W23', {'FR-25', 'FR-26'}),
+}
+AGGREGATIONS = ('count count duration duration ratio sum ratio breakdown breakdown count '
+                'ratio ratio sum ratio ratio comparison ratio duration breakdown ratio breakdown').split()
+# Change control for this draft, not an independent judgement about engineering prose.
+# Functional recheck waves beyond the matrix minimum remain open to scheduling.
+DRAFT = {
+    'contract': 'ce739d01de1cc82d8dcc511f5a0f2436d9bf5110dc4768a5aeb6ef6b36df20a5',
+    'functional': '24deadff5a00da2874f569211d3d1d5a3463b98ad45ccd86cbf16fe2a7882f03',
+    'quality': '53df2ca057ba1dcb63b33c59aa698f6dec01acd0b4e78a19be344d7c24c9f2b4',
+    'scenarios': '898a0776954c1fff6874310f6497cd4fd56086b1b25c2a5f06c142e4bf6bb217',
+    'metrics': 'bccf00ea87b4f6e97ed47a09242b3495cd9c9e3c38989a0a3eaa7db46c591665',
+}
 WORD = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 
 
@@ -35,6 +65,25 @@ class Invalid(ValueError):
 def check(ok, reason):
     if not ok:
         raise Invalid(reason)
+
+
+def nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def strings(value, *, empty=False):
+    return (isinstance(value, list) and (empty or bool(value))
+            and all(nonblank(x) for x in value) and len(set(value)) == len(value))
+
+
+def verify_draft(data):
+    for section, expected in DRAFT.items():
+        content = data[section]
+        if section == 'functional':
+            content = [{k: v for k, v in row.items() if k != 'waves'} for row in content]
+        encoded = json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        check(sha256(encoded.encode()).hexdigest() == expected,
+              'draft changed; review acceptance version and impact: ' + section)
 
 
 def unique_object(items):
@@ -84,31 +133,34 @@ def verify_contract(c):
     expected_fields = {'version', 'scope', 'approval', 'tested_sha', 'evidence', 'inputs',
                        'coverage', 'defaultProfile', 'profiles', 'disabledForEveryProfile',
                        'exposureRules', 'stages', 'evidenceFields'}
-    check(set(c) == expected_fields, 'unrecognized contract field')
+    check(isinstance(c, dict) and set(c) == expected_fields, 'unrecognized contract field')
+    check(c['scope'] == 'synthetic planning and verification; never a production configuration',
+          'planning scope')
     check(c['version'] == 'acceptance-v1', 'criterion version')
     check(c['approval'] == 'UNVERIFIED' and c['tested_sha'] is None
           and c['evidence'] == [], 'planning is not execution')
     check(c['inputs'] == DOCX, 'unrecognized originals')
     check(c['defaultProfile'] == 'hotel' and set(c['profiles']) == set(PROFILES), 'profile set')
-    check(set(c['disabledForEveryProfile']) == OFF and
-          len(c['disabledForEveryProfile']) == len(OFF), 'unsafe capability')
+    check(strings(c['disabledForEveryProfile']) and set(c['disabledForEveryProfile']) == OFF,
+          'unsafe capability')
     check(c['coverage'] == {
         'functional': 28, 'quality': 12, 'casesPerCard': CASES,
         'categories': {'core': 23, 'internal': 1, 'gifts': 2, 'external': 2},
         'scenarios': {'TWL': 18, 'DIN': 18, 'JRN': 5}, 'metrics': {'OP': 13, 'BIZ': 8},
     }, 'counts must not be redefined by the candidate')
     all_scopes = {'core', 'internal', 'cross-cutting', 'gifts', 'external'}
-    check(set(c['exposureRules']) == all_scopes, 'missing scope rule')
+    for name, keys in [('exposureRules', all_scopes), ('stages', {'TWL', 'DIN', 'JRN'})]:
+        check(isinstance(c[name], dict) and set(c[name]) == keys
+              and all(nonblank(v) for v in c[name].values()), 'missing rule: ' + name)
     for name, (gift, external) in PROFILES.items():
         p = c['profiles'][name]
         check(set(p) == {'gifts', 'external', 'allow', 'exclude'}, 'unrecognized profile rule')
         check(p['gifts'] is gift and p['external'] is external, 'option switch')
         excluded = {k for k in ('gifts', 'external') if not p[k]}
-        check(len(p['exclude']) + len(p['allow']) == len(all_scopes) and
+        check(strings(p['allow']) and strings(p['exclude'], empty=True) and
               set(p['exclude']) == excluded and set(p['allow']) == all_scopes - excluded,
               'optional dependency leaked')
-    check({'reviewer', 'source_sha', 'first_outcome', 'build_digest', 'seed_digest',
-           'case_id', 'schema_revision', 'private_evidence_reference'} <= set(c['evidenceFields']),
+    check(strings(c['evidenceFields']) and set(c['evidenceFields']) == EVIDENCE,
           'missing evidence provenance')
 
 
@@ -118,7 +170,7 @@ def check_source(ref):
         check(re.fullmatch(r'\d\d-[a-z-]+', stem) and (PROTOCOL / f'{stem}.md').is_file(),
               'unknown project source')
     else:
-        check(re.fullmatch(r'(?:[1-9]|1\d|2[0-2]|6\.[1-4]|8\.[1-4]|9\.[1-5]|13\.[A-E]|15\.[1-8]|14:FR-\d\d)', ref),
+        check(re.fullmatch(r'(?:[1-9]|1\d|2[0-2]|6\.[1-4]|8\.[1-4]|9\.[1-5]|13\.[A-E]|15\.[1-8]|14:FR-(?:0[1-9]|1[0-9]|2[0-8]))', ref),
               'unknown PRD location')
 
 
@@ -127,6 +179,9 @@ def verify_sources(originals):
     rows = [[part.strip() for part in line.split('|')[1:4]]
             for line in matrix.splitlines() if line.startswith('| FR-')]
     check(rows == originals['ar']['functional'], 'engineering matrix diverges from Arabic PRD')
+    waves_by_row = [line.split('|')[4].strip() for line in matrix.splitlines()
+                    if line.startswith('| FR-')]
+    check(waves_by_row == MATRIX_WAVES, 'engineering wave minima changed')
     roadmap = (PROTOCOL / '06-roadmap.md').read_text(encoding='utf-8')
     waves = re.findall(r'^\| (W[0-9]{2}) \|', roadmap, re.MULTILINE)
     check(waves == ['W00', *sequence('W', 30)], 'roadmap wave IDs')
@@ -137,8 +192,27 @@ def verify_sources(originals):
           'study file missing')
 
 
+def verify_reverse(cards, table):
+    expected = []
+    count = 0
+    for study in sequence('S', 24):
+        refs = [r['id'] for r in cards.values() if study in r['studies']]
+        check(refs, 'unreferenced study: ' + study)
+        expected.append(f"| [{study}](../plans/README.md) | {', '.join(refs)} | {len(refs)} |")
+        count += len(refs)
+    rows = [line for line in table.splitlines() if line.startswith('| [S')]
+    check(rows == expected and count == 142, 'reverse study links')
+    headings = re.findall(r'^\| ([0-9]{2})\. ', table, re.MULTILINE)
+    check(headings == sequence('', 18), 'narrative study review headings')
+
+
 def verify_cards(d, originals):
     f, q = d['functional'], d['quality']
+    check(isinstance(f, list) and isinstance(q, list), 'card collections')
+    for row in f + q:
+        check(isinstance(row, dict) and all(strings(row[k])
+              for k in ('source', 'facets', 'requires', 'waves', 'studies')),
+              'card fields must be nonempty arrays of unique text')
     check([r['id'] for r in f] == sequence('FR-', 28), 'functional coverage')
     check([r['id'] for r in q] == sequence('NFR-', 12), 'quality coverage')
     check(Counter(r['scope'] for r in f) == d['contract']['coverage']['categories'], 'scope counts')
@@ -146,14 +220,18 @@ def verify_cards(d, originals):
         f_id = r['id']
         scope = 'gifts' if i in (22, 23) else 'external' if i in (24, 25) else 'internal' if i == 27 else 'core'
         check(r['scope'] == scope and r['source'][0] == '14:' + f_id, 'functional origin or scope')
+        minimum = {'W' + w for w in re.split('[+–]', MATRIX_WAVES[i])}
+        check(minimum <= set(r['waves']), 'missing engineering wave: ' + f_id)
+        check(set(r['original']) == {'label', 'criterion'} and
+              all(set(v) == set(originals) for v in r['original'].values()), 'original shape')
         for lang, source in originals.items():
             doc_id, title, criterion = source['functional'][i]
             check(doc_id == f_id and title == r['original']['label'][lang]
                   and criterion == r['original']['criterion'][lang], 'changed original: ' + f_id)
     for i, r in enumerate(q):
-        check(r['scope'] == 'cross-cutting' and r['label'].strip(), 'quality scope')
+        check(r['scope'] == 'cross-cutting' and nonblank(r['label']), 'quality scope')
         if i < 8:
-            check(r['source'][0] == f'15.{i+1}' and all(
+            check(set(r['original']) == set(originals) and r['source'][0] == f'15.{i+1}' and all(
                 r['original'][lang] == source['quality'][i] for lang, source in originals.items()),
                 'quality origin')
         else:
@@ -173,16 +251,17 @@ def verify_cards(d, originals):
         if c_id.startswith('FR-') or int(c_id.split('-')[1]) <= 8:
             expected.add('original')
         check(set(card) == expected, 'unexpected fields or approval on planning card')
-        check(all(isinstance(x, str) and x.strip() for x in card['facets']), 'empty facet')
-        check(card['source'] and card['facets'] and card['observe'].strip(), 'missing detail')
+        check(nonblank(card['observe']), 'missing detail')
+        direct = [r for r in card['source'] if r.startswith('14:')]
+        check(direct == (['14:' + c_id] if c_id.startswith('FR-') else []), 'direct FR source')
         for ref in card['source']:
             check_source(ref)
         for name, valid in [('waves', allowed), ('requires', allowed), ('studies', tasks)]:
             values = card[name]
-            check(values and len(values) == len(set(values)) and set(values) <= valid,
+            check(set(values) <= valid,
                   'bad dependency: ' + c_id)
         check(max(card['requires']) < min(card['waves']), 'dependency order: ' + c_id)
-        check(set(card['cases']) == set(CASES), 'scenario classes: ' + c_id)
+        check(isinstance(card['cases'], dict) and set(card['cases']) == set(CASES), 'scenario classes: ' + c_id)
         for value in card['cases'].values():
             check(isinstance(value, str) and len(value.strip()) >= 30 and value not in criteria,
                   'missing or repeated expectation: ' + c_id)
@@ -199,19 +278,22 @@ def verify_scenarios(rows, cards):
                          'exercise', 'evidence'}, 'unexpected scenario field')
         key = r['id']
         expected = {'JRN-D': 'gifts', 'JRN-E': 'external'}.get(key, 'core')
-        check(r['scope'] == expected and r['requirements'], 'journey scope')
+        check(r['scope'] == expected and strings(r['requirements']), 'journey scope or anchors')
         check(set(r['requirements']) <= set(cards), 'unknown linked requirement')
         check({cards[k]['scope'] for k in r['requirements']} <=
               {'core', 'cross-cutting', expected}, 'wrong optional dependency')
-        waves = {'TWL': {'W12', 'W13'}, 'DIN': {'W17'}, 'JRN': {'W13', 'W19', 'W22', 'W23'}}
-        check(r['wave'] in waves[key[:3]], 'journey wave')
         if key.startswith('JRN-'):
-            check(r['wave'] == dict(zip('ABCDE', ['W13', 'W19', 'W19', 'W22', 'W23']))[key[-1]]
-                  and r['source'] == 'PRD:13.' + key[-1], 'integrated journey source or gate')
+            wave, anchors = JOURNEYS[key[-1]]
+            check(r['wave'] == wave and r['source'] == 'PRD:13.' + key[-1]
+                  and anchors <= set(r['requirements']), 'integrated journey source, anchors or gate')
         else:
-            check('protocol:10-verification' in r['source'], 'missing milestone reference')
-        check(len(r['requirements']) == len(set(r['requirements'])), 'duplicate requirement link')
-        check(all(r[v].strip() for v in ['title', 'source', 'exercise', 'evidence']), 'scenario incomplete')
+            group, number = key.split('-')
+            late_towel = int(number) in {10, 12, 14, 15, 17, 18}
+            wave = 'W17' if group == 'DIN' else 'W13' if late_towel else 'W12'
+            check(r['source'] == MILESTONES[group] and r['wave'] == wave,
+                  'milestone source or first wave')
+        check(all(nonblank(r[v]) for v in ['title', 'source', 'exercise', 'evidence']),
+              'scenario incomplete')
     check(len({r['exercise'] for r in rows}) == len(rows), 'repeated exercise')
 
 
@@ -222,25 +304,29 @@ def verify_metrics(rows, originals):
         check(set(r) == {'id', 'source', 'label', 'unit', 'grain', 'calculation',
                          'requires', 'measure', 'denominator', 'unavailable', 'control'},
               'unexpected metric field')
-        check(r['calculation'] in {'ratio', 'count', 'duration', 'breakdown', 'comparison', 'sum'},
-              'metric aggregation')
+        check(r['calculation'] == AGGREGATIONS[i], 'metric aggregation: ' + r['id'])
         check(r['source'] == (f'12:{i+1}' if i < 13 else f'18:{i-12}'), 'metric source')
-        check(all(r['label'][lang] == doc['metrics'][i] for lang, doc in originals.items()), 'metric label')
-        check(r['requires'] and all(r[k].strip() for k in
+        check(set(r['label']) == set(originals) and all(
+            r['label'][lang] == doc['metrics'][i] for lang, doc in originals.items()), 'metric label')
+        check(strings(r['requires']) and all(nonblank(r[k]) for k in
               ['measure', 'grain', 'unit', 'unavailable', 'control']), 'metric semantics')
-        if r['id'] in {'OP-05', 'OP-07', 'OP-11', 'OP-12', 'BIZ-01', 'BIZ-02', 'BIZ-04', 'BIZ-07'}:
-            check(r['calculation'] == 'ratio' and r['denominator']
-                  and r['denominator'].strip(), 'missing denominator')
+        if r['calculation'] == 'ratio' or r['id'] in {'OP-08', 'BIZ-06'}:
+            check(nonblank(r['denominator']), 'missing denominator')
+        else:
+            check(r['denominator'] is None, 'unexpected denominator')
 
 
-def verify(data, originals):
+def verify(data, originals, reverse):
     verify_contract(data['contract'])
     cards = verify_cards(data, originals)
+    verify_reverse(cards, reverse)
+    check(isinstance(data['metrics'], list) and isinstance(data['scenarios'], list),
+          'scenario and metric collections')
     verify_scenarios(data['scenarios'], cards)
     verify_metrics(data['metrics'], originals)
 
 
-def controls(data, originals):
+def controls(data, originals, reverse):
     changes = [
         ('functional', 0, 'id', 'FR-02'), ('functional', 1, 'scope', 'external'),
         ('functional', 2, 'reviewer', data['functional'][2]['lead']),
@@ -250,17 +336,33 @@ def controls(data, originals):
         ('quality', 0, 'original', {'ar': 'غير مطابق', 'en': 'different'}),
         ('quality', 9, 'source', ['15']), ('scenarios', 0, 'requirements', ['FR-26']),
         ('scenarios', 18, 'requirements', ['FR-99']), ('scenarios', 40, 'scope', 'core'),
+        ('functional', 0, 'source', ['14:FR-01', '14:FR-99']),
+        ('functional', 1, 'facets', 'x'), ('functional', 3, 'waves', ['W30']),
+        ('functional', 4, 'studies', ['S04']), ('functional', 8, 'waves', ['W07']),
+        ('quality', 8, 'source', ['protocol:03-memory', '14:FR-00']),
+        ('quality', 8, 'source', ['protocol:03-memory', '14:FR-01']),
+        ('scenarios', 0, 'source', 'not-a-protocol:10-verification-Z'),
+        ('scenarios', 18, 'source', 'protocol:10-verificationX'),
+        ('scenarios', 0, 'wave', 'W13'), ('scenarios', 38, 'requirements', ['FR-21']),
+        ('scenarios', 39, 'requirements', ['FR-01']), ('scenarios', 40, 'requirements', ['FR-25']),
+        ('metrics', 2, 'calculation', 'count'), ('metrics', 2, 'denominator', 'count'),
+        ('metrics', 7, 'denominator', None), ('metrics', 10, 'requires', 'text-only'),
+        ('metrics', 9, 'requires', ['']),
         ('metrics', 4, 'denominator', None), ('metrics', 17, 'control', ''),
     ]
     for section, i, key, wrong in changes:
         bad = deepcopy(data)
         bad[section][i][key] = wrong
         try:
-            verify(bad, originals)
+            verify(bad, originals, reverse)
         except Invalid:
             continue
         raise Invalid(f'undetected mutation {section}[{i}].{key}')
     bad_contracts = [
+        ('stages', {}), ('stages', dict(data['contract']['stages'], TWL=' ')),
+        ('exposureRules', dict(data['contract']['exposureRules'], core=' ')),
+        ('evidenceFields', sorted(EVIDENCE - {'acceptance_version'})),
+        ('evidenceFields', [*sorted(EVIDENCE), 'profile']),
         ('approval', 'PASS'), ('tested_sha', 'premature'), ('defaultProfile', 'hotel-external'),
         ('disabledForEveryProfile', sorted(OFF - {'roomPosting'})), ('billingEnabled', True),
     ]
@@ -280,15 +382,26 @@ def controls(data, originals):
         except Invalid:
             continue
         raise Invalid(f'undetected profile mutation: {name}')
-    return len(changes) + len(bad_contracts) + len(PROFILES)
+    stale = (reverse.replace('NFR-09', 'NFR-08', 1),
+             reverse.replace('[S24]', '[S25]'), reverse.replace('| 07. ', '| 08. '))
+    for table in stale:
+        try:
+            verify(data, originals, table)
+        except Invalid:
+            continue
+        raise Invalid('undetected reverse lookup mutation')
+    return len(changes) + len(bad_contracts) + len(PROFILES) + len(stale)
 
 
 if __name__ == '__main__':
     inputs = {lang.lower(): extract(lang) for lang in DOCX}
     verify_sources(inputs)
     records = load()
-    verify(records, inputs)
-    rejected = controls(records, inputs)
+    lookup = (HERE / 'study-coverage.md').read_text(encoding='utf-8')
+    verify(records, inputs, lookup)
+    verify_draft(records)
+    # Mutations must fail the structural checks, not merely a revision digest.
+    rejected = controls(records, inputs, lookup)
     print('Planning structure only: 28 FR, 12 NFR, 160 case expectations, '
-          '41 scenarios, 21 metrics, 4 profiles; rejected', rejected, 'mutations.')
+          '41 scenarios, 21 metrics, 4 profiles, 142 study links; rejected', rejected, 'mutations.')
     print('Product acceptance: UNVERIFIED')

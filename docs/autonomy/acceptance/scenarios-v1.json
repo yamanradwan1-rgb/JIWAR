@@ -288,9 +288,9 @@
       "FR-15",
       "FR-17"
     ],
-    "title": "Closed pool",
-    "exercise": "Close the guest’s selected pool while the cart is open.",
-    "evidence": "Server refuses the closed venue; the guest can select another eligible destination and review again."
+    "title": "Closed pool delivery destination",
+    "exercise": "Close the selected pool destination while the cart is open. Keep the hotel restaurant open and the guest’s room eligible.",
+    "evidence": "The server refuses delivery to the closed pool. Re-select the eligible room, review again and verify that the same restaurant can serve the room."
   },
   {
     "id": "DIN-004",
@@ -457,9 +457,9 @@
       "FR-18",
       "FR-20"
     ],
-    "title": "Restart with a pending order",
-    "exercise": "Restart the API and event consumer after acceptance; reopen both users independently.",
-    "evidence": "The same order and status survive. The next permitted transition works once and no delivery is lost or duplicated."
+    "title": "Restart with an accepted order",
+    "exercise": "After staff accept the order but before preparation, restart the API and event consumer. Reopen the guest and staff sessions independently.",
+    "evidence": "The same order survives in Accepted. Verify one permitted transition to Preparing, then completion with no lost or duplicated delivery."
   },
   {
     "id": "DIN-016",
@@ -471,9 +471,9 @@
       "FR-19",
       "FR-20"
     ],
-    "title": "Duplicate event",
-    "exercise": "Deliver the same confirmation and delivery events twice and a stale event after the terminal state.",
-    "evidence": "One notification and one delivered order in downstream counts, no status regression and a replay-safe consumer position. Recheck analytics at W19."
+    "title": "Two distinct events, each delivered twice",
+    "exercise": "Deliver confirmation twice using its event identity and delivery twice using a separate event identity. Replay a stale event after the terminal state.",
+    "evidence": "Verify one logical notification effect per eligible event and authorized recipient, none for ineligible recipients, no status regression and a replay-safe consumer position. At W19 recheck one delivered order contributing its delivered value exactly once."
   },
   {
     "id": "DIN-017",
@@ -579,8 +579,8 @@
       "FR-27"
     ],
     "title": "Special occasion",
-    "exercise": "Only on an approved synthetic gift profile: order a bouquet with a private message and intended time; change coverage and test cancellation. External dining remains off.",
-    "evidence": "Only the assigned supplier receives the authorized details, preparation, approved handoff and delivery are tracked, and denied suppliers see nothing."
+    "exercise": "In hotel-gifts with external dining off, order a bouquet with a private message and requested time. Test the assigned hotel gift team and an approved supplier separately, including coverage changes and cancellation. Repeat independently in hotel-both without disabling external dining.",
+    "evidence": "Only the authorized assigned provider receives necessary details and confirms the time on acceptance. Track preparation, approved handoff and delivery. Unassigned providers and external dining staff receive no gift details or rights."
   },
   {
     "id": "JRN-E",

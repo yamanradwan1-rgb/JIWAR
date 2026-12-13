@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:43:06Z · Prime authoring scope prepared for independent review · Prime / architecture · W01-P-A7, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · W01-P includes S01, S03, S05, S08, S18, S20, S22, S23, S24 and acceptance v1. S02 retains its W00 decision.
-- Next: Hand immutable snapshot to Worker 1 after backend authorship. Switch Prime to review of Worker 2.
+- 2026-12-13T04:58:18Z · Corrections ready for independent recheck · Prime / architecture · W01-P-A9, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · Prime W01-P-05 prospective, no approval; preserve legacy outcome.
+- Next: Deliver the exact corrected tree for re-review and keep self-approval prohibited.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -143,3 +143,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Rollback by comparing only reviewed planning files with the prior canonical snapshot. Preserve the original PRDs, old demonstration expectations, pilot hold and inactive financial scope.
 9. These scope checks do not settle substantive disagreements. Await Worker 1 independent technical review before accepting this lane. Future integration, physical devices and independent operational evidence remain outstanding.
 10. Deliver the immutable tree and original requirement bindings, then author no further changes to this scope except reviewer-requested fixes. Prime will review Worker 2 independently.
+
+## W01-P-A8-architecture · 2026-12-13T04:54:23Z · Review corrections reserved; acceptance remains UNVERIFIED
+
+1. Resumed from clean a0914c2 on checkpoint/w01-prime; canonical W01-FE-R e106c491f3403c8a60ee7528cf7444062f6dfd74 fetched at 04:53:33 UTC. Its tree matches the local review, with no change to the authoring target f262e07.
+2. Require exact source, study, wave and evidence associations and a coherent reading of the two optional scopes. Recheck with optimized, isolated Python and a second reader.
+3. Reserved S03, S20, S22, acceptance/check-v1.py, contract-v1.json, scenarios-v1.json and acceptance/README.md. The two role files hold author and lead checkpoints. No product change or write to worker records.
+4. Keep the two providers of gifts distinct from external dining. Split early recovery from the service milestone and later full-load rehearsals. Preserve mandatory wave minima without fixing supplemental waves.
+5. Worker 1 checked original bilingual bindings, mappings and inventory independently and found 16 permissive results among 36 isolated CLI mutations. Additional scope, event and destination wording changes requested.
+6. Current false positives include non-existent references, incomplete fields, wrong aggregations, missing direct gift assignments, stale reverse coverage, scalar collections and loss of mandatory waves. Do not treat the prior green structure report as a pass for these checks.
+7. Worker 1 reviews the immutable correction separately. The FE review stays scoped to Worker 2’s unchanged deliverables; assess any cross-lane impact after revision.
+8. Compare with f262e0764e91fc89b2faf922629b01f9e7689e6a for the author draft and e106c49 for the review ledger. Revert only approved narrow changes by a later commit, never rewriting refs.
+9. No claim of delivery, capacity, semantic validation of free text, active policies, independent hosting, or verified operations. W00 original failures remain open.
+10. Save the failing controls privately, update the checker and draft, repeat the original and new negative controls including the Markdown lookup, then request a new independent verdict.
+
+## W01-P-A9-architecture · 2026-12-13T04:58:18Z · Corrections ready for independent recheck
+
+1. Reproduced 30/30 selected false positives on the unchanged f262e07 draft in a disposable copy using Python 3.12.16 -I -O. The separate reviewer sample found 16/36; the sets overlap and are not additive.
+2. Kept all source text, 160 expectation strings, evidence fields, mandatory waves, state UNVERIFIED and the original rejection checks. No waiver or acceptance reduction.
+3. Changed only S03, S20, S22, the contract and scenario drafts, the checker, its README and the two Prime role logs.
+4. Preserve profile switches, exercise the authorized hotel team and approved gift supplier independently, distinguish closed delivery area from restaurant closure, exercise accepted-order recovery and count effects per eligible event and recipient. Separate storage markers, application receipts and the post-recovery benchmark.
+5. Normal and optimized isolated runs produced identical results. All 51 structural mutations rejected independently of the new draft digest. Confirmed 142 reverse associations over the same 40 cards, four invalid lookup controls, eight numbered plans with 40 controls. Supplementary W30 for FR-04 accepted with W12 retained.
+6. All 30 additional CLI changes now rejected, including 28 by structural or source controls and two by draft revision control. All ten earlier independent CLI rejection controls still pass. Each export restored to the original 83-file digest set after the run.
+7. SHA-256: checker 2133fa87dcb575bd9dfa1d799b7a1fce7087785e8d152d08cd949a85a8083939, pre-correction report d3675ede0a2297fe92cbc792dbe202b69c3e8e106f966b13f3fd90dd14592a64, corrected report 6d5c297833f34e2929340a2b78ff83b6355b63602c8b898fb1852acd9a371e55.
+8. Reserve the old draft, review findings and first failing evidence. Any deliberate criterion change requires a diff, impact assessment and separate review, never automated digest refresh.
+9. Checker does not adjudicate prose or cross-branch implementation. No feature, release, permission, operating environment, or ability to recover orders was tested by these structural checks.
+10. Return to lead for a dedicated checkpoint, release the edit reservation and resume the original reviewer from the first recorded verdict.

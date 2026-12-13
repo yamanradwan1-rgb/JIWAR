@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:44:36Z · Planning review in progress · Prime / lead · W01-P-04, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · W01-P author snapshot ready for inspection; no product or launch acceptance.
-- Next: Preserve this exact snapshot for Worker 1. Prime independently checks W01-FE at d39dde9.
+- 2026-12-13T04:58:18Z · First review findings addressed; independent verdict outstanding · Prime / lead · W01-P-05, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · Two author lanes reviewed, Prime corrections awaiting new verdict. No merge or app edit.
+- Next: Resume Worker 1 recheck, confirm cross-lane compatibility against the corrected tree, and reconcile the status and current directory.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -157,3 +157,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Maintain pointers to distinct complete histories; never copy a stale study over a more recent author version. Changes from any further review become a separate bounded correction.
 9. One development preview is authorized in principle but absent and not assumed available. No account settings, hosted deployment, public preview, field contact, production or financial actions.
 10. Forward the Prime author material for independent verification once Worker 1 completes backend corrections. Move Prime to the booked experience review using the existing review record.
+
+## W01-P-05-lead · 2026-12-13T04:58:18Z · First review findings addressed; independent verdict outstanding
+
+1. Reconciled current worktrees and read the author and independent review handoffs. Current engineering target is a verified W01 planning package, not a product gate.
+2. Do not accept an author’s own verdict. Primary functional texts remain unchanged, as do the first W00 results and the first red W01 review.
+3. Prime edits were reserved only for review corrections. Worker 1’s nine corrected cards are pinned at 84887fa1b2c207ad544791a7b52d47b6fc465615, Worker 2’s five at d39dde9c76f4122afba6ec08df34f2f21d23a891. Git workspaces remain separate.
+4. Prime reviewed Worker 2’s five cards. Worker 2 reviewed the nine backend cards after three required corrections. Revalidate the relevant interfaces against the revised draft before closure.
+5. Verified W01-FE-R at e106c491f3403c8a60ee7528cf7444062f6dfd74 and W01-BE-R at 23258048e585901ad84a779d1ed13954aeb5ce1d by remote read and local fetch, including the original reviewer’s 47-entry local manifest.
+6. Worker 1 first requested changes. Verified the 21-entry evidence manifest, then fetched W01-P-R-01 at 566d54099787222b3bb1ca1b68d8250fc16e76d9 at 04:57:40 UTC. No reviewer or service branch was overwritten.
+7. Reproduced and corrected permissive checks, tightened examples and clarified W05 versus W28. See architecture W01-P-A9 and the draft revision note for test results and limits.
+8. Rollback reference for this narrow checkpoint is e106c49, preserving all other lanes and source history. Keep any later correction on its own forward commit.
+9. No protected branch changes, production wiring, personal data, preview publication or credentials. No approval or merged-state claim. W02 waits on the planning decision.
+10. Give Worker 1 the exact immutable source and request an independent retest. Keep both reviewers’ original verdicts and distinguish substantive changes from administrative pointers.

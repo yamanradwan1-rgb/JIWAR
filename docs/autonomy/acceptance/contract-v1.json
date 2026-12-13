@@ -96,16 +96,16 @@
     "customerDeployment"
   ],
   "exposureRules": {
-    "core": "Every profile: prove hotel services, hotel dining, campaigns, analytics and help with both options absent.",
+    "core": "Prove hotel services, hotel dining, campaigns, analytics and help in every profile with its switches unchanged. Prove both options absent in the default hotel profile.",
     "internal": "Every profile: separately authenticated administration only. Neither guests nor ordinary hotel operators may navigate to or use it.",
-    "gifts": "Explicit add-on approval and provider, hotel, stay, product and location eligibility must all hold.",
+    "gifts": "Explicit add-on approval and eligible hotel, stay, product, location, time and assigned provider. Test an authorized hotel team and an approved supplier separately; no external dining dependency.",
     "external": "Explicit hotel approval, selected partner and branch, allowed offer and current stay. No automatic enrollment.",
     "cross-cutting": "Apply to every enabled surface, including denial of every unselected module."
   },
   "stages": {
-    "TWL": "All eighteen checks are prerequisites of the first complete service milestone; do not expand live product work into dining before acceptance.",
+    "TWL": "Start applicable cases at W12. Recheck all eighteen at W13 including FR-06 and FR-20 before accepting the complete service milestone. No live dining product work before acceptance.",
     "DIN": "First exercise at W17 with synthetic policies. Recheck campaign and reporting crossovers at W18 and W19.",
-    "JRN": "Repeat the five original journeys only in eligible profiles. Require denial proofs for each absent option."
+    "JRN": "Run each journey only in eligible profiles, with denial proofs for every absent option. Revisit B and C on the W20 and W23 policy matrix for FR-27. Run D first with external dining off, then independently with both options enabled."
   },
   "evidenceFields": [
     "case_id",
