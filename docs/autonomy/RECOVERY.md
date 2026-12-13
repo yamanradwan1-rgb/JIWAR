@@ -1,19 +1,20 @@
 # JIWAR · recovery index
 
-**Generation 2 · W06 session view / isolated identity · 2026-12-13 13:11 UTC**
+**Generation 2 · W06 local identity / W07 isolated scopes · 2026-12-13 13:18 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | d0838931c84c9452643398c744e1d064912ad08b |
+| Prime | recovery/g2-w03-integration | 55a0aca4b168c7b2fcee457cfd500c08bdabf16a |
+| Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w05-store | fdaeba55a46aa7a944fd5a4a757c39642cbef9ed |
 | Worker 2 | recovery/g2-w06-session-client | aafb578b308ac56c5943908b27c068cb9f3d8a69 |
 | Prime CI | recovery/g2-ci | e3477d65c26e07587abebdd8fd5f7cf12b46ef15 |
 | Prime database | recovery/g2-w05-database | 454480f4edd393650a4b0359d80d39555872f642 |
 
-Last integrated candidate and rollback before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. Incoming 24 and 22 paths verified exactly, no overlap. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
+Last integrated candidate and rollback before 003: 55a0aca4b168c7b2fcee457cfd500c08bdabf16a. Before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. Incoming 24 and 22 paths verified exactly, no overlap. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
 
 ## Original read-only handoff
 
@@ -31,9 +32,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W06-ID · recovery/g2-w06-identity | Exercise local reference sessions and revocation in a synthetic lab off fdaeba55. Independent review by Workers 1 and 2 before integration. |
-| Worker 1 | G2-W06-ID-R · private read-only | Verify session locks and lifecycle. Keep the prepared membership work independent of 003. |
-| Worker 2 | G2-W06-ID-UI-R · private read-only | Verify A/B session client and revocation against synthetic server. Separate browser boundary preparation, no shared host. |
+| Prime | G2-W07-PROPERTY · recovery/g2-w03-integration | Review 004; test independent bilingual property revisions with approval and refresh. Worker 1 reviews. |
+| Worker 1 | G2-W07-STAFF · recovery/g2-w07-staff | Add property, department and shift checks to authorize acts through explicit grants. Prime reviews 004. |
+| Worker 2 | G2-W06-BOUNDARY · recovery/g2-w06-session-boundary | Provide a bilingual account boundary, test stale responses and clear on exit; no demo imports. Prime reviews. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -48,4 +49,4 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 - W03 is **not fully accepted**. The local demo proof is complete for these fixed inputs only. The isolated [hosted CI run](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49109840815) passed at e3477d65. The [integrated CI run](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49110101553) passed on 1d6ab0d. Recheck new commits separately. A real shared private Preview, enforced review and required checks, branch protection and unattended continuity remain unverified. Keep these blocked from promotion. No production. No owner decision required to continue isolated W04 preparation. Escalate actual permission gaps before changing account-level controls or an existing service.
 - W04 typed browser boundary reviewed independently with the real service policy in an in-memory test only. [W05 database bootstrap](evidence/W05-database.md) passed independent isolated review. [Client CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49112278877) passed at 51ac6ad4. [Store, prior schema upgrade and database restore](evidence/W05-service-store.md) passed within the documented synthetic scope. [Store CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49113252902) passed at d0838931, without a PostgreSQL cluster or full browser run. Open: external identity, staff grants, stay proofs, menu routing, real HTTP and cross-surface testing. No live identity provider or account changes authorized. No W04/W05 wave sign-off, operational session, hosted data service or production deployment.
 - Known issues: 30 media misses across three URLs in the W03 sample; both historical Arabic reload failures reproduced before repair. Current photo and launcher findings remain open. No historical tests weakened. Preserve photos outside Git.
-- [W06 client review](memory/prime/review.md): two audiences, strict projection and explicit sign-out acknowledgement through an injected transport. Not login, authorization or a real account. Server candidate stays isolated until independently verified.
+- [W06 client review](memory/prime/review.md): two audiences, strict projection and explicit sign-out acknowledgement through an injected transport. Not login, authorization or a real account. [Local 003](evidence/W06-identity.md) passed independent checks after returning an ambiguous timestamp at withdrawal. Combined [integration checks](memory/prime/integration.md) include 17/17 PostgreSQL, 38/38 contract and 34/34 boundary cases. No real provider, account, guest session, hotel permission or operational UI certified.

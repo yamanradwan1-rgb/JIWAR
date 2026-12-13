@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { Pool } from 'pg';
 import { migrate } from '../../packages/database/src/migrate.ts';
 
-type Pools = { admin: Pool; runtime: Pool };
+type Pools = { admin: Pool; runtime: Pool; issuer: Pool };
 type Lab = Pools & { restart: () => Promise<Pools> };
 const host = '127.0.0.1';
 const run = promisify(execFile);
@@ -33,11 +33,13 @@ function labBinaries() {
   return (file: string, args: string[]) => run(join(bin, file), args, { env, timeout: 30000 });
 }
 
-async function bootstrap(admin: Pool, password: string) {
+async function bootstrap(admin: Pool, password: string, login: string) {
   // Password is ephemeral generated hex; configuration and commands are never printed.
-  if (!/^[0-9a-f]{48}$/.test(password)) throw new Error('Invalid lab input');
+  if (![password,login].every(v => /^[0-9a-f]{48}$/.test(v))) throw new Error('Invalid lab input');
   await admin.query(`CREATE ROLE jiwar_owner NOLOGIN;
     CREATE ROLE jiwar_runtime NOLOGIN;
+    CREATE ROLE jiwar_authenticator NOLOGIN;
+    CREATE ROLE jiwar_test_issuer LOGIN PASSWORD '${login}' IN ROLE jiwar_authenticator;
     CREATE ROLE jiwar_test_client LOGIN PASSWORD '${password}' IN ROLE jiwar_runtime`);
   await admin.query('CREATE DATABASE jiwar_test OWNER jiwar_owner');
 }
@@ -55,6 +57,7 @@ export async function withDatabase(
   const pwfile = join(root, 'bootstrap');
   const adminPw = randomBytes(24).toString('hex');
   const clientPw = randomBytes(24).toString('hex');
+  const issuerPw = randomBytes(24).toString('hex');
   const options = { host, port, max, ssl: false, connectionTimeoutMillis: 2000 };
   const adminLogin = { ...options, user: 'jiwar_test_admin', password: adminPw };
   const control = (command: 'start' | 'stop') => pg('pg_ctl', ['-D', cluster, '-w', '-t', '15',
@@ -63,11 +66,12 @@ export async function withDatabase(
     command]);
   let pools: Pools | undefined;
   const open = () => pools = {
+    issuer: new Pool({ ...options, database: 'jiwar_test', user: 'jiwar_test_issuer', password: issuerPw }),
     admin: new Pool({ ...adminLogin, database: 'jiwar_test' }),
     runtime: new Pool({ ...options, database: 'jiwar_test', user: 'jiwar_test_client', password: clientPw }),
   };
   const close = async () => {
-    if (pools) await Promise.all([pools.admin.end(), pools.runtime.end()]);
+    if (pools) await Promise.all([pools.admin.end(), pools.runtime.end(), pools.issuer.end()]);
     pools = undefined;
     const running = await access(join(cluster, 'postmaster.pid')).then(() => true, e => {
       if (e.code === 'ENOENT') return false;
@@ -82,7 +86,7 @@ export async function withDatabase(
     await rm(pwfile);
     await control('start');
     const initial = new Pool({ ...adminLogin, database: 'postgres' });
-    try { await bootstrap(initial, clientPw); } finally { await initial.end(); }
+    try { await bootstrap(initial, clientPw, issuerPw); } finally { await initial.end(); }
     const initialPools = open();
     await migrate(initialPools.admin);
     await body({ ...initialPools, restart: async () => {
