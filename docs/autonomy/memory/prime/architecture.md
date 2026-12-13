@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:36:49Z · Workspace, inactive settlement and administration studies checked · Prime / architecture · W01-P-A6, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · S05 and S20 planned. S18 expressly deferred without a provider or money effect.
-- Next: Draft recovery and field-readiness plans. Reconcile the original inventory and S24 against all criteria.
+- 2026-12-13T04:43:06Z · Prime authoring scope prepared for independent review · Prime / architecture · W01-P-A7, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · W01-P includes S01, S03, S05, S08, S18, S20, S22, S23, S24 and acceptance v1. S02 retains its W00 decision.
+- Next: Hand immutable snapshot to Worker 1 after backend authorship. Switch Prime to review of Worker 2.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -130,3 +130,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Compare to 2d2fce682a2f1e11baab7245c9b568705f447237 without changing branch history. No data or configuration reversal is needed for this planning group.
 9. Counts describe document checks only. No approved budget, provider, product behavior, support session, capacity or price commitment.
 10. Prepare S22 and S23, include the complete W01 cross-reference and recheck all twenty-four studies before releasing the relevant gate.
+
+## W01-P-A7-architecture · 2026-12-13T04:43:06Z · Prime authoring scope prepared for independent review
+
+1. Reconciled current role history, the complete reliability schedule, independent W00 limitations and the acceptance matrix. The W01-P-03 remote fetch at 04:37:58 UTC matched 6547e635887e7f87f7b3c864f3a270e028b2b019 and tree 97c52374881dccc342718a5ea99aaa06d80199be.
+2. Supply scoped recovery signals, failure handling, measurement and an authorized field rehearsal plan, without assuming a pilot, service level, approved assessor or tested controls.
+3. Completed S22 and S23 and added clarifying direct references to S01, S08 and S24. The reverse study lookup links 24 studies to the acceptance cards; it includes the eighteen review areas for the existing narrative S02 and S24 records.
+4. Zero confirmed-order loss is separate from measured backup lag. The recovery clock ends at verified service and reconciled delivery, not process start. The reference standard version and provisional scope must be independently confirmed at review.
+5. Python isolated structural check over eight numbered Prime cards: 144 fields, 46 technical and engineering-case links, 40 rejected mutations. Full lookup: 142 unique study-to-card associations (Prime including S02 44, Worker 1 62, Worker 2 36), four additional mismatches rejected.
+6. Counts are based on immutable separate study bodies, not a merged checkout. W01-BE R1–R3 need corrections; verified R3 against data and service guidance and authorized exact scope wording across S06 and S13.
+7. Rechecked the S08 source inventory, all 68 files, 21 absent references and six altered records. Re-ran optimized acceptance checks: 25 rejected contract mutations. No implementation or actual field credit.
+8. Rollback by comparing only reviewed planning files with the prior canonical snapshot. Preserve the original PRDs, old demonstration expectations, pilot hold and inactive financial scope.
+9. These scope checks do not settle substantive disagreements. Await Worker 1 independent technical review before accepting this lane. Future integration, physical devices and independent operational evidence remain outstanding.
+10. Deliver the immutable tree and original requirement bindings, then author no further changes to this scope except reviewer-requested fixes. Prime will review Worker 2 independently.

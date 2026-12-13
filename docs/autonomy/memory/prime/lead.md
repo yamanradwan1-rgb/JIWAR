@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:19:13Z · All three W01 planning lanes acknowledged · Prime / lead · W01-P-02, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · W01-P at 3b0f7c6; Worker 1 from 619efa1; Worker 2 from b484f4d.
-- Next: Verify WIP transfer. Continue remaining studies without granting implementation approval.
+- 2026-12-13T04:44:36Z · Planning review in progress · Prime / lead · W01-P-04, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · W01-P author snapshot ready for inspection; no product or launch acceptance.
+- Next: Preserve this exact snapshot for Worker 1. Prime independently checks W01-FE at d39dde9.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -131,3 +131,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Checkpoint is a separately recoverable draft; revert only the document changes if scope needs correction. Preserve predecessors and private evidence.
 9. Private storage lifetime, branch protection, preview authority and service implementation are independent gates. No account-wide settings or deployment changes requested or made.
 10. Publish the reviewed draft, then complete the other eight owned cards. Continue the two specialist lanes in parallel.
+
+## W01-P-03-lead · 2026-12-13T04:37:37Z · Author handoff and rotated review assignment
+
+1. Checked current team and operating guidance, unchanged policy documents and all three isolated worktrees. Retained exactly the same identities. No new agent, workflow settings, change to original main, merge or deployment.
+2. Require a planning record with independent review, not a declaration of product readiness. Public snapshots must remain checked individually even if contribution branches advance in parallel.
+3. Prime owns the shared study index, acceptance and own role records. Worker 2 alone now owns the active review record in its branch. Worker 1 retains the author reservation for the nine server studies and own backend record.
+4. Worker 2 submitted five planned cards and stopped authoring at W01-FE-02. Released that task and resumed the original Worker 2 as independent reviewer of W01-BE. Prime will independently review the five experience cards after own author handoff.
+5. W01-FE-01 and 02 independently fetched at 7ca0bcd9a0df54de7dc974501ed3e454dc6fff5e and d39dde9c76f4122afba6ec08df34f2f21d23a891. W01-BE-01 and 02 independently fetched at 3bc2bf6291c062c6a6da9edaaa6e3c51b7c8f9b0 and 9901ad12371897773828728323d36cd52806e685. Each matched its local content tree.
+6. Worker 2 flagged equality at the database capacity bound and counting session renewal in the primary request mix. Prime verified both against 12-reliability. Assigned a separate narrow correction after the remaining three author cards, plus independent recheck.
+7. Prime W01-P-01 and 02 verified at 1eb03944d09948737528a49e3a07157ef604b628 and 2d2fce682a2f1e11baab7245c9b568705f447237. The latter needed one repeated read, not a repeated ref write. W01-P-03 local snapshot 76cd87d awaits verification at this observation.
+8. Keep the latest verified published tip per lane. No reset or merge. A reviewer may inspect source by SHA without bringing changes into their own branch.
+9. Full planning coverage, actual tests of the proposed systems and protected execution remain separate outcomes. No deployment, automatic policy change, money or live provider authority.
+10. Continue S22 and S23, send the immutable author handoff to Worker 1 after their author task is released and complete the independent experience review.
+
+## W01-P-04-lead · 2026-12-13T04:44:36Z · Planning review in progress
+
+1. Checked the original task, current reservations, branch histories and all four independent workspaces against the last status before author handoff.
+2. The planning gate requires coverage, explicit holds and independent review. Current status remains NOT READY. No technical choice is implied by a completed planning card.
+3. Updated the study directory and current status with immutable cross-lane sources. Tied S02 and S24 to the same eighteen review questions and all 24 studies to acceptance v1. No product files were edited.
+4. Keep W01-BE corrective work under its original assignment and W01-BE-R under a distinct non-author. Added verified narrow corrections to distinguish staged from applied work, identify separate synthetic campaign windows and improve source references.
+5. W01-BE-03 at 336e9bbdcf52e054232bac1c873ff9ae2885f9ed fetched at 04:42:57 UTC. W01-FE is frozen at d39dde9c76f4122afba6ec08df34f2f21d23a891. Each content tree matched the separately prepared local revision. No merge.
+6. Cross-review identified a third issue: a receipt key must include organization and property as well as actor, operation and intent. Bound the fingerprint separately. One actor with legitimate grants in two properties must not encounter a collision between two local drafts.
+7. Worker 2 received the corrected local snapshot 669ffad for recheck. The source directory still identifies the initial complete drafts until all backend corrections are independently verified.
+8. Maintain pointers to distinct complete histories; never copy a stale study over a more recent author version. Changes from any further review become a separate bounded correction.
+9. One development preview is authorized in principle but absent and not assumed available. No account settings, hosted deployment, public preview, field contact, production or financial actions.
+10. Forward the Prime author material for independent verification once Worker 1 completes backend corrections. Move Prime to the booked experience review using the existing review record.
