@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:30:33Z · Return checkpoint before correction · Prime / integration · W02-I3, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · The real three-run ledgers agree. Independent perturbations exposed incomplete checks. Manual supervised decision: RETURN for the probe, not a runtime regression.
-- Next: Keep H-01 frozen and compare the corrected export on P-06. Do not trust a passing count without reviewing negative controls.
+- 2026-12-13T06:47:14Z · Second negative gate preserved · Prime / integration · W02-I5, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · R-R2 ac875971dfda73337d3c2edc9daa3d327c2d40d9 and R-05 c252a72d382194355a72ccae18e4f8b48f4557f7 verified. Test harness still returned.
+- Next: Recheck only the changed assertion module and exact unchanged input pair against P-06; no acceptance until independent decision.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -139,3 +139,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No changes to supervisor, desk, application or baseline tests. Check all verified GitHub object links, content scope, acceptance-v1 integrity and exact committed tree before publication.
 9. Rollback is a separate export from H-01 and the corresponding worker checkpoints, never a destructive reset. Do not recover an operator lease from a public record.
 10. Keep the gate open. Reconstruct the corrected source from the reviewed worker checkpoint, rerun the entire suite and compare both traces and stored results before a new disposition.
+
+## W02-I4-integration · 2026-12-13T06:37:31Z · Preserved RETURN and began first correction recheck
+
+1. Re-fetched both canonical releases. Scope limited to reports and role evidence. The archived review blob and 791 items in each of three indexes match; no product files changed.
+2. Validated all 63 local release receipts across ten fetched branches. Rebuilt seven references (three source pairs plus main) in a private empty repository without remotes, recovered 1048 objects and compared all trees. Strict Git checks passed.
+3. Worker 1 replayed the recovery section independently. Clarified outer timing, incorrect reviewer in event history, premature ACTIVE response and inactive token for C. Earlier report remains linked.
+4. Worker 2 froze three files at tree 02b43cf168d461aa629f90fc3712187e72c7bea8. Rechecked the changed scope, public scanner and Git blob IDs; no runtime changes.
+5. The candidate list 8eb1d7707d5ce0db22dc0fe2235b6279cd6898dfa363a0b2f24e91c3d865beb3 matched the independent export. Started a fresh 31-case run against the same P-06 at 06:33:48 UTC.
+6. The original reviewer panel now rejects all 38 alterations. A new independent 20-case panel reports nine false passes around availability, expiration and conflicting ownership; no corresponding live grant observed.
+7. Added a read-only, independent eligibility comparison for old status traces. First diagnostic rejected an unrelated reconstruction trace row with no end index; preserved that version and limited this audit to complete direct CLI status calls.
+8. Per run: 1522 task views, 131 final-head observations, 519 ACTIVE, four SEALED, 92 HOLD and eight QUARANTINED snapshots. For the quarantine case the separate audit rejects 44 ready, 44 expiry and 44 manual clock substitutions.
+9. Never treat that supplemental audit as proof the original command itself rejects an invalid response. Worker 2 will fix the observed false accepts separately from the immutable first run. Worker 1 reviews, not authors.
+10. Rebuild application bytes from the independently restored bundle without external actions or app edits. Retain the first incorrect and incomplete candidates; no branch update outside scoped checkpoints.
+
+## W02-I5-integration · 2026-12-13T06:47:14Z · Second negative gate preserved
+
+1. Reconstructed the 258 source files from a separately verified seven-ref bundle. Every regular file matched the Git blob, total 8114118 bytes; the original app tree did not change.
+2. Private offline npm install added 182 dependencies, followed by typecheck, lint, build and list-only discovery. The ESLint warning remains. Output matched 112 files totalling 4562825 bytes and 270 tests in 16 files. Elapsed 143.503 s. No e2e pass inferred.
+3. Compared all three R-05 runs: 31 recorded cases, 1447 direct CLI calls, 362 history views and 628 successful status replies each. Ten new reads, no new mutation. Prime timing 438.607 s and 16812 KiB peak child memory.
+4. Rebound 791 private output files in each review set, verified the published author and reviewer scopes and the three frozen blobs. Prime summary 3185143a5834bcf5fad1592181882dbe1751c293d9f3fd11cdded2ac46bfea01.
+5. The command rejected all earlier alterations but failed nine of twenty new authority cases. Preserve the first independent RETURN on R-05 and the successful unmodified run separately.
+6. A second private status reader rejected all 184 projected errors per run, including stale transfers and overlapping paths. This separate check does not turn the instrumented candidate into a passing one.
+7. Worker 1 and Worker 2 released R-R2 and R-05 respectively before their next reservations. W02-R-R3 covers independent review; W02-R-06 covers only one assertion file, QA archive, QA record and recovery report.
+8. Prime is checking the private revision 4d3a27ab1778d759faa3da49fde0ceec01bebcb63bd8028baa178ff4b5767217. All three input blobs matched worktree candidate 32d0eefc6ee3e99c1fb87b1089da7bc5d226718e. No outcome yet.
+9. Source-only restoration starts from I-01 plus R-R2 and R-05. A stale private receipt cannot serve as operator authority. No repository rules, hosted preview, app, customer data or production changes.
+10. Keep S01 open and baseline browser findings red. This manual report advances no protected branch or automated deployment.
