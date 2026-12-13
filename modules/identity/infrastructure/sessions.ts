@@ -53,7 +53,8 @@ async function issue(client: PoolClient, proof: StaffProof): Promise<SignIn> {
   const role = await client.query(`
     SELECT 1 FROM pg_roles WHERE rolname=current_user AND current_user=session_user
       AND NOT rolsuper AND NOT rolbypassrls AND pg_has_role('jiwar_authenticator','USAGE')
-      AND NOT pg_has_role('jiwar_owner','MEMBER') AND NOT pg_has_role('jiwar_runtime','MEMBER')`);
+      AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname IN
+        ('jiwar_owner','jiwar_runtime','jiwar_projector') AND pg_has_role(oid,'MEMBER'))`);
   if (role.rowCount !== 1) return { kind: 'unavailable' };
   const handle = randomBytes(32).toString('base64url');
   const { rows } = await client.query<{ expires: string | null }>(

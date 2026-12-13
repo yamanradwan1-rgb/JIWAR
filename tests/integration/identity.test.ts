@@ -230,3 +230,18 @@ for (const relation of ['identity_bindings', 'subjects']) {
     });
   });
 }
+
+test('the issuing login remains separate from the background profile projector', async () => {
+  await withDatabase(async ({ admin, issuer, projector }) => {
+    await seed(admin);
+    const token = proof({assurance:'mfa'});
+    await admin.query('GRANT jiwar_projector TO jiwar_test_issuer');
+    assert.equal((await establishStaffSession(issuer, async () => token)).kind, 'unavailable');
+    await admin.query('GRANT jiwar_authenticator TO jiwar_test_projector');
+    assert.equal((await establishStaffSession(projector, async () => token)).kind, 'unavailable');
+    assert.equal((await admin.query('SELECT * FROM jiwar.identity_sessions')).rowCount, 0);
+    await admin.query('REVOKE jiwar_projector FROM jiwar_test_issuer');
+    await issue(issuer,token);
+    assert.equal((await admin.query('SELECT * FROM jiwar.identity_sessions')).rowCount, 1);
+  });
+});
