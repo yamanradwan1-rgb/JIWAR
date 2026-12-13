@@ -30,7 +30,7 @@ function retryable(error: unknown, unique: readonly string[]) {
     typeof error.constraint === 'string' && unique.includes(error.constraint);
 }
 
-async function bind(client: PoolClient, values: string[]) {
+async function bind(client: PoolClient, values: string[] | null) {
   await client.query(`SET LOCAL search_path = pg_catalog;
     SET LOCAL lock_timeout = '1s';
     SET LOCAL statement_timeout = '3s';
@@ -40,6 +40,7 @@ async function bind(client: PoolClient, values: string[]) {
     WHERE rolname = current_user AND NOT rolsuper AND NOT rolbypassrls
       AND pg_has_role('jiwar_runtime','USAGE') AND NOT pg_has_role('jiwar_owner','MEMBER')`);
   if (identity.rowCount !== 1) throw new Error('Expected a dedicated runtime role');
+  if (!values) return;
   await client.query(`
     SELECT set_config('jiwar.org_id', $1, true), set_config('jiwar.property_id', $2, true),
            set_config('jiwar.subject_id', $3, true), set_config('jiwar.stay_id', $4, true)`, values);
@@ -47,7 +48,7 @@ async function bind(client: PoolClient, values: string[]) {
 
 // The work callback must re-read grants on every attempt. No external I/O,
 // BEGIN/COMMIT, session changes, response delivery or irreversible effects inside.
-async function attempt<T>(pool: Pool, values: string[], work: (client: PoolClient) => Promise<T>) {
+async function attempt<T>(pool: Pool, values: string[] | null, work: (client: PoolClient) => Promise<T>) {
   const client = await pool.connect();
   let committing = false;
   let discard = false;
@@ -81,6 +82,17 @@ export async function withGuestScope<T>(
   if (values.some(x => typeof x !== 'string' || !x.trim() || x.includes('\0') || Buffer.from(x).toString() !== x)) {
     throw new Error('Incomplete guest scope');
   }
+  return run(pool, values, work, retryUnique);
+}
+
+/** No tenant selected. Resolve and validate the session before binding any authority. */
+export function withRuntimeTransaction<T>(pool: Pool, work: (client: PoolClient) => Promise<T>) {
+  return run(pool, null, work, []);
+}
+
+async function run<T>(
+  pool: Pool, values: string[] | null, work: (client: PoolClient) => Promise<T>, retryUnique: readonly string[]
+): Promise<T> {
   for (let n = 1; ; n++) {
     try { return await attempt(pool, values, work); }
     catch (error) {

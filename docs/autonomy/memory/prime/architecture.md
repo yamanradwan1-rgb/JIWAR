@@ -206,3 +206,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 ### 2026-12-13 12:44 UTC · recovery/g2-w03-integration
 
 G2-W04-ARCH-R2 · First review returned 13 mismatches in 25 and unselected TSX probes. Guard 34fcb7cb: 34/34, independent 25/25, all eight deliberate TS mismatches rejected. Existing npm lock retained. See [record and measurement limits](../../evidence/W04-boundaries.md). Next: measure route and FE behavior, then independent W05 data preparation.
+
+### G2-W06-ID · 2026-12-13 13:14 UTC · recovery/g2-w06-identity
+
+- Base fdaeba55, isolated rollback at 002. Follow [S07](../../plans/S07.md), [trial, corrections and recovery](../../evidence/W06-identity.md). Two independent logins for issuer and session operations. No stored raw credential, no email-based grant, no operational provider, no automatic guest account. Runtime authentication and scoped authorization remain separate.
+- First four groups passed. Corrected the pooled proof snapshot and one-second issuer lock bound after failures. Worker 1 returned equal timestamps on a withdrawal. Deterministic current binding and subject controls both failed then all seven passed after requiring strict ordering. Private d516ae62 tree before documentation. Prior 002 migration trial, isolated backup/withdrawal and restart passed in the stated scope. Next: independent re-review, client comparison and combined verification. No owner data or release.
+- 13:15 UTC. G2-W06-ID-R2: Worker 1 verified both change boundaries and 40 withdrawal orderings independently, 6/6. Worker 2 G2-W06-ID-UI-R: 6/6 with the injected browser bridge including loss of logout acknowledgement. No HTTP, external accounts or guest issuance. Next: merge only after the combined checks, then scoped W07 property settings over reviewed staff permissions.
