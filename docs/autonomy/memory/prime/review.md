@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:55:15Z · Targeted rechecks reproduced; original remains red · Prime / review · W00-I-R4, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Clean 4638d97; W00-FE-WIP3 canonical a1c7670 reviewed separately.
-- Next: Retain original failures. Reconcile supplemental browser matrix and the test-boundary review.
+- 2026-12-13T04:13:10Z · Scoped independent reviews passed · Prime / review · W00-I-R6, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Worker 2 reviewed c4f1219. Worker 1 reviewed frozen supplement 3b020073. Both reservations released.
+- Next: Reconcile both authored reports with the reviewed inventory and retain unresolved product failures.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -74,3 +74,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Compiled input matched all 112 entries. Restore f3ab518 for any clean rerun, do not overwrite historical evidence. No preview or release.
 9. Pinned Chromium 159 still unavailable. This is not a pass on a supported device, a browser-stability claim or a new aggregate regression score.
 10. Keep W00-I assigned. Verify the surface report independently, then request review of the W00 evidence after remaining scope checks.
+
+## W00-I-R5-review · 2026-12-13T04:03:14Z · W00-FE and W00-QA accepted as inventory
+
+1. Reviewed the worker branches independently, immutable records, private scripts, source, manifests and original review obligations before the W00-I handoff.
+2. Require exact case and viewport identities, accurate failed-run disclosures, diagnostic boundaries and one immutable product input. No reinterpretation of synthetic storage as a server.
+3. Reviewer outputs private; no edits to authors’ work. Worker 2 report 306655f7ff095fffa1a7f36c614a19d21f02b661014ef33148ba5b2b6d9d5b0e. Worker 1 report 2ba203f9f44b5f0c53abf7f0f3b39aa0ed911caf6c8433e13c59eeec38da7dd4.
+4. Accept the audit methods and findings, not the demo as a product. Verify known findings in their original contexts and do not count repetitions as additional baseline passes.
+5. Reviewed all 124 matrix index entries, 328 + 48 + 48 exact browser tuples, six independent-context towel simulations and six frame probes. Twelve negative controls rejected a duplicate tuple, wrong direction, network write or unexpected staff data. Checked 28 scanner runs and re-triage of all nine incomplete cases.
+6. The first independent matrix check flagged an AR-to-EN change on reload. Raw records on all three engines and providers.tsx confirm reset to EN/LTR; theme remains dark. The report records this behavior as an open operational policy, not a pass. WebKit transient text contrast recovered in the settled and reloaded probes.
+7. Independent TypeScript API and ESLint repeat verified configured 66 + 2 local inputs and 90 lint files. 16 additive spec roots passed. 83 diagnostics at 71 locations in four helpers matched exactly. An initial supplemental CLI profile omitted the required parent tool resolution. With the same dependencies at parent and export, normalized digest cc0434ddcfb33ccbae175589131b46e19892cbaf6c61b8cc8aa52dc909cb26ce matched.
+8. Two in-memory linter controls detected. Worker 1’s isolated store probe returned 16 matching checks. No source or test edits, no data rollback. Restore the original bundle and use fresh private output if repeating.
+9. A separate 18-visit Chromium probe on 112 verified build files counted commerce-key writes only. The first home visit wrote twice. Four later shared-context pages saw the existing key but did not write it. Home in a new context wrote twice again. No persisted business action or guest identity.
+10. Request Worker 2 review of Prime’s own dossier at c4f1219. Do not permit self-review by either author, and retain separate refs for each report.
+
+## W00-I-R6-review · 2026-12-13T04:13:10Z · Scoped independent reviews passed
+
+1. Worker 2 W00-I-R reviewed the authenticated Prime export at c4f121971d0c2e03d1af8a57aadfa148c80d82af. Worker 1 W00-I-S-R independently reviewed my additional browser observations; neither approved their own original report.
+2. Review scope excludes a merged tree and product sign-off. Require same product revision, diagnostic inputs, negative controls and auditable denominators.
+3. Read the independent review records 9f52840 and ca5477a. Verified the 21-file Worker 2 digest index and two matches to the Worker 1 audit digest; roles already documented privately before handoff.
+4. Preserve each reviewer’s first control failures separately. Corrections to reviewer scripts did not alter application inputs, timeouts, original runner counts or measurement thresholds.
+5. Worker 2 recovered the bundle, rebuilt 112 matching files and confirmed all 270 identities, 20 repeated media failure traces, 231 crawl destinations and 229 ordered flags. Verified the exact graph, PRDs, limited marker scan and eight independent mutation rejections.
+6. Worker 2’s checks distinguished upstream TTF from packaged WOFF2, the 14-page brand source from PRD PDFs, and matching test identities from reporter order. A dependency control needed the resolved target before testing the cycle.
+7. Worker 1 verified the 18-visit sequences, 124 index entries, 424 cells, six visual samples and time-sensitive probes. Rejected 26 independent controls including a wrong writer with preserved total. Frozen supplement digest 3b020073eaa87b33307f5455407b93dd2c696d49c19279aad54d680e2ba560e6.
+8. No recovery of real customer data or protected hosting was tested. Retain private reports, immutable documentation refs and original bundle. Do not merge or publish any site.
+9. Both scoped verdicts passed. No full green browser run; the 83 additional helper diagnostics, missing photos, operational data and deployment controls remain separate work.
+10. Update shared links to authoritative lane reports and verifiable reviews. Recheck the closure tree and give W01 a separate reservation only after the W00 transfer.

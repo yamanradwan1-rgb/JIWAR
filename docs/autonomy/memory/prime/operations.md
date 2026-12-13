@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:55:15Z · Eleven distinct syncs verified; supplemental crawl retained · Prime / operations · W00-I-O4, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Local 4638d97 and published 1f6c52f have the same tree; no new merge authorized.
-- Next: Publish only reviewed files to isolated checkpoint refs. Keep audit bundles and raw evidence private.
+- 2026-12-13T04:14:07Z · All sixteen preceding delivery records matched · Prime / operations · W00-I-O6, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Worker 1 619efa1, Worker 2 b484f4d. Preceding Prime c4f1219.
+- Next: Check the final closure tree, retain the independent log and start W01 only after successful delivery.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -92,3 +92,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Temporary loopback server closed; original test output private and immutable. No off-host recovery guarantee. Restore the baseline bundle for reproduction.
 9. Storage presence in the shared browser cannot count independent writes. This crawl is supplemental, not a full test registry, semantic confirmation or field observation.
 10. Record crawl and regression comparisons in shared evidence. Check the next authorized candidate including public-content review before sync.
+
+## W00-I-O5-operations · 2026-12-13T04:03:14Z · Fourteen checkpoints verified; no pending at handoff
+
+1. Checked branch names, registry, reviewed public paths, expected trees and active roles. No deployment authorization or evidence of automated delivery to a running site.
+2. Each synchronized checkpoint must match the expected canonical Git commit fetched locally and the original reviewed tree byte for byte.
+3. Only the approved checkpoint namespaces. No merge, settings changes, branch removal, force push, app changes or attached raw private artifacts.
+4. Publish the exact screened tree with the prior canonical head as its sole parent, then read the live ref again. Never treat commit creation alone as proof of synchronization.
+5. W00-I-WIP4 reached c4f121971d0c2e03d1af8a57aadfa148c80d82af at 03:57:40 UTC. W00-FE-04 reached 02904c15eb8f3d8a4d160e57579e3e529468c1e7 at 04:01:17. W00-QA-01 reached 1983d52d399094abf96959ad08cdc52678b78efb at 04:02:24.
+6. All three fetched commits matched their live refs and reviewed local trees. No pending deliveries at 04:02:24. This does not establish private off-host retention, CI protection or test success.
+7. Verified 268 blobs in a fresh export of c4f1219 for the independent reviewer. Separately repeated hashes and protected baseline checks on each lane.
+8. Stop if a target advances; inspect and preserve newer work. Use the existing bundle and immutable Git refs only for a new clean restoration.
+9. Supplementary storage observation raw SHA 9fd980253885729a9ceb33bce10975578bee1feb1937d7790b3ade5b149923e2, 04:01:25 to 04:01:58 UTC. No stored values were copied into the report. Temporary server closed.
+10. Retain the live sync ledger privately. Await W00-I review, then verify any new handoff against its immediately preceding canonical ref.
+
+## W00-I-O6-operations · 2026-12-13T04:14:07Z · All sixteen preceding delivery records matched
+
+1. Rechecked pinned reviewer identities and chronological sync records, W00-I-S-R and W00-I-R. All originating role owners finished and handed back their leases.
+2. Verify at least one independent reviewer per authored scope and ensure that no implementation is introduced by the summary or checkpoint transfer.
+3. Final branch scope strictly documentation and the two existing audit helpers under the engineering guide. No deployed preview, branch settings, customer data or operational storage.
+4. Honor delivery restrictions by linking rather than merging. Require the fetched SHA and tree on each separate branch and an explicit recovery point for the next stage.
+5. W00-I-S-R 619efa10351551c60bc8d53c2ccb5848bbfc0784 on checkpoint/w00-backend at 04:07:56 UTC. W00-I-R b484f4d5ced769444b7b842681921ae111fd6f25 on checkpoint/w00-frontend at 04:13:09. All sixteen deliveries had identical remote and fetched SHA and matched their screened trees.
+6. Local review authorship snapshots and canonical public commits can have different IDs. No discrepancy in their content. No transfer remaining before this closing checkpoint.
+7. Reviewed 21/21 private dossier audit hashes, the two identical independent supplement reports, and each of the six pinned reference targets.
+8. Retain baseline, original WIP bundles and the separate authoritative branches. Recreate variants from immutable inputs only. No destructive cleanup.
+9. Off-host private durability and process-level isolation remain unproven. Treat unattended supervisor, private preview and branch protection as separate gated work.
+10. Revalidate all changes from the staged tree. Record the published closing SHA once in the delivery ledger, not in a new commit recursively.

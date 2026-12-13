@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:55:15Z · Additional W00 checks reserved · Prime / lead · W00-I-L3, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Prime W00-I, Worker 1 W00-QA, Worker 2 W00-FE; no additional agents.
-- Next: Check diagnostic dispositions and separate source reports before W00 review.
+- 2026-12-13T04:14:07Z · W00 inventory verified; W01 handoff queued · Prime / lead · W00-I-L5, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · S02 decision recorded. W00-I, W00-I-R and W00-I-S-R closing, independent branches preserved.
+- Next: After verified transfer, reserve W01-P, W01-BE and W01-FE on separate branches.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -79,3 +79,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Scope rollback to isolated diagnostic exports. Publish no raw evidence or products, no new Git merges. Do not touch main or integration.
 9. Additional matrix still in progress. Separate engineering readiness from latest verified checkpoint, device availability and scheduled monitoring.
 10. Continue W00-I and record the exact dossiers held for review; pause only the dependent transition.
+
+## W00-I-L4-lead · 2026-12-13T04:03:14Z · S02 independent review in progress
+
+1. Worker 1 delivered W00-QA at 0289a81, Worker 2 delivered W00-FE at 0860ef6. Both reservations released after independent verification.
+2. One active assignment per person; no unapproved merges. W00-I-R is a separate reviewer task, not a second author role.
+3. Worker 2 review on checkpoint/w00-frontend from 0860ef6, only its existing worker-2/review.md. Reviewed export c4f1219 is read-only. Prime retains shared records and release decision.
+4. Require an independent derivation of report identity, source and recovery evidence, raw flag partitions, compiled comparison and failure boundaries before signing S02.
+5. Compared 268 candidate blobs from a new Git archive and the remote tree. Worker 2 confirmed the same base and received the reservation.
+6. No official Chromium 159 or physical-device proof. No private host guarantee, protected CI, operating database or permitted deployment. No readiness promotion.
+7. Worker 2 reviews only Prime work. Prime rechecked Worker 2’s own report against primary artifacts and Worker 1’s strict type and storage evidence.
+8. Recover from immutable canonical lane tips. Do not move another lane’s branch or replace any uncommitted work.
+9. Work on W01 source references is private preparation only; no product code, study decisions or policy decisions are implied.
+10. On a defect, retain and repair only the affected evidence. On scoped approval, document inventory closure and the next reservations with exact branches, dependencies and reviewers.
+
+## W00-I-L5-lead · 2026-12-13T04:14:07Z · W00 inventory verified; W01 handoff queued
+
+1. All three technical lanes delivered their W00 assignments and independent reviews. Verified the 258-source restore, 112-file build, 270 tests discovered, asset and scope inventory, isolated output directories and public-delivery guard.
+2. Original reported coverage is 28 FRs, 31 waves and 23 studies. One new migration conflict is reserved as S24. No product behavior is accepted in this record.
+3. Role and shared documentation only. See the W00 backlog for exclusive W01 paths and independent reviewers. No product code or permanent operational migration.
+4. Record S02 as decided only for the reference baseline. Release W00 review reservations after the independent pass, not a merged release or unrestricted execution authorization.
+5. Worker 1 verified source and storage boundaries and my supplemental browser observations. Worker 2 verified the Prime dossier, rebuilt from the lock and reconstructed the raw outcome ledger. I reviewed each worker’s authored report.
+6. The original suite had 33 unexpected outcomes and remains red. Earlier presentation checks do not supersede that outcome. Headless samples are not a physical phone trial.
+7. Worker 2 accepted c4f1219 and Worker 1 accepted the exact supplementary digest. Both reports restrict their verdict to the inventory scope. Reviewer assignments rotate in W01.
+8. Resume from the published per-lane checkpoints, use a private verification export when needed, and never change or overwrite ongoing parallel work.
+9. Remaining limits include private durability, authority separation, CI protection, database concurrency, optional activation, photographic rights and approved user trials. No owner decision is needed for reversible planning.
+10. On verified W00 handoff open W01 with an explicit versioned acceptance map and scoped studies, not a fresh team. No product implementation until applicable dependencies pass.

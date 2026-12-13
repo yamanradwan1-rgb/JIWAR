@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:56:37Z · Linked supplemental report; no new merge · Prime / integration · W00-I-D4, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · Reviewed Prime 4638d97 plus immutable W00-FE-WIP3 reference a1c7670.
-- Next: Confirm public-safe scope and exact input identities, then sync the report only.
+- 2026-12-13T04:14:07Z · Inventory evidence reconciled; no additional branch merge · Prime / integration · W00-I-D5, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · c4f1219 and supplemental artifact digest 3b020073 independently reviewed. W00-I closing record.
+- Next: Verify a single-parent checkpoint, then use fresh W01 branches per the assigned lane tips.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -87,3 +87,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep 1f6c52f as the preceding canonical checkpoint. Create a private local recovery bundle and require matching canonical tree and remote SHA. No reset of newer work.
 9. Remaining browser visuals, test scope and independent W00 review are external to this report. No final branch integration, protected CI or preview proof.
 10. Review both remaining specialist reports against raw outputs and absent browser capabilities. No formal W01 admission yet.
+
+## W00-I-D5-integration · 2026-12-13T04:14:07Z · Inventory evidence reconciled; no additional branch merge
+
+1. Reconciled W00-FE-04, W00-QA-01 and the two independent reviewer tips. Compared every implementation input with f3ab518. Linked final report versions instead of presenting the earlier in-tree copy as current.
+2. Gate W00 is recoverable source, asset and secret inventory, original tests and documented limits. It is not green regression, operational acceptance, infrastructure readiness or the release candidate.
+3. Updated shared status, S02, queue, supplement and Prime handoffs. No changes to product, test corpus, configuration, lock, data or either worker’s records.
+4. Accept S02 for a reproducible documentation and planning baseline. Keep the absent licensed-product inputs and extended helper diagnostics visible. Preserve the original media assertions.
+5. The provisional closure scope contained 269 files; 246 of 258 originals remained byte-identical. All 12 edited originals and 11 additional files under docs/autonomy. Validated 185 relative links and 12 pinned references to six distinct targets.
+6. Independent checks did not turn the original suite green. Preserve the first outcome, recovery boundaries, store diagnostic failures and non-resolved policy decisions.
+7. Re-derived all 424 tuples and rejected 12 reviewer controls. The supplemental crawl recheck rejected all three counterexamples. Rechecked the supplement fingerprint, original hashes and screened publication scope.
+8. No merge or movement of main or integration. Use the previous Prime canonical c4f1219 plus the linked lane evidence to recover if this report needs correction.
+9. Nothing here enables unlicensed assets, real identities, customer domains, operating workflows or live money. No private preview has been created.
+10. Run the same scope checks on the final tree and begin the next planning wave from the explicitly recorded verified tips.

@@ -16,6 +16,29 @@ together: discovery and planning are not product verification.
 | W00-QA | Worker 1 → Prime | checkpoint/w00-backend; worker-1 QA record and W00-test-boundary report only | After W00-I-A-R. Check configured and strict additive coverage in an isolated copy; identify local-key initialization without altering baseline gates. |
 | W00-I | Prime → Worker 2 | checkpoint/w00-integrated; reviewed W00 tips, shared evidence/status and S02 only | Three reports, exact source reconciliation, independent review, closure or explicit blockers and verified checkpoint. |
 
+## Inventory review and next reservations · 2026-12-13 04:13 UTC
+
+- [Worker 2 independent review](https://github.com/yamanradwan1-rgb/JIWAR/blob/b484f4d5ced769444b7b842681921ae111fd6f25/docs/autonomy/memory/worker-2/review.md): Prime dossier at
+  `c4f121971d0c2e03d1af8a57aadfa148c80d82af`, W00-I-R on `checkpoint/w00-frontend`, reviewer record only.
+- [Worker 1 independent review](https://github.com/yamanradwan1-rgb/JIWAR/blob/619efa10351551c60bc8d53c2ccb5848bbfc0784/docs/autonomy/memory/worker-1/review.md): [supplement](W00-supplement.md),
+  SHA-256 `3b020073eaa87b33307f5455407b93dd2c696d49c19279aad54d680e2ba560e6`,
+  W00-I-S-R on `checkpoint/w00-backend`, reviewer record only.
+- Prime independently reviewed both author reports. Each lane preserved
+  product inputs at `f3ab518`. Inventory is verified, not an integrated release.
+  W00 lane ownership ends at the handoff to the following tasks.
+
+| Task | Owner / reviewer | Branch and exclusive files under docs/autonomy |
+|---|---|---|
+| W01-P | Prime / Worker 1 | checkpoint/w01-prime; acceptance v1, S01, S03, S05, S08, S18, S20, S22, S23, S24, study index, shared status and Prime records. S02 is the completed inventory decision. |
+| W01-BE | Worker 1 / Worker 2 | checkpoint/w01-backend; S06, S07, S09, S11, S12, S13, S16, S17, S21 and worker-1 backend record. |
+| W01-FE | Worker 2 / Prime | checkpoint/w01-frontend; S04, S10, S14, S15, S19 and worker-2 frontend record. |
+
+These reservations take effect only after verified W00 handoff and individual
+acknowledgement. Branches start from the respective published lane tips.
+All acknowledge the same W00 status via immutable references. Keep only one
+active writing task per actor; use the designated lane's review record after
+its author handoff. No merge, hosted preview or product changes in these tasks.
+
 ## Next eligible queue
 
 **W01** requires baseline evidence. Original [card owners](../plans/README.md) remain
