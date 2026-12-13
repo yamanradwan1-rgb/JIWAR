@@ -152,3 +152,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep immutable bodies and both review results. Any future material change must reopen the corresponding boundary.
 9. No post-merge test, permission change, live deployment or external service. Approval cannot transfer to the W02 harness.
 10. Release W01-FE-R and resume coordination. Link the latest author and independent reviewer refs without overwriting prior plans.
+
+## G2-W03-RV · 2026-12-13T12:22:30Z · local Preview review
+
+1. Prime / review, NFR-10 / S04. After C2 handoff, checked the V and G tree against the integrated candidate; prior contract-digest discrepancy remains recorded. Scope: local demo only.
+2. [Independent report](../../evidence/W03-preview-review.md) records G fixtures, then the separately reviewed real local output. The 29/29 exercise uses the actual build-only decision and is not a hosted access test. Browser matched expected bytes including 30 known missing-image responses, 9 denials, 36 frames and 2 language resets.
+3. PASS for the bounded local V contract. W1 independently accepted C2 build-only and T local; W2 accepted G local. No live or route acceptance inferred. Retain original negative evidence. Integrate only the seven reviewed documentation paths against 9fd8a402 and recheck tool trees and product bytes.

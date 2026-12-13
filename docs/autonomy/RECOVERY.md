@@ -1,17 +1,17 @@
 # JIWAR · recovery index
 
-**Generation 2 · W03 in progress · 2026-12-13 12:18 UTC**
+**Generation 2 · W03 in progress · 2026-12-13 12:24 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e |
-| Worker 1 | recovery/g2-worker1-review | 36ba3a44f9000177e5a95f83fcc3cd91989a206e |
-| Worker 2 | recovery/g2-worker2-preview | fdfdb7a95f109027f7d6c58366963e663632af1b |
+| Prime | recovery/g2-w03-integration | 9fd8a402b854f5ff763a63439fc8051a1788b14a |
+| Worker 1 | recovery/g2-worker1-review | 05558e629dc3d7ba4768939e56ca567efabb1070 |
+| Worker 2 | recovery/g2-worker2-preview | 7e15a63504650a1bcc39eeee15668479677d6f4a |
 
-Last integrated candidate and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. Incoming 24 and 22 paths verified exactly, no overlap. This is not a release. No unresolved failed G2 push at this update; later reviews must still be incorporated.
+Last integrated candidate and rollback before the latest review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. Incoming 24 and 22 paths verified exactly, no overlap. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
 
 ## Original read-only handoff
 
@@ -29,9 +29,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W03-C2 · recovery/g2-w03-integration | Author rerun complete; hand the correction to Worker 1. Next independently review V and recheck the integrated chain. |
-| Worker 1 | G2-W03-RT · recovery/g2-worker1-review | Publish independent transaction review, then G2-W03-RC-B: revalidate the corrected build check and actual receipt. |
-| Worker 2 | G2-W03-V-B · recovery/g2-worker2-preview | Re-run browser and artifact observations, separating marked fixtures from real operator decisions. |
+| Prime | G2-W03-RV · recovery/g2-w03-integration | Confirm integrated review tree, scoped CI and branch-control feasibility. Prepare W04 imports, contract and migration guard; Worker 1 to review. |
+| Worker 1 | G2-W04-BE-PREP · recovery/g2-worker1-review | Define service-intent boundary and transaction assumptions using existing TWL criteria. Prime reviews; no new infrastructure. |
+| Worker 2 | G2-W04-FE-PREP · recovery/g2-worker2-preview | Characterize reload loss versus direct entry and identify unchanged legacy regression set. Prime reviews; no change to the historic no-write suite. |
 
 No simultaneous writers on a task. Only Prime publishes, verifying each canonical SHA. The first G2 index checkpoint c63aec9 preceded integration; no G1 push can be inferred pending or completed from a missing ledger. Match the branch above to the last completed checkpoint, not to a hash embedded in its own commit.
 
@@ -39,6 +39,7 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 
 - W00: 270 browser cases, 237 passed, 21 failed after launch, 12 blocked, zero skips or automatic retries. Separate diagnostics passed 12 with another executable, 10 on repeat and one timing case on compiled output. **Not** a single green run. Ten photography cases are unresolved; 21 private reference images stay out of public Git. Only rights-cleared replacements are eligible.
 - W01: retain S01–S24 and existing reviewed mappings. W02 remains local; do not re-run planning or infer service durability.
-- W03-C **RETURN**: [independent review RC-04](https://github.com/yamanradwan1-rgb/JIWAR/blob/16ec2fd4bd5dc89c6c00236494d8c6ac2c21b7b5/docs/autonomy/memory/worker-1/review.md). Four invalid samples passed the layout test: a trailing LF in the run field and three linked descriptors. Real build success did not validate those checks. Retain this evidence. [C2 author checks](evidence/W03-build.md) now refuse the four invalid samples. Independent decision outstanding.
-- [G passed independent local review](https://github.com/yamanradwan1-rgb/JIWAR/blob/fdfdb7a95f109027f7d6c58366963e663632af1b/docs/autonomy/evidence/W03-integrity-review.md); integrate it. V and T still require integrated evidence. No reviewed C→G→V handoff yet. The [session rehearsal](evidence/W03-session.md) is not a real two-session hotel workflow. Worker 1 has now verified two loopback PostgreSQL 17.12 clients, transaction visibility, commit/rollback and restart on synthetic rows only, not product permissions or persistence.
-- Pending: integrate and retest, verify CI and branch controls where supported, isolate hosted blockers, move to W04 as eligible. No production deployment. One private development Preview only; none hosted by this checkpoint. No current owner decision is needed for isolated local work. Any private access or infrastructure dependency remains unverified until evidenced.
+- W03-C **historical RETURN retained**: [RC-04](https://github.com/yamanradwan1-rgb/JIWAR/blob/16ec2fd4bd5dc89c6c00236494d8c6ac2c21b7b5/docs/autonomy/memory/worker-1/review.md). Four invalid samples passed the old layout test. The [C2 correction](evidence/W03-build.md) was [independently verified](evidence/W03-build-review.md) for this build only. All ten invalid controls refused; two clean runs accepted.
+- [G passed independent local review](evidence/W03-integrity-review.md), [V passed local review](evidence/W03-preview-review.md) on an actual operator decision, and [T passed isolated review](evidence/W03-transaction-review.md). These scopes do not replace product testing. Worker 1 also tested two loopback PostgreSQL 17.12 clients, transaction visibility, commit/rollback and restart on synthetic rows only.
+- W03 is **not fully accepted**. The local demo proof is complete for these fixed inputs only. A real shared private Preview, independent hosted checks, branch protection and unattended continuity remain unverified. Keep these blocked from promotion. No production. No owner decision required to continue isolated W04 preparation. Escalate actual permission gaps before changing account-level controls or an existing service.
+- Known issues: 30 media misses across three URLs in the sample; both Arabic browser contexts reset language on reload. No historical tests weakened. Preserve photos outside Git.
