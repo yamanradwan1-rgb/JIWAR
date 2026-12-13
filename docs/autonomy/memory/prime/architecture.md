@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:58:18Z · Corrections ready for independent recheck · Prime / architecture · W01-P-A9, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · Prime W01-P-05 prospective, no approval; preserve legacy outcome.
-- Next: Deliver the exact corrected tree for re-review and keep self-approval prohibited.
+- 2026-12-13T05:01:35Z · Summary guard retested · Prime / architecture · W01-P-A11, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · Only acceptance/check-v1.py changed after 88a5cb58 apart from Prime logs.
+- Next: Submit to independent review; preserve first result.
 
 ## مدخلة زمنية تضاف لكل نقطة حفظ
 
@@ -169,3 +169,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Reserve the old draft, review findings and first failing evidence. Any deliberate criterion change requires a diff, impact assessment and separate review, never automated digest refresh.
 9. Checker does not adjudicate prose or cross-branch implementation. No feature, release, permission, operating environment, or ability to recover orders was tested by these structural checks.
 10. Return to lead for a dedicated checkpoint, release the edit reservation and resume the original reviewer from the first recorded verdict.
+
+## W01-P-A10-architecture · 2026-12-13T04:59:52Z · Remaining summary control reopened
+
+1. Reentered from clean 88a5cb58af395872b5a83c4e70fe439d2dc4a91d on checkpoint/w01-prime after Worker 1’s exact rerun. No PRD, card or application change is authorized in this edit.
+2. Require the one visible summary to match both the derived association total and the actual card count, not just the table rows.
+3. Reserve acceptance/check-v1.py and Prime’s role records only. Preserve all checks and the draft revision digests.
+4. Keep the Markdown summary human-readable; validate rather than silently rewrite it.
+5. Worker 1 reran their original 36 controls, found 35 rejections. The altered summary count alone survived.
+6. Independently reproduced accepted 143 links, 41 cards and a duplicate summary using the current validator. The 30-case supplemental report did not cover this distinct input.
+7. Worker 1 continues independent review with the original result preserved. Worker 2 checks cross-lane meaning of the same data.
+8. Compare against the exact 88a5cb5 checker only; no state migration and no content rollback.
+9. W01 remains open. Read-only GitHub preflight on 05 initially failed before any write; the checkpoint is pending confirmation, not a release verdict.
+10. Require rejection of stale, missing and repeated summaries, then run the unchanged external controls and request independent retest.
+
+## W01-P-A11-architecture · 2026-12-13T05:01:35Z · Summary guard retested
+
+1. Reproduced the missing comparison, kept the initial 35/36 and unchanged reviewer controls.
+2. Require exactly one displayed count with the number of study edges and distinct cards derived from the same input, alongside all row checks.
+3. Added the check and four targeted mutations: stale link count, stale card count, absent summary, duplicate summary. No data, source or review-authority change.
+4. A matching count in the console cannot vouch for a different number displayed in the directory. Verify the human-facing summary directly.
+5. Python 3.12.16 isolated standard and optimized modes agree: 55 rejected structural controls. All 30 supplemental and ten earlier outside-process controls rejected on a fresh export; 83/83 file digests restored.
+6. Checker SHA-256 1fd3f67cb105a16425224252e85a0a64dea4c4e256e87f1ea7dfdef4ecc7ec28. Supplemental report d8f1eab445bda4462e58ecde2167244a0d5172dc84e4ef8227cd2e4831f4577f. No claim of exhaustive prose verification.
+7. Worker 1 confirmed resolution of the prior wording findings and is repeating all original machine checks after the correction. No self-approval.
+8. Prior canonical checkpoint 4342d50f6f0efc888e2b8fef21ae627e454acf37. Preserve the initial red evidence and do not reassign completed review records.
+9. Only draft enforcement changed, not acceptance criteria. No feature or product test status changed.
+10. Pass corrected SHA to Worker 1, then return to lead for cross-reference verification and pending review delivery.

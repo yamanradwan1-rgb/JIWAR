@@ -202,6 +202,9 @@ def verify_reverse(cards, table):
         count += len(refs)
     rows = [line for line in table.splitlines() if line.startswith('| [S')]
     check(rows == expected and count == 142, 'reverse study links')
+    summary = f'{count} study-to-card associations for {len(cards)} unique cards.'
+    rendered = [line for line in table.splitlines() if 'study-to-card associations' in line]
+    check(len(rendered) == 1 and rendered[0].startswith(summary), 'study coverage summary')
     headings = re.findall(r'^\| ([0-9]{2})\. ', table, re.MULTILINE)
     check(headings == sequence('', 18), 'narrative study review headings')
 
@@ -383,7 +386,11 @@ def controls(data, originals, reverse):
             continue
         raise Invalid(f'undetected profile mutation: {name}')
     stale = (reverse.replace('NFR-09', 'NFR-08', 1),
-             reverse.replace('[S24]', '[S25]'), reverse.replace('| 07. ', '| 08. '))
+             reverse.replace('[S24]', '[S25]'), reverse.replace('| 07. ', '| 08. '),
+             reverse.replace('142 study-to-card', '143 study-to-card'),
+             reverse.replace('40 unique cards', '41 unique cards'),
+             reverse.replace('study-to-card associations', 'associations'),
+             reverse + '\n142 study-to-card associations for 40 unique cards.\n')
     for table in stale:
         try:
             verify(data, originals, table)

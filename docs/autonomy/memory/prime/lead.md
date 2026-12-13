@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T04:58:18Z · First review findings addressed; independent verdict outstanding · Prime / lead · W01-P-05, W01 / FR-01–28, NFR-01–12 (acceptance v1).
-- checkpoint/w01-prime · Two author lanes reviewed, Prime corrections awaiting new verdict. No merge or app edit.
-- Next: Resume Worker 1 recheck, confirm cross-lane compatibility against the corrected tree, and reconcile the status and current directory.
+- 2026-12-13T05:01:35Z · One final lookup correction under review · Prime / lead · W01-P-06, W01 / FR-01–28, NFR-01–12 (acceptance v1).
+- checkpoint/w01-prime · Three roles, separate histories, no deployment. Original reviewer tasks remain reserved.
+- Next: Verify all three decisions and latest scopes, then update the directory without merging branches.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -170,3 +170,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Rollback reference for this narrow checkpoint is e106c49, preserving all other lanes and source history. Keep any later correction on its own forward commit.
 9. No protected branch changes, production wiring, personal data, preview publication or credentials. No approval or merged-state claim. W02 waits on the planning decision.
 10. Give Worker 1 the exact immutable source and request an independent retest. Keep both reviewers’ original verdicts and distinguish substantive changes from administrative pointers.
+
+## W01-P-06-lead · 2026-12-13T05:01:35Z · One final lookup correction under review
+
+1. Reconciled architecture A10–11, the independent reviewer follow-ups, clean source and target refs. W01-P-05 was fetched at 05:00:21 UTC as 4342d50f6f0efc888e2b8fef21ae627e454acf37 after one repeated preflight read, not a repeated write.
+2. Require an intact original build, no reduced test discovery, matching input bindings and completed independent review on the precise corrected content.
+3. Prime edits remain confined to the study summary guard and Prime role logs. No product, build config, scope or acceptance text changes since W01-P-05.
+4. Retain first outcomes. Worker 1’s original exact suite caught a rendered summary mismatch not included in the supplemental suite. Four new red controls now pass the rejection gate.
+5. Fresh private Git export of 88a5cb58: npm ci --offline --no-audit --no-fund added 182 packages, typecheck/lint/build passed, test:e2e -- --list matched the prior complete discovery output byte for byte: 270 in 16 files.
+6. Build manifest SHA-256 94ee6c8880b4607bf5666f248b5c30f531ffec17b0ae32c283cc9738d88a2f59, all 112 files match W00. The esbuild lifecycle warning remains. This is not a repeat or reclassification of the browser outcomes.
+7. Both worker reviews are active on their original slots. Worker 2 identified the base hotel run versus unchanged-switch rerun distinction to preserve in operating notes.
+8. Only a future scoped forward change can alter these review inputs. Never rely on an unchecked historic example on a different branch.
+9. Developer preview absent, no real tests of authorized business sessions or systemic recovery. W02 not yet accepted or started.
+10. Hand off P-06 for independent lookup verification and reconcile immutable refs. The observed GitHub service delay did not require any credential or environment changes.
