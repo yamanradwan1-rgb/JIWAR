@@ -6,6 +6,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
+- Generation 2: see [the active reservations](../../RECOVERY.md) and the dated entry below. Earlier records are historical.
+
 - 2026-12-13T05:01:35Z · Summary guard retested · Prime / architecture · W01-P-A11, W01 / FR-01–28, NFR-01–12 (acceptance v1).
 - checkpoint/w01-prime · Only acceptance/check-v1.py changed after 88a5cb58 apart from Prime logs.
 - Next: Submit to independent review; preserve first result.
@@ -195,3 +197,8 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Prior canonical checkpoint 4342d50f6f0efc888e2b8fef21ae627e454acf37. Preserve the initial red evidence and do not reassign completed review records.
 9. Only draft enforcement changed, not acceptance criteria. No feature or product test status changed.
 10. Pass corrected SHA to Worker 1, then return to lead for cross-reference verification and pending review delivery.
+
+### G2-W04-ARCH · 2026-12-13 12:33 UTC · recovery/g2-w03-integration
+
+- S05 / NFR-08. Existing npm lock and React retained. Original W00 analyzer rerun before product edits: 65 TS files, 361 internal references, 285 runtime and 334 total pairs, zero cycles. Do not reuse the historical analyzer to approve later changes.
+- Next: use the locked TypeScript resolver to enforce API, browser, module and legacy-data boundaries; reject S05 prohibited controls; include service contracts and test sources explicitly. Preserve the exact legacy expectations. Worker 1 independent review, no W04 acceptance yet. Roll back isolated code to 45d95b1, not to the baseline repository.
