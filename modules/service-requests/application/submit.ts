@@ -37,6 +37,8 @@ function parse(raw: unknown): SubmissionIntent | null {
   if (version !== 1 || !token(operationKey) || !token(draftId) || !positive(draftRevision) ||
       !token(serviceId) || !token(reviewRevision) || !positive(quantity) ||
       (Object.hasOwn(raw, 'note') && typeof note !== 'string')) return null;
+  // PostgreSQL text excludes NUL. A lone surrogate would change on UTF-8 encoding.
+  if (typeof note === 'string' && (note.includes('\0') || /[\uD800-\uDFFF]/u.test(note))) return null;
   return {
     operationKey, draftId, draftRevision, serviceId: serviceId === 'extra-towels' ? 'towels' : serviceId,
     reviewRevision, quantity, ...(typeof note === 'string' ? { note } : {})
