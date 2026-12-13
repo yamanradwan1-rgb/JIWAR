@@ -6,9 +6,10 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 
 ## Current handoff
 
-- 2026-12-13T03:59:57Z • W00-FE • worker-2/frontend • submitted for independent review. FR-01…28 baseline coverage only (S02, S03, S08, S10, S14, S15, S19). No product acceptance.
-- Branch `checkpoint/w00-frontend`, isolated worktree, base `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Last local WIP: `433937ec3d60a51d2b88de17f4d8d6f93e878dff`. Prime holds integration and review; manual ownership until handoff, no automated lease.
-- Next: Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
+- 2026-12-13T04:23:46Z • W01-FE • Worker 2 / frontend • نقطة أولى: S04 وS10. Prime هو المراجع المستقل.
+- الفرع `checkpoint/w01-frontend`، نقطة الاستعادة السابقة `b484f4d5ced769444b7b842681921ae111fd6f25`. الحالة المرجعية [قرار الجرد](https://github.com/yamanradwan1-rgb/JIWAR/blob/3b0f7c619a0a49b36e255917a09324a16dcb7c35/docs/autonomy/14-status.md) لا حالة W00 التاريخية على هذا الفرع.
+- النطاق: [S04](../../plans/S04.md)، [S10](../../plans/S10.md)، [S14](../../plans/S14.md)، [S15](../../plans/S15.md)، [S19](../../plans/S19.md) وهذا السجل فقط. لا تعديل للمنتج أو إعدادات أو نشر.
+- التالي: تخطيط S14 وS15 وS19 وتدقيق ترابط البطاقات الخمس.
 
 ## W00-FE-FRONTEND-01 • 2026-12-13T03:04:36Z • accepted from Prime
 
@@ -152,3 +153,29 @@ Astra 6.3 Persistent. الكاتب الوحيد worker-2 عند تكليفه ب�
 8. All new test servers exited. The 112 compiled files verified before and after the probes. No shared Preview or deployment. Earlier evidence retained; revert only documentation via review if needed.
 9. Pending reviewer decision, final integration validation and checkpoint synchronization by Prime. Pinned Chromium, Edge, real devices, assistive technology, approved photo rights, historic image parity and operational acceptance remain open.
 10. Prime to compare the report and its private manifest against the integrated candidate and record review. W00-FE is offered for release; await an explicit next reservation or corrections.
+
+## W01-FE-01 • 2026-12-13T04:17:28Z • استلام التخطيط
+
+1. استلمت من Prime بعد إغلاق W00 للجرد وحده وتحرير W00-I-R. تحققت من تسليم الواجهة والمراجعة ومن القرار والملحق وS02 والحجوزات عند `3b0f7c6`.
+2. W01-FE على `checkpoint/w01-frontend`: استكمال الحقول الـ18 في كل بطاقة ضمن النطاق أعلاه. أعدت قراءة تعليمات المشروع، البند 11، بطاقات الدراسة وشروط المتطلبات والوثيقتين الأصليتين. المطلوب خطة قابلة للدحض، لا إقرار نتيجة مسبقة.
+3. لا تعديلات في المنتج أو الاختبارات أو المعاينة. يقتصر التغيير الأول على هذا السجل. الملاحظات البحثية الخاصة تبقى خارج Git.
+4. نفرّق بين القياس التاريخي، القرار الملزم، التجربة المقترحة والقرار المؤجل. لا يُورث نجاح بصري أو وظيفي من العرض.
+5. `git status -sb` نظيف عند `9f52840`؛ تطابقت الشجرة `3f86335e5f4d78542f032d42ddf4f1684a8d0913` مع الالتزام المنشور `b484f4d5ced769444b7b842681921ae111fd6f25`. نجح `git switch --no-track -c checkpoint/w01-frontend b484f4d`. لا فروق بمصادر المنتج أو المدخلات المعتمدة.
+6. لا فشل جديد أو إعادة اختبار للمنتج؛ تبقى حدود W00 والإخفاقات الأصلية قائمة.
+7. المراجع Prime؛ أرفض غياب قرار مؤجل أو مرجع أصلي أو معيار رفض واسترداد، أو خلط تحقق الجرد بالجاهزية التشغيلية.
+8. نقطة الرجوع شجرة الفرع المنشور عند البداية، يراجع أي تراجع محدود عن الوثائق دون مسح عمل أحدث. لا تغيير لبيانات أو خدمة.
+9. لا تأكيد لدوام التخزين الخاص أو نشر معاينة أو سياسة تجارية. يقتصر التعليق على الجزء الذي يحتاج القرار.
+10. إعداد S04 وS10 أولاً، ثم S14 وS15 وS19. يبقى الحجز اليدوي واحداً حتى التسليم. يراجع Prime ويرفع كل نقطة حفظ.
+
+## W01-FE-02 • 2026-12-13T04:23:46Z • نقطة أولى: S04 وS10
+
+1. W01-FE، فرع `checkpoint/w01-frontend`، نقطة أولى من الأساس المنشور `b484f4d5ced769444b7b842681921ae111fd6f25`. راجعت قرار W00 النهائي والتكليف وعقد القبول v1 المتاح للقراءة.
+2. [S04](../../plans/S04.md): عنوان خاص واحد وإبقاء SHA الفعلي ظاهراً عند تعذر التحديث. [S10](../../plans/S10.md): إسناد مستقل عن القبول، انتقالات الخدمة وعهدة الوردية وTWL-001…018 عبر سياقات مستقلة.
+3. التغيير محصور بالبطاقتين وهذا السجل. لا تغيير للمنتج أو الديمو أو الاختبارات. حالة البطاقتين PLANNED، لا نتائج تنفيذية.
+4. أبقيت سؤال المزوّد والنقل مفتوحاً. افترضت أوقاتاً وكميات وحدوداً مختبرية قابلة للتغيير قبل التجربة؛ لا التزام فندقي أو تجاري. فرّقت بين مسودة جديدة مقصودة وإعادة المحاولة تحت مفتاح آخر.
+5. Python 3.12.16 وGit 2.56.1، مدقق خاص للبطاقات و`git diff --check`: 36/36 حقلاً، 15/15 إحالة مطلوبة من FR وNFR عبر البطاقتين، وجميع معرّفات المناشف الـ18. تطابقت الروابط المحلية ومواضع Git الثابتة ومراجع المصادر المفتوحة في البحث.
+6. أخطأت النسخة الأولى من فاحص المعرّفات مع واو العطف قبل NFR. صححت حدود النص اللاتيني وأعدت الفحص. رُفضت ثلاث عينات خاصة: إسقاط حقل ورابط مفقود وتعطيل حالة الاسترداد. لا فحص واجهة جديد في مهمة وثائق.
+7. بصمتا SHA-256: S04 `8d8c5c408d01595039c64ebd62be27878ed4415765cba0155e29a9094fa1e903`، S10 `18a04016b1601a422e437ed39e86afc996c59e92016720d58d103148dfd5be9a`. المراجعة المستقلة والمزامنة لـPrime.
+8. لا معاينة، لا تغيير إعدادات أو هوية، لا ترحيل. الاسترجاع بمراجعة الفرق المحدود مقابل الأساس لا إرجاع أعمال الآخرين.
+9. لا دليل بعد على هوية معاينة أو استرداد مشترك أو طلب مناشف مُخزّن. ينتظر الأول W03 والآخر W11–13.
+10. يستمر الحجز نفسه لتنظيم قياس الحملات والتجربة ثنائية اللغة والإضافات المعطّلة؛ لا بدء لمهمة ثانية.
