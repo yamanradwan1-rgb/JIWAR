@@ -2,6 +2,11 @@
 // The two byte pins below were computed independently, outside the fixture producer.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import process from 'node:process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { reviewedInput } from './policy.mjs';
 import { setImmediate as turn } from 'node:timers/promises';
 import { ORIGIN, SESSION_MS } from './switch.mjs';
 import { mini } from './fixture.mjs';
@@ -341,3 +346,107 @@ test('deny: conflicting unconsumed pins require a strictly newer observation', (
   assert.equal(s.commit(stage(f, 'B', 6)), 'PROMOTED');
   visible(f, 'B', 6);
 });
+
+// The separate mode is intentionally explicit: the miniature run does not
+// discover these checks, does not use a gate decision, and cannot report them.
+// node tooling/preview/test_preview.mjs --checked-dist GATE PINS BUILD
+if (process.argv.length > 2) {
+  const argumentsProvided = process.argv.slice(2);
+  const [mode, gate, pins, root] = argumentsProvided;
+  const checked = () => {
+    assert.equal(argumentsProvided.length, 4);
+    assert.equal(mode, '--checked-dist');
+    const lab = reviewedInput(gate, pins, root);
+    const staged = lab.slot.prepare();
+    assert.equal(staged.code, 'STAGED');
+    assert.equal(lab.slot.commit(staged.ticket), 'PROMOTED');
+    assert.equal(lab.slot.info().serial, 1);
+    const label = lab.attest();
+    assert.ok(['MARKED_FIXTURE', 'OPERATOR_INPUT'].includes(label));
+    return { ...lab, label, ticket: staged.ticket };
+  };
+
+  test('dist: direct, nested, and static access; independent manifest audit', t => {
+    const { slot, connect, label, ticket, attest } = checked();
+    const sha = raw => createHash('sha256').update(raw).digest('hex');
+    const digest = '94ee6c8880b4607bf5666f248b5c30f531ffec17b0ae32c283cc9738d88a2f59';
+    const data = readFileSync(join(root, 'artifacts.sha256'));
+    assert.equal(sha(data), digest);
+    const rows = data.toString('ascii').trimEnd().split('\n').map(line => line.split('  dist'));
+    assert.equal(rows.length, 112);
+    assert.equal(new Set(rows.map(row => row[1])).size, 112);
+    const session = connect(), second = connect();
+    assert.equal(typeof session, 'symbol');
+    assert.notEqual(session, second);
+    assert.equal(slot.open(ticket), null);
+    assert.equal(slot.open(data), null);
+    let total = 0;
+    for (const [expected, key] of rows) {
+      denied(read(slot, null, key), 403);
+      denied(read(slot, ticket, key), 403);
+      const response = read(slot, session, key);
+      const header = slot.viewer.read(second, 'HEAD', url(key));
+      assert.equal(response.status, 200);
+      assert.equal(header.status, 200);
+      assert.equal(header.body.length, 0);
+      assert.deepEqual(response.headers, header.headers);
+      assert.equal(response.headers['x-w03-revision'], 'f3ab5182dfe1de64e681cf0b9f6ae8843041031f');
+      assert.equal(response.headers['x-w03-artifact'], digest);
+      assert.equal(response.headers['x-w03-state'], 'SERVING');
+      assert.equal(sha(response.body), expected);
+      total += response.body.length;
+      response.body.fill(0);
+      assert.equal(sha(read(slot, second, key).body), expected);
+    }
+    assert.equal(total, 4562825);
+    assert.equal(sha(read(slot, session).body), sha(read(slot, second, '/index.html').body));
+    assert.equal(slot.end(session), true);
+    denied(read(slot, session), 403);
+    assert.equal(read(slot, second).status, 200);
+    assert.equal(attest(), label);
+    assert.equal(slot.withdraw(), 'WITHDRAWN');
+    for (const [, key] of rows) denied(read(slot, second, key), 403);
+    assert.equal(connect(), null);
+    assert.throws(attest);
+    t.diagnostic(JSON.stringify({ lab: label, files: rows.length, total, withdrawn: true }));
+  });
+
+  test('dist: status is not an access token; no documents except the fixed image', () => {
+    const { slot, connect, attest, label } = checked();
+    const session = connect(), metadata = slot.viewer.info(session);
+    for (const mistaken of [metadata, metadata.actual, Symbol(), 'owner', 1, null]) {
+      assert.equal(slot.open(mistaken), null);
+      assert.equal(slot.viewer.info(mistaken), null);
+      denied(read(slot, mistaken), 403);
+    }
+    for (const key of ['/receipt.json', '/inventory.txt', '/artifacts.sha256', '/logs',
+      '/operator', '/gate', '/dist/index.html', '/trace', '/api', '/events', '/unknown.js']) {
+      denied(read(slot, session, key), 404);
+    }
+    denied(slot.viewer.read(session, 'POST', url(path)), 405);
+    denied(slot.viewer.read(session, 'GET', 'https://other.invalid/'), 404);
+    assert.equal(attest(), label);
+    slot.withdraw();
+    assert.equal(slot.info().actual, null);
+  });
+
+  test('dist: no aliases, missing input or exchange of trust and output paths', () => {
+    const parent = checked();
+    parent.slot.withdraw();
+    for (const input of [
+      [pins, gate, root], [gate, gate, root], [pins, pins, root], [gate, pins, root + '/.'],
+      [join(root, 'receipt.json'), pins, root], [gate, join(root, 'inventory.txt'), root],
+      [gate, pins, join(root, 'dist')], [gate, pins, join(root, 'absent')],
+    ]) {
+      const { slot, connect } = reviewedInput(...input);
+      const refusal = slot.prepare();
+      assert.ok(['PINS', 'EVIDENCE'].includes(refusal.code));
+      assert.equal(refusal.ticket, undefined);
+      assert.equal(slot.commit(refusal.ticket), 'STALE');
+      assert.equal(slot.info().state, 'UNAVAILABLE');
+      assert.equal(slot.info().actual, null);
+      denied(read(slot, connect()), 503);
+      slot.withdraw();
+    }
+  });
+}
