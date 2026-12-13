@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:17:29Z · Two checkpoints verified · Prime / operations · W00-I-O1, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · From bbdac61; canonical Prime 0d179a5, backend 6a6f728.
-- Next: Verify the next WIP branch, retaining canonical parents and exact tree checks.
+- 2026-12-13T03:26:23Z · Six checkpoints verified · Prime / operations · W00-I-O2, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Private branch ledger reconciled against six canonical objects and remote-tracking refs.
+- Next: Carry forward verified commit and tested-tree pairs for the ongoing browser run.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -53,3 +53,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No hosted preview or main/integration updates. Restore by immutable SHA and compare the tree before work resumes.
 9. Do not confuse canonical commit identity with original local snapshot identity. Record the correspondence only after equality checks; no force or automatic rewrites.
 10. Next: verify W00-P-R1 and W00-FE-WIP1 and retain the tested tree for each task.
+
+## W00-I-O2-operations · 2026-12-13T03:26:23Z · Six checkpoints verified
+
+1. Resumed after checking AGENTS, authorization, current role notes and active worktree states. W00 only, f3ab518 source remains immutable.
+2. Reconcile the prior five publications, plus W00-TOOLS. One intentional pending index entry links the new operating role. No duplicate publication after resumption.
+3. Private append-only verification log records the checkpoint ID, working snapshot, canonical commit, UTC fetch time and tree; no connectivity credentials. No Git configuration changes.
+4. The authoritative checkpoint is the fetched remote commit, not the local working copy with a different committer. Confirm file equality and parentage instead of rewriting history.
+5. git ls-remote, git reflog --date=iso-strict, git rev-parse and git merge-base --is-ancestor; all six verified fetched commits match their reviewed snapshots by exact Git tree. First two fetches at 03:16:09Z and 03:16:45Z.
+6. Backend moved forward at 03:17:42Z to 7f7cbbc350adcbfcaaf2911a2c05ef0a126c23f3 then at 03:25:31Z to 06b403e4119d9b33a72b7eb678eb2cea4fe0c0fd. First frontend evidence at 03:18:31Z: a29c203dcfba05b804657d04e35b876a645b05ad.
+7. W00-I-WIP1 at 03:21:38Z, 897889e4f11a5e8d56c354b0759961f2b45f7610, tree 20e5ea2e0994fe8d96f606261339a4bd0d285e41. Independent approval of final inventory remains pending.
+8. No new deployment, site, protected-branch change, business data or active database. Main and integration remain at f3ab518. Preserve the baseline bundle independently of working directories.
+9. This checks remote Git durability of the sanitized checkpoint only. Host loss recovery of private evidence is still unverified and belongs to S01.
+10. Retain exclusive synchronization through W00-I. Before each next advance compare live branches again, including any unexpected external updates.

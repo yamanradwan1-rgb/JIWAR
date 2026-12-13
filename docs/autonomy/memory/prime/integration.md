@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:20:14Z · Interim merge; not wave closure · Prime / integration · W00-I-M1, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · From bbdac61 (canonical 0d179a5); incorporates 7f7cbbc and a29c203.
-- Next: Check W00-TOOLS and final W00-FE commits, then repeat scope and integrity checks.
+- 2026-12-13T03:30:08Z · Verified interim evidence and clean rebuild · Prime / integration · W00-I-M2V, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Source at f3ab518; audit content tree 5b07ceedf3c15dec6b9f0756bf28600723e087dd before appending this result.
+- Next: Checkpoint document-only delta, then reconcile Worker 2's original result and helper programs.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -35,3 +35,29 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Preserve the author references, canonical GitHub commits and private bundle. No runtime schema or preview to revert.
 9. The active browser run is not yet an accepted suite. UI inventory acceptance excludes all pending execution claims.
 10. Next: verify each checkpoint tree and role handoff; coordinate remaining evidence on the isolated integration checkpoint only.
+
+## W00-I-M2-integration · 2026-12-13T03:26:23Z · Storage evidence integrated, browser run pending
+
+1. Review resolved the tool audit at 6a3f02a. No additional Worker 1 reservation until baseline clearance.
+2. W00-I only: reconcile the new role-index link, storage inventory, status and matching task evidence.
+3. Selected Worker 1's two reviewed files, the role index, Prime logs and status. No product implementation or test expectation changes.
+4. Use the published parent with the verified tree, retaining the original private working snapshot as an independent recovery point.
+5. git merge-tree --write-tree and git merge --no-ff --no-commit 06b403e completed without a conflict, adding the expected two files only. Initial whitespace check passed.
+6. No earlier service failure was reclassified as a working client path. The real browser run remains active; do not count launch errors as executed cases.
+7. Prime independently repeated the storage audit. Worker 2 is reserved for final independent integration review after its own file handoff.
+8. Restore the previous integrated checkpoint by its canonical SHA in a fresh isolated checkout. No migration, rollback of customer data or preview operation.
+9. This is an interim evidence merge. W00 cannot close before the final browser evidence and independent reconciliation.
+10. Complete public-scope, source-equality and build-manifest verification before recording a new checkpoint.
+
+## W00-I-M2V-integration · 2026-12-13T03:30:08Z · Verified interim evidence and clean rebuild
+
+1. Resumed verified W00-I-M2 input after reading the current task boundaries. The only post-test delta authorized for this checkpoint is this record.
+2. Require unchanged 258-file baseline outside designated documentation and no change to the first-run 270-case discovery; compare the actual build outputs.
+3. Kept all generated npm files and browser outputs in a disposable clean Git export. Only seven reviewed paths differ from the previous working snapshot.
+4. Working-tree hooks and caches are not proof of reproducibility. Built from the staged Git tree with the preserved lock, not a shared node_modules directory.
+5. npm ci --offline --no-audit --no-fund added 182 packages. npm run typecheck, lint and build passed, with 112/112 baseline file hashes matched. npm run test:e2e -- --list found 270 cases in 16 files.
+6. Whole log hashes differed only because one npm warning went to stderr. The full raw Playwright listing hashes to bae847f41e58198afe5c305b3e40a9442e2053f03113b78bf4394b4df3e8010d in all three comparisons.
+7. ESLint --no-ignore passed on the diagnostic; the independent node run returned the intended red status 1 and ac0f5ca6efdf1ae10d8e1798d2232ccaa10f0a6aa92620f721af2fe29a7e98b0. Worker 2 integration review is still pending.
+8. Recovery is the previous verified tree and private baseline bundle. No preview or application state changes.
+9. This rebuild overlapped the initial browser run from 03:26:35–03:29:55 UTC. Do not infer timing causes or rewrite first failures. Serialize any supplemental route crawl after targeted repeats.
+10. Next: publish only the reviewed documents with an exact parent and tree comparison. Retain W00-I; classify the five standalone scripts separately from test discovery.

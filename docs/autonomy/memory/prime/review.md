@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T03:17:29Z · Audit accepted; browser execution open · Prime / review · W00-I-R1, FR-01–28 / S02 (inventory v1).
-- checkpoint/w00-integrated · From bbdac61; Worker 1 audit 07d9220, Worker 2 interim a783288.
-- Next: Check final JSON, browser failures and controlled reruns before accepting QA.
+- 2026-12-13T03:26:23Z · Storage audit verified; client proof blocked · Prime / review · W00-I-R2, FR-01–28 / S02 (inventory v1).
+- checkpoint/w00-integrated · Worker 1 W00-TOOLS 6a3f02a; canonical 06b403e.
+- Next: Verify the remaining browser inventory and its first-run classifications.
 
 ## W00-I-review-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -35,3 +35,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No preview, no deploy, no durable application writes. Recovery: recreate the export at the exact reviewed SHA, not a newer head.
 9. Open: six business gaps, three policy questions, browser timing, 21 private photo derivatives and device coverage. No field or performance claims.
 10. Keep W00-I reservation. Next compare Worker 2 final JSON with all discovered IDs, confirm classifications and preserve first failures before reviewer handoff.
+
+## W00-I-R2-review · 2026-12-13T03:26:23Z · Storage audit verified; client proof blocked
+
+1. Resumed the W00 audit against the original acceptance rules and Worker 1 operational record. Reconciled the diagnostics with the final submitted report.
+2. Storage smoke only. Reject the claim if signed provenance, marker recovery, rollback, original value restoration, listener isolation or clean shutdown are missing.
+3. Read the two W00-TOOLS additions and separately extracted official packages into a fresh private workspace. No changes to source, local service policy, schemas or business records.
+4. Do not retry the blocked Unix socket or substitute a new network listener. Separate the permissible offline engine exercise from actual client and transaction-isolation coverage.
+5. sqv verified three and two signatures. Both authenticated indexes matched expected hashes, byte counts and three amd64 package payloads. dpkg-deb -x, then a reviewed PostgreSQL 17.12 single-user script with both listener settings empty.
+6. Independent isolated run: 19/19 in 6.936s over three clean opens, no sockets or user tables. SHA-256 0a2cd615326e5cbbc03e900a7ee7863e57b90c68c016b31967dfade3fb63de31 also matches both author runs.
+7. Accepted the availability report and preserved two earlier service start failures, not a PostgreSQL client, workload or resilience gate. Git diff contains only the operations role record and sanitized evidence.
+8. No preview. Restore from the archived source and newly authenticated packages, never by attaching to retained service state.
+9. Independent PostgreSQL clients, session checkout, privilege separation, contention and crash recovery still need a permitted test service. Do not treat standalone mode as equivalent.
+10. Return to Worker 2 browser evidence while retaining W00-I. Verify the 270-case inventory and distinguish first outcomes from all supplemental attempts.
