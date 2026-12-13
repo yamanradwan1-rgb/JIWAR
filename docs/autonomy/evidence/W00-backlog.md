@@ -1,0 +1,39 @@
+# Engineering queue · acceptance v1
+
+W00 starts at `f3ab5182dfe1de64e681cf0b9f6ae8843041031f`. Until W02, reservations are
+manual and exclusive through each handoff. Check the active role record, branch,
+commit, outstanding changes and reviewer evidence before any recovery or reassignment.
+Read the [acceptance matrix](../05-requirements.md) and [roadmap](../06-roadmap.md)
+together: discovery and planning are not product verification.
+
+| Task | Owner → reviewer | Branch / exclusive scope | Dependency and exit |
+|---|---|---|---|
+| W00-P | Prime → Worker 1 | checkpoint/w00-prime; Prime records, shared status and W00 baseline/backlog | Clean origin, recovery drill, inventory, npm checks, 28 FRs / 31 waves / 23 cards, sync preflight. |
+| W00-BE | Worker 1 → Prime | checkpoint/w00-backend; worker-1 records and W00-backend report/probes only | Same source; trace rules, data, pricing, isolation, consistency and dependency gaps. Probes are not green production tests. |
+| W00-FE | Worker 2 → Prime | checkpoint/w00-frontend; worker-2 records and W00-frontend report only | Same source; actual browser results with first failures, separate asset diagnosis, route/RTL/theme/accessibility audit. No changes to tests or product. |
+| W00-I | Prime → Worker 2 | checkpoint/w00-integrated; reviewed W00 tips, shared evidence/status and S02 only | Three reports, exact source reconciliation, independent review, closure or explicit blockers and verified checkpoint. |
+
+## Next eligible queue
+
+**W01** requires baseline evidence. Original [card owners](../plans/README.md) remain
+exclusive: Prime S01–03, S05, S08, S18, S20, S22–23; Worker 1 S06–07, S09, S11–13,
+S16–17, S21; Worker 2 S04, S10, S14–15, S19. Worker 1 reviews Prime, Worker 2 reviews
+Worker 1, Prime reviews Worker 2. Each lane stays on its own new branch.
+Prime owns FR/NFR traceability, evidence links, conflict decisions, and shared indexes.
+Include positive, negative, concurrency and recovery criteria, official sources, case
+studies and explicit deferrals. W01 cannot convert a plan into a completed experiment.
+
+| Wave gate | Intended work, beyond the three W00 tasks | Must not silently pass |
+|---|---|---|
+| W02 after W01 | Prime: deterministic reservations, persistence and recovery; W1: competing/stale workers; W2: runner and failure reporting | Simulate worker/supervisor interruptions, reset, expired or duplicate work, late results, red tests, conflicting changes and restoration. |
+| W03 after W02 | Prime: Git and CI admission; W1: verify refused change and isolated build; W2: a single private preview | Missing permissions or auth, public preview, active deploy hooks or branch settings outside authorization. |
+| W04–08 in order | Prime: module/API boundaries; W1: data, identity, properties, departments; W2: contracts, isolated staff validation | Unverified rollback, privilege change, reused-connection scope leak, unauthorized department. |
+| W09–13 in order | W1: stay, catalog, command and events; W2: two independent guest/staff sessions and AR/EN journeys; Prime: integration and persisted checks | Active stay → towel request → housekeeping → completion and audit. Prove duplicate prevention, restart, lost response, revocation, second-property denial before commerce. |
+| W14 → W15 + W16 → W17–21 | Hotel-owned catalog, repricing, destinations, immutable orders, campaigns, analytics, configuration and separate HQ | No settlement or unapproved connections. External modules off; price and order history survive retries. |
+| W22 + W23 only if activated; W24 after W21 | Isolated gifts/partners and independent voucher lifecycle if enabled; entitlements and manual/fake PMS and POS contracts | No partner dependency for core. No real payment, room charge, vendor, fee or provider choice by implication. |
+| W25–30 in order | Experience, defensive review, representative capacity, recovery, independent recheck and release candidate | No 5,000-user claim without measured representative load. No invented field evidence, release or customer-domain update. |
+
+Each row is a **queue**, not a parallel reservation. Authorize exact paths, test inputs,
+negative cases, recovery and an independent reviewer before execution. Do not attach
+real guests, orders, sends or production credentials. Keep raw private evidence outside
+Git; record only sanitized summaries and immutable fingerprints.
