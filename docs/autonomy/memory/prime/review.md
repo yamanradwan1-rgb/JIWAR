@@ -199,3 +199,7 @@ G2-W04-BE-R · 7083d78: independent rerun 18/18 supplied and 31 additional busin
 - Worker 2 independently reviewed the same inputs: 117 checks over 23 requests including two hotels with a shared label, protected reprints, stale sign rejection after rotation, unchanged sign across occupancy, QR quiet margin and no card writes. The authorized test decodes rasterized server output before and after rotation, not paper. Neutral transport only, not approval of the guest landing page, a deployed QR or a printed result.
 
 - 2026-12-13 23:46 UTC · Clean ab1ccbe9 code export: 199 locked packages; 44/44 PostgreSQL, 58/58 contracts, 34/34 boundaries and the existing 1/1 HTTPS office browser group passed. Next: integrate the independently reviewed desk and grant branches; retest the composite.
+
+### G2-W09-BRIDGE · 2026-12-13 23:52 UTC
+
+- Integrated e7a26e3a and d6f77401 on cf980d69, reviewed the scoped [recovery and verification evidence](../../evidence/W09-handover.md). Local code tree d135f223, 53/53 PG, 67/67 contracts, 34/34 guard and 2/2 office browser. Desk and guest remain separate. No raw proof in a URL or saved client state. No real hotel user. Next: verify identity-bound product views and fresh sign handling.

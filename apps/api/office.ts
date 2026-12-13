@@ -1,3 +1,9 @@
+import {
+  activateGuest, inspectGuestAccess, issueGuestProof, inspectGuestProof, withdrawGuestProof
+} from '../../modules/guest-access/index.ts';
+import type {
+  GuestActivationViewV1, GuestAttemptResultV1, GuestProofResultV1
+} from '../../packages/contracts/src/guest-access.ts';
 import { roomCode } from './room-code.ts';
 import type { RoomCardViewV1 } from '../../packages/contracts/src/room-card.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -13,6 +19,12 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const guestCookieName='__Host-jiwar-guest';
+const guestSession='/api/v1/guest/session';
+const guestActivate='/api/v1/guest/activate';
+const issuePath='/api/v1/staff/handover/issue';
+const statusPath='/api/v1/staff/handover/status';
+const withdrawPath='/api/v1/staff/handover/withdraw';
 const sessionPath='/api/v1/staff/session';
 const cardPath='/api/v1/staff/room-code';
 const receptionPath='/api/v1/staff/reception';
@@ -27,8 +39,8 @@ export function staffCookie(handle:string) {
   return cookieName+'='+handle+attributes;
 }
 
-function handleFrom(req:IncomingMessage) {
-  const prefix=cookieName+'=';
+function handleFrom(req:IncomingMessage,name=cookieName) {
+  const prefix=name+'=';
   const pairs=(req.headers.cookie??'').split(';').map(c=>c.trim()).filter(c=>c.startsWith(prefix));
   return pairs.length===1 ? pairs[0]!.slice(prefix.length) : '';
 }
@@ -69,10 +81,30 @@ async function propertyAction(
   return {kind:update.kind};
 }
 
-type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool}>;
+// This check is supplied only by an approved independent staff verification
+// flow. The browser cannot assert that a guest was identified. No default grant.
+type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
+type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;handover?:Handover}>;
+const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
+  guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
+
+async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Handover|undefined,
+  previous:string,data:Record<string,unknown>): Promise<GuestActivationViewV1> {
+  if(!desk) return {version:1,kind:'unavailable'};
+  if(previous) {
+    // Do not overwrite an active guest or consume the next proof when a
+    // previous activation reply may have been lost. Inspect or sign out first.
+    const current=await inspectGuestAccess(runtime,previous,scope);
+    if(current.kind!=='signed_out') return {version:1,kind:'unavailable'};
+  }
+  const result=await activateGuest(desk.issuer,scope,data);
+  if(result.kind!=='activated') return {version:1,kind:result.kind==='denied'?'signed_out':result.kind};
+  res.setHeader('Set-Cookie',guestCookieName+'='+result.handle+attributes);
+  return {version:1,kind:'active',audience:'guest',expiresAt:result.expiresAt};
+}
 
 /** Mount on the configured TLS origin only. No forwarded authority, fixture identity or cross-origin API. */
-export function createOfficeApi({origin,property,runtime}:Composition) {
+export function createOfficeApi({origin,property,runtime,handover}:Composition) {
   const expected=new URL(origin);
   if(expected.protocol!=='https:' || expected.origin!==origin) throw Error('Expected an exact HTTPS origin');
   const scope={organizationId:property.organizationId,propertyId:property.propertyId};
@@ -80,7 +112,7 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    if(req.url!==sessionPath && req.url!==propertyPath && req.url!==receptionPath && req.url!==cardPath) return stop(res,404);
+    if(!req.url || !routes.has(req.url)) return stop(res,404);
     if(req.method!=='POST') return stop(res,405);
     if(!(req.socket instanceof TLSSocket) || req.headers.host!==expected.host || req.headers.origin!==origin ||
         (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')) return stop(res,403);
@@ -90,12 +122,29 @@ export function createOfficeApi({origin,property,runtime}:Composition) {
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1;
-    if(req.url===sessionPath) {
+    let view:SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
+      GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
+    if(req.url===sessionPath||req.url===guestSession) {
       if(Object.keys(data).length!==1 || (data.action!=='inspect' && data.action!=='sign_out')) return stop(res,400);
-      view=data.action==='inspect' ? await inspectSession(runtime,handle,'staff',true) : await endSession(runtime,handle,'staff');
-      // A stale inspection must never clear a newer sign-in. Clear only on confirmed sign-out.
-      if(data.action==='sign_out' && view.kind==='signed_out') res.setHeader('Set-Cookie',cookieName+'=; Max-Age=0'+attributes);
+      const staff=req.url===sessionPath;
+      const name=staff?cookieName:guestCookieName;
+      const current=staff?handle:handleFrom(req,name);
+      if(data.action==='inspect') {
+        view=staff?await inspectSession(runtime,current,'staff',true):await inspectGuestAccess(runtime,current,scope);
+      } else {
+        view=await endSession(runtime,current,staff?'staff':'guest');
+        // A stale inspection must never clear a newer sign-in.
+        if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
+      }
+    } else if(req.url===guestActivate) {
+      try { view=await claim(res,runtime,scope,handover,handleFrom(req,guestCookieName),data); }
+      catch { view={version:1,kind:'unknown'}; }
+    } else if(req.url===issuePath) {
+      view=handover?await issueGuestProof(runtime,handle,scope,data,handover.verify):{kind:'unavailable'};
+    } else if(req.url===statusPath) {
+      view=await inspectGuestProof(runtime,handle,scope,data);
+    } else if(req.url===withdrawPath) {
+      view=await withdrawGuestProof(runtime,handle,scope,data);
     } else if(req.url===cardPath) {
       try { view=await roomCode(runtime,scope,handle,origin,data); }
       catch { view={kind:'unavailable'}; }
