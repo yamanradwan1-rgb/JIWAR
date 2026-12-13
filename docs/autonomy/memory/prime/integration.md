@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:47:14Z · Second negative gate preserved · Prime / integration · W02-I5, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · R-R2 ac875971dfda73337d3c2edc9daa3d327c2d40d9 and R-05 c252a72d382194355a72ccae18e4f8b48f4557f7 verified. Test harness still returned.
-- Next: Recheck only the changed assertion module and exact unchanged input pair against P-06; no acceptance until independent decision.
+- 2026-12-13T06:58:05Z · Supervised rehearsal checked · Prime / integration · W02-I6, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Recovery correction 453a62a9783197fa552029be99edd75e8bd162f3 and independent review f97c77ae4e06c29cae00a20f7ed0cfa9b03f172b verified. Decision limited to the pinned local test harness.
+- Next: Publish and fetch the scoped result, then prepare a local build rehearsal. Do not merge branches.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -165,3 +165,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Prime is checking the private revision 4d3a27ab1778d759faa3da49fde0ceec01bebcb63bd8028baa178ff4b5767217. All three input blobs matched worktree candidate 32d0eefc6ee3e99c1fb87b1089da7bc5d226718e. No outcome yet.
 9. Source-only restoration starts from I-01 plus R-R2 and R-05. A stale private receipt cannot serve as operator authority. No repository rules, hosted preview, app, customer data or production changes.
 10. Keep S01 open and baseline browser findings red. This manual report advances no protected branch or automated deployment.
+
+## W02-I6-integration · 2026-12-13T06:58:05Z · Supervised rehearsal checked
+
+1. Resumed from I-02 ea57d17fb538656c9a099a29387edfef47faee4d with AGENTS, role log, amended assertion review and all three clean-room output sets.
+2. Scoped test command: python3 -I -B recovery_probes.py CLI PRIVATE_OUTPUT on the unchanged approved P-06. Executed 31/31, 371.753 s, no skips. Prime summary digest 5e1dc396eeafee2f7b8ec613c31a4876b50b022a5ee54dda2e7a381f8a6158c6.
+3. Bound the author, independent review and integration sets to three identical code blobs. Each run had 1447 direct calls, 70 receipt replays, 35 direct or restored databases and 356 persisted events. All three fresh readbacks passed.
+4. The reviewer rejected 38 prior cases, five final-read alterations, 20 authorization errors and early eligibility of a dependent after test success but before approval. No actual unsupported grant appeared.
+5. Preserve the two earlier returns as well as the timing draft error. Evidence files are not trusted merely for returning zero or carrying the right case count.
+6. Verified all 78 reviewer items and 2699 nested references, including every byte of the three sets of 791 files. Author indexes of 89, 105 and 178 entries also matched.
+7. The new documented export block matched all 18 inputs; all compiled. Its independent manifest guard refused an extra file. Existing scoped reviewer decisions apply only to identical executable inputs.
+8. Recreated seven source refs independently and checked strict Git integrity. No transfer of the active task ledger, clock or privileges. Stop and reconcile before any handoff if the current independent head is unknown.
+9. The operator read passed on a fresh invocation. A stale read remained a conflict without mutating state. This is supervised evidence only, not independent infrastructure or automatic cloud recovery.
+10. Release the old read-only roles. No production, hosted Preview, branch setting or integration change. The next scope is build, provenance and private in-process inspection only.

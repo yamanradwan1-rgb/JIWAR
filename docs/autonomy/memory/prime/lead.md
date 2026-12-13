@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:30:33Z · Recovery probe correction required · Prime / lead · W02-L7, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · P-R2 and S-R2 accepted within their narrow boundaries. R-04 author rerun preserved. No automatic phase transition.
-- Next: Worker 2 corrects only recovery checks; Worker 1 finishes the frozen R-R1 review. Prime audits evidence and preserves a return checkpoint.
+- 2026-12-13T06:58:05Z · Supervised local S01 decision · Prime / lead · W02-L8, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · Returned R03 and R05 preserved. R06 independently accepted for the tested local scope.
+- Next: Verify the result checkpoint before assigning the three sequentially reserved W03 workspaces.
 
 ## W00-P-lead-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -300,3 +300,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. No automatic waiver for a crash read error: the approved run has no such failure. Preserve a STORAGE or BUSY error for investigation rather than attributing it to a journal.
 9. No branch settings, additional worker, live site, private hosting or remote integration change. Review the next bounded interface only as planning while this gate remains open.
 10. Save the failed gate itself and require separate independent reruns and stored-effect checks before any change to the decision.
+
+## W02-L8-lead · 2026-12-13T06:58:05Z · Supervised local S01 decision
+
+1. Checked AGENTS, S01, acceptance v1 and the pinned reviewer decisions after completing I-02. No fourth engineering role or agent.
+2. Worker 1 reviewed P-06 and the corrected Worker 2 probes. Worker 2 separately reviewed storage S-08 and the single-operator desk. No self-approved component.
+3. The author, reviewer and Prime each ran 31/31 real cases. The independent review also caught early dependent readiness and all 63 previously recorded response alterations.
+4. The two prior failures remain recorded. Approval applies only to W02-local rehearsals under supervision, not to a product, release or unattended service.
+5. GitHub synchronization reached the exact author and review pins in W02-result. Paired local snapshot trees matched. No merge, Preview or policy change.
+6. Local source reconstruction is verified. Private off-host state, independent identity, service continuity, hosted deployment isolation and delivery of outage notifications are not verified.
+7. Worker 1 released R-R3. Worker 2 released R-06. The live operational ledger still contains W02-H completion only; no retrospective claim or invented lease.
+8. After a verified I-03, reserve one W03 task per role: provenance, preview simulation and fixed local builder. Separate worktrees, paths and reviewers.
+9. Leave the original browser failures open; listing tests does not run them. A successful build does not authorize sharing it.
+10. Recover by comparing published source pins, logs and the current operator head. Recheck all changed inputs before accepting another decision.

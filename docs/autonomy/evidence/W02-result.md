@@ -1,6 +1,6 @@
 # W02 · فحص التعافي المحلي ومنع تكرار الأثر
 
-**إعادة اختبارات الاسترجاع للتصحيح. لا اعتماد منتج أو تشغيل غير مراقب.** يخص هذا الفحص
+**قُبلت تجربة التعافي المحلية بإشراف مباشر فقط. لا اعتماد منتج أو تشغيل غير مراقب.** يخص هذا الفحص
 الجزء المحلي من NFR-09 في [الإصدار الأول للقبول](../acceptance/quality-v1.json).
 لا يقيس أي طلب للنزيل. تظل W03 وW12 بحاجة إلى إثبات منفصل على تطبيق
 حقيقي. لا تُجمع أعداد الاختبارات الواردة هنا؛ بعضها يعيد نفس الأثر
@@ -14,7 +14,7 @@
 | ترتيب انتهاء صلاحية النتيجة | Prime | Worker 1 | [O-01](https://github.com/yamanradwan1-rgb/JIWAR/blob/22b3b7237a1a59c4a639cdd59e87a9aba8133633/tooling/acceptance/supervisor_order.py) |
 | دفتر تسليم بإشراف مشغّل واحد | Prime | Worker 2 | [النسخة مع P-06](https://github.com/yamanradwan1-rgb/JIWAR/tree/e8e8c9b6d2c69b308224f1146c8b8ddea93313d4/tooling/coordination) |
 | اختبارات التخزين والتداخل | Worker 1 | Worker 2 | [S-08](https://github.com/yamanradwan1-rgb/JIWAR/blob/df769b9c3890fc6921135957c4e7633cec1e990a/docs/autonomy/evidence/W02-storage.md) |
-| اختبارات الاسترجاع من خارج الأداة | Worker 2 | Worker 1 | [R-03](https://github.com/yamanradwan1-rgb/JIWAR/blob/ebf1a40532bcaeafd9d63379d072de467ad6c72a/docs/autonomy/evidence/W02-recovery.md) |
+| اختبارات الاسترجاع من خارج الأداة | Worker 2 | Worker 1 | [R-06](https://github.com/yamanradwan1-rgb/JIWAR/blob/453a62a9783197fa552029be99edd75e8bd162f3/docs/autonomy/evidence/W02-recovery.md) |
 
 لا يوجد دمج بين الفروع. يؤخذ التنفيذ من نسخة H-01 التي لم يتغير
 فيها حرف من ملفات المشرف أو دفتر الحجز عن P-06، ولا من تجربة الترتيب
@@ -30,17 +30,44 @@ run=$(mktemp -d "$PRIVATE/rehearsal.XXXXXXXX")
 mkdir "$run/p" "$run/s" "$run/r"
 p=16c366ccce97752c2d84f16705d5547e8ae1af03
 s=df769b9c3890fc6921135957c4e7633cec1e990a
-r=ebf1a40532bcaeafd9d63379d072de467ad6c72a
-git archive "$p" tooling > "$run/p.tar"
-git archive "$s" tooling/acceptance > "$run/s.tar"
-git archive "$r" tooling/acceptance > "$run/r.tar"
+r=453a62a9783197fa552029be99edd75e8bd162f3
+git --no-replace-objects archive "$p" tooling > "$run/p.tar"
+git --no-replace-objects archive "$s" tooling/acceptance > "$run/s.tar"
+git --no-replace-objects archive "$r" tooling/acceptance > "$run/r.tar"
 for lane in p s r; do tar -xf "$run/$lane.tar" -C "$run/$lane"; done
+verify_sources() {
+  python3 -I -B - "$run" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+expected = {
+    'p': '22ed65593e187d978babd40162a7a34a22914cb547c501004bbde16f88397119',
+    's': '4464403d18547ae2b4e7edcd6753958b1fc1529411c674df3bb72b839af68c19',
+    'r': '4d3a27ab1778d759faa3da49fde0ceec01bebcb63bd8028baa178ff4b5767217',
+}
+for lane, digest in expected.items():
+    folder = root / lane
+    entries = []
+    for path in folder.rglob('*'):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise SystemExit('invalid exported entry')
+        if path.is_file():
+            name = path.relative_to(folder).as_posix()
+            entries.append((name, sha256(path.read_bytes()).hexdigest()))
+    raw = ''.join(h + '  ' + k + '\n' for k, h in sorted(entries))
+    if sha256(raw.encode('ascii')).hexdigest() != digest:
+        raise SystemExit('source mismatch: ' + lane)
+PY
+}
+verify_sources
 cli="$run/p/tooling/supervisor/cli.py"
 python3 -I -B "$run/p/tooling/supervisor/test_supervisor.py" "$run/author"
 python3 -I -B "$run/p/tooling/acceptance/supervisor_order.py" "$run/order"
 python3 -I -B "$run/p/tooling/coordination/test_desk.py" "$run/desk"
 python3 -I -B "$run/s/tooling/acceptance/storage_probes.py" "$cli" "$run/storage"
 python3 -I -B "$run/r/tooling/acceptance/recovery_probes.py" "$cli" "$run/recovery"
+verify_sources
 ```
 
 افحص بصمات قوائم SHA-256 قبل التشغيل وبعده لكل تصدير على حدة.
@@ -54,8 +81,10 @@ python3 -I -B "$run/r/tooling/acceptance/recovery_probes.py" "$cli" "$run/recove
   `0819ee07cc0148aa908c4b00c66adc5e02ff034d35a801b014322fe870ee72d5`.
 - ملفّا اختبارات التخزين:
   `4464403d18547ae2b4e7edcd6753958b1fc1529411c674df3bb72b839af68c19`.
-- ملفّا اختبارات الاسترجاع:
-  `8a7e54b5a67556c367085381ed38060e18d960626db88038aba2a8faf78576fc`.
+- ملفات الاسترجاع الثلاثة في R-06:
+  `4d3a27ab1778d759faa3da49fde0ceec01bebcb63bd8028baa178ff4b5767217`.
+- ملفات المشرف والدفتر والترتيب معاً (13 ملفاً في H-01):
+  `22ed65593e187d978babd40162a7a34a22914cb547c501004bbde16f88397119`.
 
 ## ما أثبته التنفيذ وما لم يثبته
 
@@ -175,7 +204,9 @@ python3 -I -B "$run/r/tooling/acceptance/recovery_probes.py" "$cli" "$run/recove
 ### الاسترجاع من أداة منفصلة
 
 نفّذ Prime الاختبارات مقابل P-06 من تصدير [R-02](https://github.com/yamanradwan1-rgb/JIWAR/tree/e6c3f54e377d86587d9a6869838c46d3243df7b9/tooling/acceptance)
-المطابق بايتاً ببايت لملفّي R-03. اكتمل
+المطابق بايتاً ببايت لملفّي [R-03](https://github.com/yamanradwan1-rgb/JIWAR/blob/ebf1a40532bcaeafd9d63379d072de467ad6c72a/docs/autonomy/evidence/W02-recovery.md).
+بصمة قائمة ملفّي النسخة الأولى
+`8a7e54b5a67556c367085381ed38060e18d960626db88038aba2a8faf78576fc`. اكتمل
 31/31 في 303.801 ثانية بالقياس الخارجي. بصمة ملخص التشغيل:
 `8d27bcb3832b34165be7a24d4ddc52e2d4c5d3047968e1754b6b2396177630f4`.
 احتوت الآثار على 1,437 استدعاءً مزدوج البداية والنهاية: 1,297
@@ -318,3 +349,60 @@ npm run test:e2e -- --list
 بصمته `677c2651a0d60de453016e64d8e47f8b0930e5779396e9ac04c3c0ae32ef3292`.
 يشمل فهرس Prime الخاص 791 ملفاً ونتائج أربعة فحوص مستقلة، وبصمته
 `e3f1e3686ded6799a4050de099e0cb26bd0802eb511335c4ac22e32eb2488e28`.
+
+### الجولة الثالثة: تصحيح فحص الأهلية
+
+اشتقّ [مدقّق R-06](https://github.com/yamanradwan1-rgb/JIWAR/blob/453a62a9783197fa552029be99edd75e8bd162f3/tooling/acceptance/recovery_assertions.py)
+المهام المتاحة من تسلسل العمليات المقبولة والتبعيات والتوقيت
+وحجوزات المسارات، لا من القائمة التي يفحصها. لم يتغيّر المشرف
+ولا الحالات ولا المشغّل. لا يزال وسم صيغة النتائج `W02 probes 1.1-R5`
+خاصاً بتلك المخرجات، وليس رقماً لمراجعة كل بنود العقد 1.3.
+
+| تشغيل جديد على P-06 | النتيجة | الزمن بالثواني | SHA-256 لملخص التشغيل |
+|---|---|---:|---|
+| Worker 2، المؤلف | 31/31 | 398.751 | `7ae34b6e08c18591a0810f9c121ef223734b76da3cfa2cce768a889f8f8a1728` |
+| Worker 1، المراجع | 31/31 | 359.804 | `38f2492e107332869a09e481b08b51bf9b0e6f0558a29c22a8742accf3c20b89` |
+| Prime، تدقيق عابر للفروع | 31/31 | 371.753 | `5e1dc396eeafee2f7b8ec613c31a4876b50b022a5ee54dda2e7a381f8a6158c6` |
+
+هذه أزمنة مع نشاط متوازٍ، لا مقارنة أداء. ذروة الذاكرة المقاسة
+لعملية فرعية في تشغيل Prime هي 16,728 KiB، لا مجموع العمليات.
+اختلف ترتيب الفوز في حجز المسارات؛ في كل مرة بقي الأثر الصحيح
+للفائز ولم يُمنح المنافس الحجز نفسه.
+
+- راجع Prime من كل تشغيل 791 ملفاً، و1,447 استدعاءً (1,307 بخروج
+  صفري و130 رفضاً وعشرة انقطاعات مقصودة)، و628 قراءة حالة و362
+  قراءة تاريخ. طابقت المخرجات 35 قاعدة و356 صف حدث و101 مرجع،
+  منها أربعة أضرار مقصودة. ثبتت 70 إعادة مطابقة و23 موافقة ورفض
+  مراجعة واحد وأربعة تأكيدات وأربعة تأكيدات منقطعة. أعاد التدقيق
+  المنفصل رفض التغييرات الـ184 لكل مجموعة. بصمة فهرس Prime:
+  `3b203d8236013b218a99523afb83efbec1040ef48da6f9df725a498aaaa5c932`.
+- أثبت [المؤلف](https://github.com/yamanradwan1-rgb/JIWAR/blob/453a62a9783197fa552029be99edd75e8bd162f3/docs/autonomy/evidence/W02-recovery.md)
+  رفض 1,195 صورة محرّفة و13,532 تغييراً منفرداً في الحالة. هذه
+  إعادات لمدخلات محفوظة، وليست استدعاءات جديدة. احتفظ بأول إخفاق
+  في المعايرة في مسودة التوقيت (30/31).
+- أعاد [المراجع](https://github.com/yamanradwan1-rgb/JIWAR/blob/f97c77ae4e06c29cae00a20f7ed0cfa9b03f172b/docs/autonomy/memory/worker-1/review.md)
+  تشغيل نقطة الدخول على ردود محفوظة. رُفضت التغييرات الـ38 السابقة،
+  وقراءات الخاتمة الخمس، وحالات الأهلية العشرون. كما رفض المدقّق
+  إتاحة العمل التابع بعد نجاح الاختبار وقبل قرار المراجعة. اجتاز
+  المقابل السليم. تحقق Prime من 78 مدخلاً و2,699 مرجعاً فرعياً
+  في فهرس المراجعة الخاص، بينها ملفات التشغيلات الثلاثة.
+  البصمة: `88698df1ba214da75e8838a9f4546439e967c3b1ee4d2f69f99ee003fef2cc08`.
+
+### القرار المحلي ونقطة الاسترجاع
+
+تُقبل تجربة S01 تحت إشراف مشغّل واحد ضمن هذه الحدود فقط. لا نقل
+للصلاحية بناءً على إقرار سابق، ولا دمج أو تشغيل غير مراقب. يحل
+هذا القرار محل إعادة الأداة للتصحيح، ولا يمحو الإخفاقين أو يعمّم
+النجاح على استرجاع خدمة سحابية أو منتج. تبقى تجربة طلب بين نزيل
+وموظف وانقطاع الرد بعد الحفظ مطلوبة في W03، ثم من جديد
+على طلب مناشف فعلي في W12. راجع [حدود القرار](../plans/S01.md).
+
+استُعيدت حزمة مصدر خاصة جديدة من سبعة مراجع تضم الأصل ونسختَي
+كل من I-02 وR-R3 وR-06 (محلية ومطابقة في المحتوى للمرجع المنشور).
+طابقنا الآباء والأشجار والمراجع، ونجح `git fsck --strict --full`
+في مستودع جديد بلا اتصال بعيد.
+ضمّت الحزمة 1,103 كائناً في 6,516,031 بايت، واستغرقت عملية الحفظ
+والاستعادة والفحص 1,751 مللي ثانية، ببصمة
+`7844dc14f646073121cc08a168dc38313b8999df7d391229fb35a0850c82c4e0`.
+لا تشمل الحزمة أي دفتر تشغيل فعلي أو أدلة خاصة. لا تعود صلاحية
+حجز من استعادة الملفات.
