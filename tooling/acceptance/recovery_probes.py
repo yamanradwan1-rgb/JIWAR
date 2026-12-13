@@ -28,6 +28,9 @@ PRIME, W1, W2 = "prime", "worker-1", "worker-2"
 DEADLINE = 30
 SEED = "2001-02-03T04:05:06+00:00"
 HELPER = Path(__file__).resolve().with_name("recovery_cases.py")
+ASSERTIONS = HELPER.with_name("recovery_assertions.py")
+Oracle = runpy.run_path(str(ASSERTIONS))["Oracle"]
+EXITS = {"before-commit": 81, "after-commit": 82, "runner-exit": 83, "confirm-exit": 84}
 GIT = shutil.which("git")
 # The test worker acknowledges exactly one CLI call then disappears before
 # reporting progress or running another command. It never targets another PID.
@@ -118,18 +121,21 @@ def safe_environment(cwd):
     }
 
 
-def decode(result, *, denied=False, interrupted=False, worker=False):
+def decode(result, *, denied=None, interrupted=None, worker=False):
     rc, raw, _ = result
-    if interrupted:
-        require(rc != 0 and not raw.strip(), "fault did not interrupt before reply")
+    if interrupted is not None:
+        require(rc == interrupted and raw == b"", "unexpected fault exit or output")
         return None
-    body = parse(raw)
-    if denied:
-        error = body.get("error")
-        require(rc > 0 and body.get("ok") is False and type(error) is str and error.strip(),
-                "missing protocol refusal")
+    try:
+        body = parse(raw)
+    except ValueError as exc:
+        raise AssertionError("unreadable JSON reply") from exc
+    if denied is not None:
+        require(type(denied) is str and rc == 1 and body.get("ok") is False
+                and body == {"ok": False, "error": denied}, "expected exact refusal: " + str(denied))
     else:
-        require(rc == (87 if worker else 0) and body.get("ok") is True, "missing success")
+        require(rc == (87 if worker else 0) and body.get("ok") is True
+                and "error" not in body, "missing or contradictory success")
     return body
 
 
@@ -218,20 +224,26 @@ class Trial:
         self.samples.append(elapsed)
         return proc.returncode, out, elapsed
 
-    def ask(self, packet, *, denied=False, interrupted=False, worker=False, **kwargs):
+    def ask(self, packet, *, denied=None, interrupted=False, worker=False, **kwargs):
+        fault = kwargs.get("fault")
         response = self._process(packet, worker=worker, **kwargs)
-        return decode(response, denied=denied, interrupted=interrupted, worker=worker)
+        code = EXITS[fault] if interrupted else None
+        body = decode(response, denied=denied, interrupted=code, worker=worker)
+        if denied is None:
+            self.oracle.observe(packet, body, fault)
+        return body
 
     def race(self, first, second):
         gate = threading.Barrier(2)
         with ThreadPoolExecutor(max_workers=2) as pool:
             calls = [pool.submit(self._process, item, barrier=gate) for item in (first, second)]
             replies = [c.result() for c in calls]
-        decoded = [decode(item, denied=item[0] != 0) for item in replies]
-        for reply in decoded:
-            if not reply["ok"]:
-                require(not re.search(r"busy|timeout|locked", reply["error"], re.I),
-                        "race lost to contention error, not ownership")
+        wins = [i for i, item in enumerate(replies) if item[0] == 0]
+        require(len(wins) == (2 if first == second else 1), "unexpected race winner count")
+        decoded = [decode(item, denied=None if i in wins else "CONFLICT")
+                   for i, item in enumerate(replies)]
+        for i in wins:
+            self.oracle.observe((first, second)[i], decoded[i])
         return decoded
 
     def prepared(self):
@@ -255,11 +267,6 @@ class Trial:
         record = json.loads(raw)
         self.record(rebuild_command=cmd, exit=0, output_sha256=hashlib.sha256(raw).hexdigest(), result=record)
         return record
-
-    def first_crash_read(self):
-        # Unlike a normal snapshot, this initial read may encounter a hot journal.
-        first = self._process({"op": "status"})
-        return decode(first, denied=first[0] != 0)
 
     def read(self, op, **params):
         old = frozen(self.state)
@@ -286,9 +293,6 @@ class Trial:
         entries = self.read("history")["events"]
         require(len(entries) == view["events"] and entries[-1]["digest"] == view["head"],
                 "ledger and history disagree")
-        for number, event in enumerate(entries, 1):
-            require(event["seq"] == number and {"op", "at_ms", "task", "digest"} <= event.keys(),
-                    "gap in event sequence")
         return entries
 
     def job(self, key="A", *, owner=W1, reviewer=W2, deps=(), paths=None):
@@ -296,6 +300,7 @@ class Trial:
                     paths=paths or [f"fixture/{key.lower()}.json"])
 
     def start(self, *jobs, clock="manual"):
+        self.oracle = Oracle(self.artifact, parse)
         self.epoch = self.ask(dict(op="init", repo=str(self.repo), clock=clock))["epoch"]
         require(self.epoch is not None and (self.state / "ledger.sqlite").is_file(), "missing ledger")
         if jobs:
@@ -328,9 +333,9 @@ class Trial:
         view = self.status()
         return view["tasks"], view["mode"], view["ready"], self.history(view)
 
-    def refuse(self, packet):
+    def refuse(self, packet, expected):
         before = self.snapshot()
-        self.ask(packet, denied=True)
+        self.ask(packet, denied=expected)
         require(self.snapshot() == before, "refusal changed state")
 
     def replay(self, packet, expected):
@@ -410,6 +415,7 @@ def run_case(cli, folder, case):
     try:
         trial = Trial(cli, folder)
         details = case(trial)
+        trial.oracle.close(trial)
         result = {"outcome": "PASS", "observed": details}
     except Exception as exc:
         (folder / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
@@ -444,13 +450,14 @@ def arguments():
 
 def fingerprints(cli):
     return {key: digest(path.read_bytes()) for key, path in (
-        ("driver", Path(__file__)), ("oracles", HELPER), ("cli_entry_only", cli))}
+        ("driver", Path(__file__)), ("oracles", HELPER), ("assertions", ASSERTIONS),
+        ("cli_entry_only", cli))}
 
 
 def main():
     cli, root = arguments()
     hashes = fingerprints(cli)
-    # Only the adjacent reviewer-owned cases file is loaded. No package path changes.
+    # Only the adjacent reviewed cases and assertions are loaded. No package path changes.
     cases = runpy.run_path(str(HELPER))["CASES"]
     case_hash = digest(encode([key for key, _ in cases]))
     require(len(cases) == len(dict(cases)) == 31 and
@@ -458,10 +465,10 @@ def main():
             "case set differs from the reviewed protocol 1.1 manifest")
     report = {
         "acceptance_version": "acceptance-v1", "profile": "isolated-engineering",
-        "actor_scope": [PRIME, W1, W2], "schema_revision": "W02 probes 1.1",
+        "actor_scope": [PRIME, W1, W2], "schema_revision": "W02 probes 1.1-R5",
         "requirement": "NFR-09", "reviewer": "worker-1 pending",
         "limitations": "No host or identity proof. Bind source revision externally; CLI digest is entry only.",
-        "scope": "W02-R NFR-09 acceptance-v1; supervised synthetic local protocol 1.1 only",
+        "scope": "W02-R NFR-09 acceptance-v1; supervised local protocol 1.1 cases; P-06 responses",
         "started": datetime.now(timezone.utc).isoformat(), "seed": SEED,
         "interpreter": sys.version, "command": [*PYTHON, *sys.argv],
         "git": subprocess.check_output([GIT, "--version"], env=safe_environment(root),
