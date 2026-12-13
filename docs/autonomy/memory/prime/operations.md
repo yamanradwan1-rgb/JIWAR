@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T06:06:05Z · Ordered supplement green; three contrasts red as intended · Prime / operations · W02-O-01B, W02 / NFR-09, S01–S02 (acceptance v1).
-- checkpoint/w02-supervisor · Seven test cases only; runtime, register and external worker probes unchanged on checkpoint/w02-supervisor.
-- Next: Request Worker 1 review against P-06 and O-01; do not conflate author, peer and ordered evidence.
+- 2026-12-13T06:10:26Z · First supervised handoff pilot reserved · Prime / operations · W02-H, W02 / NFR-09, S01–S02 (acceptance v1).
+- checkpoint/w02-supervisor · W02-H on reviewed O-01. Prime owns only this role record and W02-handoff.md. Worker 1 reviews the result after authorship release.
+- Next: Test a read from a new process with the anchored head, document the procedure and submit one verified pair before release.
 
 ## W00-P-operations-01 · 2026-12-13T03:04:50Z · Accepted
 
@@ -287,3 +287,16 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Keep the previous immutable e8e8c9b6d2c69b308224f1146c8b8ddea93313d4 test environment and fresh synthetic ledgers. No mutation to reviewed branch code, policies or integration.
 9. S-08 oracle correction and independent P-06/O-01, S-08 and R-03 decisions outstanding. Do not use implementation author as sole evaluator. Availability and protected delegation remain unproven.
 10. Hand fixed order test and original P-06 to the separate reviewer after releasing their author role; continue the supervised recovery path.
+
+## W02-H-operations · 2026-12-13T06:10:26Z · First supervised handoff pilot reserved
+
+1. Reconciled O-01 GitHub 22b3b7237a1a59c4a639cdd59e87a9aba8133633, local 7e66cf39a8220a48931e1c136fd2cd6508f2e621 and the same tree dffdb9c87f9de9a482fc0b63e5637cdea1c276f1.
+2. W02-H is a real supervised handoff of documentation, not an automatic engineering or deployment gate. Earlier assignments keep their existing manual records.
+3. On checkpoint/w02-supervisor reserve W02-handoff.md and this note only. W02-H has no previous register dependencies. W01 and the independent D-R approval were checked separately.
+4. Restored O-01, S-07 and D-R1, paired local and canonical sources, and main to a new private bare repository without a remote. Full strict fsck passed for 974 objects.
+5. Rechecked 56 prior checkpoint identities, trees and ten fetched branch tips, including four retry entries resolved to matching verified objects. No Git write required.
+6. Verified the reviewed register from a fresh export. Initialized privately, recorded the first anchor separately and re-opened with a pinned read. The read left the initial event count at one.
+7. Acquired generation one with the externally pinned head. This is the first and only real reservation in the pilot; there is no retroactive registration of either worker.
+8. Stop on any drift. Do not initialize a second authority or auto-recover expired work.
+9. No independent OS identity, off-host durability or authorization to change remote settings.
+10. Verify status again before handoff. Do not mark the substantive review complete just because a commit was handed off.
