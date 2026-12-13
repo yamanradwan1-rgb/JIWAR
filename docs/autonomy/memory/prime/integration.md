@@ -6,9 +6,9 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- 2026-12-13T07:12:01Z · Checked author handoff · Prime / integration · W03-C3, W03-C · NFR-10 / S04 (acceptance v1).
-- checkpoint/w03-ci · Two clean builds agree; Worker 1 review required. No eligible trial before independent checks.
-- Next: Synchronize the exact W03-C checkpoint, release the reservation after proof and request separate review.
+- 2026-12-13T07:28:59Z · Candidate for independent Worker 1 review · Prime / integration · W03-T3, W03-T · NFR-09 / S01, S04 (acceptance v1).
+- checkpoint/w03-transaction · Completed the corrected isolated rehearsal, not product acceptance.
+- Next: After GitHub verification and handoff, reserve the independent W03-RT check when Worker 1 is free.
 
 ## W00-I-integration-01 · 2026-12-13T03:12:33Z · Accepted
 
@@ -217,3 +217,42 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 8. Worker 1 saw correct refusals for absent and unreviewed input, not a positive review. Reviewer needs an independent clean run and new controls before a supervised positive pairing.
 9. At inspection, main and integration were still the original demo. No hosted workflow added, identities remain local, and no account or branch controls changed. Current release remains blocked.
 10. Use this verified candidate or discard the entire run for a new one on any ambiguity. G and V still need their own reviews. Never authorize operation from an earlier receipt.
+
+## W03-T1-integration · 2026-12-13T07:14:14Z · Interrupted-request rehearsal intake
+
+1. Prime owns W03-T, checkpoint/w03-transaction. Reconciled AGENTS, NFR-09, roadmap W02–03 rehearsal requirement and the latest regional roles and live ledger. This does not close W03 or open W12.
+2. Use only a small local synthetic service case with separate guest and staff contexts, disposable SQLite state and no HTTP listener or external side effects. No product architecture or payment decision.
+3. Acceptance: reply lost after commit, server and context reopened, identical submitted request yields the same receipt. Persist one request and an ordered, coherent history of accepted transitions.
+4. Concurrent staff decisions must not both win. Retry of the winner returns a stable receipt. A conflicting payload and unrelated property or identity must not change the service state.
+5. Verify a deliberately incorrect amount projection is blocked in an isolated Git fixture by the unchanged W02 supervisor. It cannot approve business behavior.
+6. Keep the first failure and evidence. Bind the test to source and outcome fingerprints and compare actual SQLite rows separately from UI behavior. No screenshot-only verdict.
+7. Allowed paths: this integration log, W03-session.md and tooling/rehearsal/{service.py,check.py,session.mjs,supervised.py}. No modifications to the app, prior CI or supervisor.
+8. Role inputs do not grant authority to real users. Exercise synthetic test principals and session transport in isolation; no customer details, deployment or real hotel data.
+9. Rollback: stop the experiment on any unknown effect, read durable state in a new process and require fresh inspection. Never reuse a run directory.
+10. Worker 1 reviews W03-T only after a separate reservation. W03-C, G and V have their own acceptance steps; no other role gains authority by this entry.
+
+## W03-T2-integration · 2026-12-13T07:23:20Z · Browser and supervisor rehearsal, before corrections
+
+1. W03-T · Continued generation 1 on the same local branch. Rechecked the ledger after context renewal; no asset or customer data transfer.
+2. The first two isolated browser runs passed with either staff holder. Eight contexts per run, no HTTP listener or external request, 27 distinct RPC processes and one durable request.
+3. Each run interrupted the service both before and after commit and observed empty then one-row queues. A replay from a fresh guest context returned the original receipt.
+4. Observed a real competing SQLite writer with LOCKED then BUSY before release. A repeated claim returned the same result and the losing writer could not complete the service.
+5. Fresh Python reads agreed with one request, three audit events and exact total 700 in synthetic minor units; no payment or room billing.
+6. The disposable W02 supervisor rejected a disabled test as POLICY and the wrong expected sum as FAIL. The corrected check ended in REVIEW, not approval.
+7. The browser is a verified Chromium 158 substitute. Unavailable system and pinned browsers remain limitations; W00 remains red.
+8. First ESLint attempt failed with six errors: unused Buffer and missing bindings for URL and browser globals. Retained original source, report and exit status.
+9. Next: fix only those bindings and verify strict JSON framing, all three private outputs and independent rejection controls; preserve original runs and replay.
+10. No acceptance before Worker 1 review. W03-C, G and V are independent, and this exercise is not the future product request.
+
+## W03-T3-integration · 2026-12-13T07:28:59Z · Candidate for independent Worker 1 review
+
+1. W03-T · Applied the narrow lint fixes; no changes to lint rules, application or original supervisor. Syntax and lint passed.
+2. Added strict JSON framing and duplicate checks, schema and three-file checks, and a checker for cloned private control samples.
+3. Both staff orders passed again. The 37 corrupted copies per order were refused; reference and alternate exit order passed. No before-commit write survived. After-commit replay restored exactly one receipt.
+4. An additional audit initially assumed a single evidence file per supervisor fixture. The fixture has two: target and result. Preserved failure and verified the digest relation and exact pair.
+5. Strengthened the code to re-read all seven linked ledger events, snapshot digest, target, receipt and decision. Fresh wrong and correct runs prove BLOCKED versus REVIEW, never acceptance.
+6. The documented recipe at [W03-session](../../evidence/W03-session.md) ran unchanged from a fresh export, 07:27:27 to 07:28:10 UTC. Both SQLite outputs match earlier runs. Only the two race exit notifications changed order for the second staff member.
+7. Node child processes selected Python 3.13.5 and SQLite 3.46.1; supervisor and independent disk checks used Python 3.12.16 and SQLite 3.53.1. No claim of production-equivalent execution.
+8. Four-file source fingerprint 8cca9c57f6f64f132564e1b3c8f1d33b72623c5ed6d4cf00f60178bb3b16e588. Re-read 948 private hashes after verification. No run directories or personal data in the worktree.
+9. No branch policy change, deployment, merge, product approval or W12 sign-off. Preserve W00 failures. Any unexpected result requires a separate run and a new review.
+10. Proposed handoff to Worker 1 for W03-RT after W03-RC. Release this reservation only on matching verified GitHub tree and remote SHA.
