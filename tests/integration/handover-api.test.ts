@@ -1,3 +1,4 @@
+import type { ServiceActivityV1, QueueResultV1, AssigneeResultV1 } from '../../packages/contracts/src/service-activity.ts';
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
 import type { OfficeCatalogV1, GuestCatalogV1 } from '../../packages/contracts/src/service-catalog.ts';
 import { nextPropertyRefresh, projectProperty } from '../../modules/properties/index.ts';
@@ -31,11 +32,11 @@ async function testServer(runtime:Pool,issuer:Pool,check:(context:{organizationI
   const address=server.address();
   assert.ok(address&&typeof address!=='string');
   const origin='https://127.0.0.1:'+address.port;
-  const composition={runtime,origin,property,handover:{issuer,verify:check}};
+  const composition={runtime,origin,property,serviceDepartment:'housekeeping' as const,handover:{issuer,verify:check}};
   let api=createOfficeApi(composition);
   server.on('request',(request,response)=>api(request,response));
   const reopen=({runtime,issuer}:{runtime:Pool;issuer:Pool})=>{
-    api=createOfficeApi({runtime,origin,property,handover:{issuer,verify:check}});
+    api=createOfficeApi({...composition,runtime,handover:{issuer,verify:check}});
   };
   const post:Post=async(path,value,auth='',drop)=>{
     const req=request(origin+'/api/v1/'+path,{method:'POST',ca:tls.cert,agent:false,
@@ -512,6 +513,107 @@ test('one confirmed guest request: live room, delivery snapshot, per-device retr
       assert.deepEqual(await send({...adjacent,draftId:randomUUID(),operationKey:randomUUID()},companion.cookie),
         {kind:'review_required'});
       assert.deepEqual(await counts(freshDb.admin),afterTwo);
+    });
+  });
+});
+
+test('one towel request moves through independent staff and guest sessions with a lost completion reply', async () => {
+  await withDatabase(async ({admin, issuer, runtime, projector, restart}) => {
+    const {desk,reader}=await seed(admin,issuer);
+    const carrier=await staff(admin,issuer);
+    const profile={
+      title:{ar:'منتجع البحر',en:'Sea hotel'},help:{ar:'تواصل مع الاستقبال',en:'Call the front desk'},
+      policy:{ar:'استفسر عن وقت المغادرة',en:'Ask about checkout'},
+      defaultLocale:'ar',currency:'JOD',color:'#114C4D',extension:'01',opens:0,closes:1440
+    };
+    await admin.query(`
+      INSERT INTO jiwar.staff_grants(org_id,property_id,department_id,subject_id,revision,active,
+        valid_from_ms,valid_until_ms,shift_from_ms,shift_until_ms,can_assign,can_accept,can_fulfill)
+      VALUES ('sea','resort','housekeeping',$1,1,true,0,9999999999999,0,9999999999999,true,true,false),
+             ('sea','resort','housekeeping',$2,1,true,0,9999999999999,0,9999999999999,false,false,true)`,
+    [reader.id,carrier.id]);
+    await testServer(runtime,issuer,c=>c.actorId===desk.id,async(post,reopen)=>{
+      const publish=async(path:string,changes:object)=>{
+        const reply=await post(path,{kind:'publish',expectedRevision:0,...changes},desk.cookie);
+        assert.equal(reply.data.kind,'published');
+      };
+      await publish('staff/property',{profile});
+      const job=await nextPropertyRefresh(projector,property);
+      assert.ok(job);
+      assert.equal(await projectProperty(projector,property,job),'applied');
+      const title={ar:'مناشف إضافية',en:'Extra towels'};
+      await publish('staff/services',{item:{serviceId:'towels',title,
+        description:{ar:'مناشف للغرفة',en:'Fresh towels for the room'},opens:0,closes:1440,
+        availability:'listed',unitPriceMinor:0,currency:'JOD',maxQuantity:4}});
+      const {occupied,stayId,expectedRevision}=await arrive(post,desk.cookie,'B-3');
+      const admit=async()=>{
+        const issued=await post(issuerRoute,{stayId,attemptId:randomUUID(),expectedRevision},desk.cookie);
+        assert.equal(issued.data.kind,'issued');
+        const activated=await post(activate,{locator:occupied.locator,proof:issued.data.proof});
+        assert.ok(activated.cookie);
+        return activated.cookie;
+      };
+      const owner=await admit(), companion=await admit();
+      const page=(await post('guest/services',{kind:'read'},owner)).data as unknown as GuestCatalogV1;
+      assert.ok(page.kind==='catalog'&&page.items[0]?.status==='open');
+      const confirm={version:1,draftRevision:1,draftId:randomUUID(),operationKey:randomUUID(),serviceId:'towels',
+        reviewRevision:page.items[0].reviewRevision,quantity:2,note:'اتركها عند الباب'};
+      const reply=(await post('guest/requests',confirm,owner)).data as unknown as SubmissionResultV1;
+      assert.ok(reply.kind==='created');
+      const {reference}=reply.receipt;
+      const readGuest=async(cookie:string,query:unknown={reference})=>
+        (await post('guest/activity',query,cookie)).data as unknown as ServiceActivityV1;
+      const queue=async(cookie:string,query:unknown={reference})=>
+        (await post('staff/queue',query,cookie)).data as unknown as QueueResultV1;
+      assert.equal((await queue(owner)).kind,'signed_out');
+      assert.equal((await queue(desk.cookie)).kind,'denied');
+      assert.equal((await readGuest(companion)).kind,'denied');
+      const recent=await readGuest(companion,{kind:'recent'});
+      assert.ok(recent.kind==='recent' && recent.items.length===0);
+      const task=await queue(reader.cookie);
+      assert.ok(task.kind==='queue' && task.items.length===1);
+      const item=task.items[0];
+      assert.ok(item?.kind==='task' && item.reference===reference && item.room==='B-3' &&
+        item.quantity===2 && item.note===confirm.note && item.status==='new' && !item.assignedTo);
+      const before=await queue(carrier.cookie);
+      assert.ok(before.kind==='queue' && before.items.length===0);
+      const choices=(await post('staff/assignees',{},reader.cookie)).data as unknown as AssigneeResultV1;
+      assert.ok(choices.kind==='assignees' && choices.items.length===1);
+      assert.deepEqual(choices.items[0],{targetId:carrier.id,targetRevision:1});
+      const step=(type:string,expectedVersion:number,extra:object={})=>({
+        reference,operationId:randomUUID(),type,expectedVersion,...extra});
+      const send=async(command:object,cookie=reader.cookie)=>(await post('staff/tasks',command,cookie)).data;
+      const assign=step('assign',1,choices.items[0]);
+      assert.deepEqual(await send(assign),{kind:'changed',reference,version:2,status:'new'});
+      assert.deepEqual(await send(assign),{kind:'replayed',reference,version:2,status:'new'});
+      assert.equal((await send(step('accept',1))).kind,'stale');
+      assert.deepEqual(await send(step('accept',2)),{kind:'changed',reference,version:3,status:'accepted'});
+      assert.equal((await send(step('start',3))).kind,'denied');
+      assert.deepEqual(await send(step('start',3),carrier.cookie),{kind:'changed',reference,version:4,status:'in_progress'});
+      const progress=await readGuest(owner);
+      assert.ok(progress.kind==='activity' && progress.status==='in_progress');
+      const done=step('complete',4,{delivered:true});
+      await assert.rejects(post('staff/tasks',done,carrier.cookie,'after_headers'),/Synthetic interrupted acknowledgement/);
+      const next=await restart();
+      reopen(next);
+      assert.deepEqual(await send(done,carrier.cookie),{kind:'replayed',reference,version:5,status:'completed'});
+      const finish=await readGuest(owner);
+      assert.ok(finish.kind==='activity');
+      assert.deepEqual(finish.history.map(e=>e.status),['new','accepted','in_progress','completed']);
+      assert.deepEqual(finish,{kind:'activity',reference,asOf:finish.asOf,quantity:2,version:5,
+        title,status:'completed',totalMinor:0,currency:'JOD',history:finish.history});
+      for(const event of finish.history) assert.deepEqual(Object.keys(event).sort(),['at','status']);
+      const own=await readGuest(owner,{kind:'recent'});
+      assert.ok(own.kind==='recent'&&own.items.length===1&&own.items[0]?.status==='completed');
+      const replay=(await post('guest/requests',confirm,owner)).data as unknown as SubmissionResultV1;
+      assert.deepEqual(replay,{kind:'replayed',receipt:reply.receipt});
+      const audit=await next.admin.query(`
+        SELECT (SELECT count(*)::int FROM jiwar.service_requests) AS requests,
+          (SELECT count(*)::int FROM jiwar.service_history) AS initial,
+          (SELECT count(*)::int FROM jiwar.service_outbox) AS pending,
+          (SELECT count(*)::int FROM jiwar.service_task_events) AS steps,
+          (SELECT count(*)::int FROM jiwar.service_task_outbox) AS events`);
+      assert.deepEqual(audit.rows,[{requests:1,initial:1,pending:1,steps:4,events:4}]);
     });
   });
 });

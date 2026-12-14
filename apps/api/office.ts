@@ -1,6 +1,9 @@
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
-import { submitGuestService } from '../../modules/service-requests/index.ts';
-import type { GuestCatalogV1, OfficeCatalogV1 } from '../../packages/contracts/src/service-catalog.ts';
+import type {
+  QueueResultV1, AssigneeResultV1, StaffTaskResultV1, ServiceActivityV1
+} from '../../packages/contracts/src/service-activity.ts';
+import { submitGuestService, staffQueue, serviceAssignees, changeServiceTask, guestServiceActivity } from '../../modules/service-requests/index.ts';
+import type { GuestCatalogV1, OfficeCatalogV1, ServiceDepartmentV1 } from '../../packages/contracts/src/service-catalog.ts';
 import { officeCatalog, guestCatalog } from '../../modules/services/index.ts';
 import { guestHome } from '../../modules/guest-portal/index.ts';
 import type { GuestHomeV1 } from '../../packages/contracts/src/guest-home.ts';
@@ -25,6 +28,10 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const staffQueuePath='/api/v1/staff/queue';
+const staffAssigneesPath='/api/v1/staff/assignees';
+const staffTaskPath='/api/v1/staff/tasks';
+const guestActivityPath='/api/v1/guest/activity';
 const guestRequests='/api/v1/guest/requests';
 const guestServices='/api/v1/guest/services';
 const staffServices='/api/v1/staff/services';
@@ -94,8 +101,9 @@ async function propertyAction(
 // This check is supplied only by an approved independent staff verification
 // flow. The browser cannot assert that a guest was identified. No default grant.
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
-type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;handover?:Handover}>;
+type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;handover?:Handover}>;
 const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
+  staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,
   guestRequests,guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
 async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Handover|undefined,
@@ -114,10 +122,13 @@ async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Ha
 }
 
 /** Mount on the configured TLS origin only. No forwarded authority, fixture identity or cross-origin API. */
-export function createOfficeApi({origin,property,runtime,handover}:Composition) {
+export function createOfficeApi({origin,property,runtime,handover,serviceDepartment}:Composition) {
   const expected=new URL(origin);
   if(expected.protocol!=='https:' || expected.origin!==origin) throw Error('Expected an exact HTTPS origin');
   const scope={organizationId:property.organizationId,propertyId:property.propertyId};
+  // An operator surface names a department, not a grant. The server must
+  // still resolve a separate live staff session, duties and target per call.
+  const department=serviceDepartment?{...scope,departmentId:serviceDepartment}:null;
   return async (req:IncomingMessage,res:ServerResponse) => {
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -132,7 +143,8 @@ export function createOfficeApi({origin,property,runtime,handover}:Composition) 
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
+    let view:QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
+      SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
     if(req.url===sessionPath||req.url===guestSession) {
       if(Object.keys(data).length!==1 || (data.action!=='inspect' && data.action!=='sign_out')) return stop(res,400);
@@ -146,6 +158,13 @@ export function createOfficeApi({origin,property,runtime,handover}:Composition) 
         // A stale inspection must never clear a newer sign-in.
         if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
       }
+    } else if(req.url===guestActivityPath) {
+      view=await guestServiceActivity(runtime,handleFrom(req,guestCookieName),scope,data);
+    } else if(req.url===staffQueuePath||req.url===staffAssigneesPath||req.url===staffTaskPath) {
+      if(!department) view={kind:'denied'};
+      else if(req.url===staffQueuePath) view=await staffQueue(runtime,handle,department,data);
+      else if(req.url===staffAssigneesPath) view=await serviceAssignees(runtime,handle,department,data);
+      else view=await changeServiceTask(runtime,handle,department,data);
     } else if(req.url===guestRequests) {
       view=await submitGuestService(runtime,handleFrom(req,guestCookieName),scope,data);
     } else if(req.url===guestServices) {

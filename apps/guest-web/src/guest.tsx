@@ -4,6 +4,7 @@ import type { GuestHomeV1 } from '../../../packages/contracts/src/guest-home.ts'
 import { SessionBoundary } from '../../../packages/ui/src/session-boundary.tsx';
 import { landing, validCode, type GuestApi, type Landing } from './guest-api.ts';
 import './guest.css';
+import { GuestServices } from './guest-services.tsx';
 
 type Translator = (en: string, ar: string) => string;
 type Visit = { api: GuestApi; route: Landing; recheck: () => void; t: Translator };
@@ -147,6 +148,7 @@ function Access({ api, route, t, attempted, setAttempted, recheck }:
 function Home({ api, route, t, recheck, locale, setAttempted }:
   Visit & { locale: 'en' | 'ar'; setAttempted: (value: boolean) => void }) {
   const [view, setView] = useState<GuestHomeV1>();
+  const [holding, setHolding] = useState(false);
   useLayoutEffect(() => {
     setAttempted(false);
     const controller = new AbortController();
@@ -164,7 +166,7 @@ function Home({ api, route, t, recheck, locale, setAttempted }:
     return () => { controller.abort(); clearTimeout(timer); };
   }, [api, route, recheck, setAttempted]);
   if (!view) return <p role="status">{t('Checking your room…', 'نتحقّق من غرفتك…')}</p>;
-  const refresh = <button type="button" className="ji-button ji-button--secondary" onClick={recheck}>
+  const refresh = <button disabled={holding} type="button" className="ji-button ji-button--secondary" onClick={recheck}>
     <RefreshCw aria-hidden size={16}/>{t('Refresh stay', 'تحديث الإقامة')}</button>;
   if (view.kind !== 'home') return <div className="jg-notice">
     <p role="alert">{{
@@ -194,6 +196,7 @@ function Home({ api, route, t, recheck, locale, setAttempted }:
       </div>
       <div className="jg-room"><span><DoorOpen aria-hidden size={19}/>{t('Room', 'الغرفة')}</span><bdi dir="ltr">{room}</bdi></div>
     </header>
+    <GuestServices api={api.services} stay={view} locale={locale} setHolding={setHolding} recheck={recheck}/>
     <section aria-labelledby="contact-title">
       <h3 id="contact-title"><Phone aria-hidden size={20}/>{t('How to reach us', 'تواصل معنا')}</h3>
       <p><bdi>{profile.help[locale]}</bdi></p>
