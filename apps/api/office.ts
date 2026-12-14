@@ -1,3 +1,5 @@
+import { readGuestNotices, readStaffNotices } from '../../modules/notifications/index.ts';
+import type { NoticeReadV1 } from '../../packages/contracts/src/notifications.ts';
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
 import type {
   QueueResultV1, AssigneeResultV1, StaffTaskResultV1, ServiceActivityV1
@@ -28,6 +30,8 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const guestNoticesPath='/api/v1/guest/notices';
+const staffNoticesPath='/api/v1/staff/notices';
 const staffQueuePath='/api/v1/staff/queue';
 const staffAssigneesPath='/api/v1/staff/assignees';
 const staffTaskPath='/api/v1/staff/tasks';
@@ -103,7 +107,7 @@ async function propertyAction(
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
 type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;handover?:Handover}>;
 const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
-  staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,
+  staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,guestNoticesPath,staffNoticesPath,
   guestRequests,guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
 async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Handover|undefined,
@@ -143,7 +147,7 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
+    let view:NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
       SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
     if(req.url===sessionPath||req.url===guestSession) {
@@ -158,6 +162,10 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
         // A stale inspection must never clear a newer sign-in.
         if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
       }
+    } else if(req.url===guestNoticesPath) {
+      view=await readGuestNotices(runtime,handleFrom(req,guestCookieName),scope,data);
+    } else if(req.url===staffNoticesPath) {
+      view=department?await readStaffNotices(runtime,handle,department,data):{kind:'denied'};
     } else if(req.url===guestActivityPath) {
       view=await guestServiceActivity(runtime,handleFrom(req,guestCookieName),scope,data);
     } else if(req.url===staffQueuePath||req.url===staffAssigneesPath||req.url===staffTaskPath) {

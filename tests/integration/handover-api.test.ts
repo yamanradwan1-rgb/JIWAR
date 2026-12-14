@@ -1,3 +1,5 @@
+import { processServiceNotice } from '../../modules/notifications/index.ts';
+import type { NoticeReadV1 } from '../../packages/contracts/src/notifications.ts';
 import type { ServiceActivityV1, QueueResultV1, AssigneeResultV1 } from '../../packages/contracts/src/service-activity.ts';
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
 import type { OfficeCatalogV1, GuestCatalogV1 } from '../../packages/contracts/src/service-catalog.ts';
@@ -576,6 +578,24 @@ test('one towel request moves through independent staff and guest sessions with 
         return activated.cookie;
       };
       const owner=await admit(), companion=await admit();
+      // A wake never authenticates a caller or transports a room, task or timeline.
+      const pulse=async(role:'guest'|'staff',cookie:string,kind:'snapshot'|'current'|'invalidate',cursor?:string)=>{
+        const result=await post(role+'/notices',cursor?{cursor}:{},cookie);
+        assert.ok(!result.cookie && !result.clears);
+        assert.deepEqual(Object.keys(result.data).sort(),['cursor','kind']);
+        const view=result.data as unknown as NoticeReadV1;
+        assert.ok('cursor' in view && view.kind===kind);
+        assert.equal(typeof view.cursor,'string');
+        if(kind==='current') assert.ok(view.cursor===cursor);
+        if(kind==='invalidate') assert.ok(view.cursor!==cursor);
+        return view.cursor;
+      };
+      assert.deepEqual((await post('staff/notices',{},desk.cookie)).data,{kind:'denied'});
+      assert.deepEqual((await post('guest/notices',{},reader.cookie)).data,{kind:'signed_out'});
+      assert.deepEqual((await post('staff/notices',{},owner)).data,{kind:'signed_out'});
+      assert.deepEqual((await post('guest/notices',{since:1},owner)).data,{kind:'invalid'});
+      const g0=await pulse('guest',owner,'snapshot'),other=await pulse('guest',companion,'snapshot');
+      const m0=await pulse('staff',reader.cookie,'snapshot'),h0=await pulse('staff',carrier.cookie,'snapshot');
       const page=(await post('guest/services',{kind:'read'},owner)).data as unknown as GuestCatalogV1;
       assert.ok(page.kind==='catalog'&&page.items[0]?.status==='open');
       const confirm={version:1,draftRevision:1,draftId:randomUUID(),operationKey:randomUUID(),serviceId:'towels',
@@ -583,6 +603,12 @@ test('one towel request moves through independent staff and guest sessions with 
       const reply=(await post('guest/requests',confirm,owner)).data as unknown as SubmissionResultV1;
       assert.ok(reply.kind==='created');
       const {reference}=reply.receipt;
+      assert.equal((await processServiceNotice(projector,property)).kind,'processed');
+      const g1=await pulse('guest',owner,'invalidate',g0);
+      const m1=await pulse('staff',reader.cookie,'invalidate',m0);
+      await pulse('guest',companion,'current',other);
+      await pulse('staff',carrier.cookie,'current',h0);
+      await pulse('guest',owner,'snapshot',m1);
       const readGuest=async(cookie:string,query:unknown={reference})=>
         (await post('guest/activity',query,cookie)).data as unknown as ServiceActivityV1;
       const queue=async(cookie:string,query:unknown={reference})=>
@@ -608,6 +634,10 @@ test('one towel request moves through independent staff and guest sessions with 
       const assign=step('assign',1,choices.items[0]);
       assert.deepEqual(await send(assign),{kind:'changed',reference,version:2,status:'new'});
       assert.deepEqual(await send(assign),{kind:'replayed',reference,version:2,status:'new'});
+      assert.equal((await processServiceNotice(projector,property)).kind,'processed');
+      await pulse('guest',owner,'current',g1); // internal assignment only
+      await pulse('staff',reader.cookie,'invalidate',m1);
+      await pulse('staff',carrier.cookie,'invalidate',h0);
       assert.equal((await send(step('accept',1))).kind,'stale');
       assert.deepEqual(await send(step('accept',2)),{kind:'changed',reference,version:3,status:'accepted'});
       assert.equal((await send(step('start',3))).kind,'denied');
@@ -621,6 +651,13 @@ test('one towel request moves through independent staff and guest sessions with 
       reopen(next);
       assert.deepEqual(await send(done,carrier.cookie),{kind:'replayed',reference,version:5,status:'completed'});
       assert.deepEqual(await send(step('accept',5)),{kind:'invalid_transition'});
+      // The worker resumes after PostgreSQL, not before. Three distinct pending
+      // changes yield one refreshing read at the previously applied guest cursor.
+      for(let n=0;n<3;n++) assert.equal((await processServiceNotice(next.projector,property)).kind,'processed');
+      assert.equal((await processServiceNotice(next.projector,property)).kind,'idle');
+      await assert.rejects(post('guest/notices',{cursor:g1},owner,'after_headers'),/Synthetic interrupted acknowledgement/);
+      const g4=await pulse('guest',owner,'invalidate',g1);
+      await pulse('guest',companion,'current',other);
       const live=await queue(reader.cookie,{});
       assert.ok(live.kind==='queue'&&!live.more&&live.items.length===0);
       const finish=await readGuest(owner);
@@ -631,6 +668,7 @@ test('one towel request moves through independent staff and guest sessions with 
       for(const event of finish.history) assert.deepEqual(Object.keys(event).sort(),['at','status']);
       const own=await readGuest(owner,{kind:'recent'});
       assert.ok(own.kind==='recent'&&own.items.length===1&&own.items[0]?.status==='completed');
+      await pulse('guest',owner,'current',g4);
       const replay=(await post('guest/requests',confirm,owner)).data as unknown as SubmissionResultV1;
       assert.deepEqual(replay,{kind:'replayed',receipt:reply.receipt});
       const audit=await next.admin.query(`
