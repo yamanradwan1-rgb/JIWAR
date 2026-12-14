@@ -49,3 +49,6 @@
 [b844c91f](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49204167988/job/151368407054) (83 PostgreSQL) and
 [610d44f3](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49205584234/job/151373037614) (92 PostgreSQL). Each had 125 contracts and 15 operational cases.
 At the 017 preflight, 610d44f340ff8a15abe03c32e20d585c5a9737ec was 155 ahead and zero behind each official head, both still f3ab5182. Neither candidate job ran the 277-case promotion gate. No change to the photography, private hosting or source-promotion decision.
+
+**2026-12-14 04:00 UTC · HOLD.** [017 assembly](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49207949263/job/151380658887) passed scoped CI (127 contracts, 100 database groups, 15 protected cases).
+[018 core db9bbeeb](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49208505411/job/151382440228) then failed at the isolated database step: 100 passed, one test file failed, subsequent browser steps skipped. An omitted fixture was reproduced and supplied in the next candidate, without reducing any gate. Keep the red job in the ledger; a fresh hosted result is required. Official heads remain at f3ab5182 at the last check. No promotion, deployment or photography exception.

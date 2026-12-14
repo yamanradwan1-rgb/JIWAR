@@ -42,11 +42,14 @@ export async function prepareOfficePage(composition:Parameters<typeof createOffi
     ['build/guest','apps/guest-web/index.html','/guest']
   ] as const) {
     let html=await load(root,entry);
-    if(composition.notices){
+    const followUp=path==='/' && composition.serviceDepartment && composition.followUp==='lab-v1';
+    if(composition.notices || followUp){
       const text=html.toString('utf8');
       if(text.split('</head>').length!==2)throw Error('Expected one document head');
       // Opt in a compiled screen, not a privilege. Authorization stays server-side.
-      html=Buffer.from(text.replace('</head>','<meta name="jiwar-service-updates" content="v1"></head>'));
+      const updates=composition.notices?'<meta name="jiwar-service-updates" content="v1">':'';
+      const supervisor=followUp?'<meta name="jiwar-service-follow-up" content="lab-v1">':'';
+      html=Buffer.from(text.replace('</head>',updates+supervisor+'</head>'));
     }
     assets.set(path,{type:types.html,body:html});
     for(const ext of ['css','js'] as const){

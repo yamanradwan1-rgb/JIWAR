@@ -1,5 +1,6 @@
+import type { FollowUpResultV1 } from '../../packages/contracts/src/follow-up.ts';
 import type { NoticeRelay } from './notice-relay.ts';
-import { readGuestNotices, readStaffNotices } from '../../modules/notifications/index.ts';
+import { readGuestNotices, readStaffNotices, serviceFollowUp } from '../../modules/notifications/index.ts';
 import type { NoticeReadV1 } from '../../packages/contracts/src/notifications.ts';
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
 import type {
@@ -31,6 +32,7 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const followUpPath='/api/v1/staff/follow-up';
 const guestWatch='/api/v1/guest/watch';
 const staffWatch='/api/v1/staff/watch';
 const guestNoticesPath='/api/v1/guest/notices';
@@ -108,8 +110,8 @@ async function propertyAction(
 // This check is supplied only by an approved independent staff verification
 // flow. The browser cannot assert that a guest was identified. No default grant.
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
-type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;handover?:Handover;notices?:NoticeRelay}>;
-const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
+type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;followUp?:'lab-v1';handover?:Handover;notices?:NoticeRelay}>;
+const routes:ReadonlySet<string>=new Set([followUpPath,sessionPath,propertyPath,receptionPath,cardPath,
   staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,guestNoticesPath,staffNoticesPath,guestWatch,staffWatch,
   guestRequests,guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
@@ -129,7 +131,7 @@ async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Ha
 }
 
 /** Mount on the configured TLS origin only. No forwarded authority, fixture identity or cross-origin API. */
-export function createOfficeApi({origin,property,runtime,handover,serviceDepartment,notices}:Composition) {
+export function createOfficeApi({origin,property,runtime,handover,serviceDepartment,followUp,notices}:Composition) {
   const expected=new URL(origin);
   if(expected.protocol!=='https:' || expected.origin!==origin) throw Error('Expected an exact HTTPS origin');
   if(notices && !notices.matches(property))throw Error('Mismatched notice relay');
@@ -142,6 +144,7 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
     if(!req.url || !routes.has(req.url)) return stop(res,404);
+    if(req.url===followUpPath && (followUp!=='lab-v1' || !department))return stop(res,404);
     if(req.method!=='POST') return stop(res,405);
     if(!(req.socket instanceof TLSSocket) || req.headers.host!==expected.host || req.headers.origin!==origin ||
         (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')) return stop(res,403);
@@ -163,7 +166,7 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
       const guest=handleFrom(req,guestCookieName);
       return notices.subscribe(res,cursor,()=>readGuestNotices(runtime,guest,scope,{cursor}));
     }
-    let view:NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
+    let view:FollowUpResultV1|NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
       SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
     if(req.url===sessionPath||req.url===guestSession) {
@@ -178,6 +181,8 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
         // A stale inspection must never clear a newer sign-in.
         if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
       }
+    } else if(req.url===followUpPath) {
+      view=department?await serviceFollowUp(runtime,handle,department,data):{kind:'disabled'};
     } else if(req.url===guestNoticesPath) {
       view=await readGuestNotices(runtime,handleFrom(req,guestCookieName),scope,data);
     } else if(req.url===staffNoticesPath) {

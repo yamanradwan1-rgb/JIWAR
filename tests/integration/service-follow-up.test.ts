@@ -4,8 +4,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { withDatabase } from './database.ts';
+import { once } from 'node:events';
+import { createServer, request } from 'node:https';
 import { setTimeout as delay } from 'node:timers/promises';
-import { staff } from './office-lab.ts';
+import type { FollowUpResultV1 } from '../../packages/contracts/src/follow-up.ts';
+import { createOfficeApi, staffCookie } from '../../apps/api/office.ts';
+import { startFollowUpChecks } from '../../apps/api/follow-up-checks.ts';
+import { staff, certificate } from './office-lab.ts';
 import { seedTowels } from '../office/towel-lab.ts';
 import { activateGuest } from '../../modules/guest-access/index.ts';
 import { guestCatalog } from '../../modules/services/index.ts';
@@ -199,6 +204,69 @@ test('appointments do not transfer receipts across properties or revisions', asy
     const empty = await follow(p,lead.handle);
     assert.ok(empty.kind==='alerts' && empty.items.length===0);
     assert.deepEqual(await counts(p),[6,2,0,0,0,2]);
+  });
+});
+
+test('only explicit host opt-in admits the protected manual route, never on a guest cookie', async () => {
+  await withDatabase(async p => {
+    const { dispatcher, guest, submit } = await hotel(p);
+    const lead = await appoint(p);
+    await enable(p);
+    await submit();
+    const tls = await certificate();
+    const server = createServer(tls);
+    server.listen(0, '127.0.0.1');
+    await once(server,'listening');
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    const origin = 'https://127.0.0.1:' + address.port;
+    const scope = {origin,property,runtime:p.runtime};
+    const api = createOfficeApi({...scope,serviceDepartment:'housekeeping',followUp:'lab-v1'});
+    const disabled = createOfficeApi({...scope,serviceDepartment:'housekeeping'});
+    const noDepartment = createOfficeApi({...scope,followUp:'lab-v1'});
+    let active = disabled;
+    server.on('request', (req,res) => void active(req,res));
+    async function send(cookie: string, body: unknown, expected = 200, sender = origin) {
+      const req = request(origin + '/api/v1/staff/follow-up', {method:'POST',agent:false,ca:tls.cert,
+        headers:{origin:sender,cookie,'content-type':'application/json'}});
+      req.end(JSON.stringify(body));
+      const [result] = await once(req,'response') as [import('node:http').IncomingMessage];
+      let raw = '';
+      for await (const chunk of result) raw += String(chunk);
+      assert.equal(result.statusCode, expected);
+      assert.match(result.headers['cache-control'] ?? '', /no-store/);
+      assert.equal(result.headers['set-cookie'], undefined);
+      if (expected !== 200) {assert.equal(raw.length,0); return null;}
+      return JSON.parse(raw) as FollowUpResultV1;
+    }
+    const leadCookie = staffCookie(lead.handle).split(';')[0]!;
+    try {
+      await send(leadCookie,list,404);
+      active = noDepartment;
+      await send(leadCookie,list,404);
+      active = api;
+      await send(leadCookie,list,403,'https://other.invalid');
+      assert.deepEqual(await send('__Host-jiwar-guest=' + guest,list),{kind:'signed_out'});
+      assert.deepEqual(await send(dispatcher.cookie,list),{kind:'denied'});
+      assert.deepEqual(await send(leadCookie,{...list,departmentId:unit.departmentId}),{kind:'invalid'});
+      const before = await send(leadCookie,list);
+      assert.ok(before?.kind==='alerts' && before.items.length===0);
+      const faults: string[]=[];
+      const worker = startFollowUpChecks(p.projector,property,kind=>faults.push(kind));
+      try {
+        await worker.drain();
+      } finally { await worker.close(); }
+      assert.deepEqual(faults,[]);
+      const after = await send(leadCookie,list);
+      assert.ok(after?.kind==='alerts' && after.items.length===1);
+      const cmd = {operationId:randomUUID(),alertId:after.items[0]!.alertId};
+      const result = await send(leadCookie,{kind:'acknowledge',...cmd});
+      assert.equal(result?.kind,'acknowledged');
+      assert.deepEqual(await send(leadCookie,{kind:'receipt',...cmd}),result);
+      assert.deepEqual(await counts(p),[3,1,1,0,0,1]);
+    } finally {
+      await new Promise<void>(resolve => server.close(()=>resolve()));
+    }
   });
 });
 
