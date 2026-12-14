@@ -1,34 +1,20 @@
-name: JIWAR G2 local-equivalent checks
+name: JIWAR reviewed engineering checks
 on:
   push:
     branches:
       - recovery/g2-ci
       - recovery/g2-w03-integration
-    paths:
-      - '.github/workflows/jiwar-g2.yml'
-      - 'src/**'
-      - 'modules/**'
-      - 'database/**'
-      - 'packages/**'
-      - 'apps/**'
-      - 'tooling/**'
-      - 'tests/**'
-      - 'docs/autonomy/**'
-      - 'docs/PRD & Investor Pitch Deck/JIWAR-PRD-*.docx'
-      - 'playwright.config.*'
-      - 'package*.json'
-      - 'tsconfig*.json'
-      - 'vite.config.*'
-      - 'vite.office.config.ts'
-      - 'eslint.config.*'
-      - 'index.html'
-      - 'public/**'
+      - recovery/g2-promotion-check
+      - integration
+      - main
+  pull_request:
+    branches: [integration, main]
 permissions:
   contents: read
 jobs:
   candidate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -55,8 +41,19 @@ jobs:
           done
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm run test:boundaries
-      - run: npm run test:contracts
+      - name: Require architecture and contract checks without skips
+        run: |
+          set -eu
+          for suite in architecture contracts; do
+            report="$RUNNER_TEMP/$suite.tap"
+            rc=0
+            node --test --test-reporter=tap tests/"$suite"/*.test.* >"$report" || rc=$?
+            grep -E '^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )' "$report"
+            test "$rc" = 0
+            grep -Eq '^# pass [1-9][0-9]*$' "$report"
+            for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" "$report"; done
+          done
+          node tooling/architecture/boundaries.mjs
       - name: Test disposable PostgreSQL 17 clusters without external networking
         timeout-minutes: 7
         run: |
@@ -93,9 +90,86 @@ jobs:
         run: |
           test -s dist/index.html
           test -s build/office/apps/hotel-web/index.html
+          test -s build/guest/apps/guest-web/index.html
+          npm run lint
           git diff --exit-code HEAD -- package.json package-lock.json
-      - name: Discover browser cases only (not a browser run)
+      - name: Run protected office and guest Chromium journeys over disposable TLS and PostgreSQL
+        timeout-minutes: 10
+        run: |
+          set -eu
+          # The image build receives only the pinned Node executable, lock-installed
+          # browser installer and this Dockerfile, never source, secrets or Git state.
+          context="$(mktemp -d "$RUNNER_TEMP/jiwar-browser.XXXXXXXX")"
+          cp -L "$(command -v node)" "$context/node"
+          cp -R node_modules/playwright-core "$context/playwright-core"
+          cat >"$context/Dockerfile" <<'DOCKERFILE'
+          FROM postgres@sha256:c7a16500f728a9c09731e772f228ee7a29615585e8019772f05b620522f62d03
+          COPY node /usr/local/bin/node
+          COPY playwright-core /opt/playwright-core
+          ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw
+          RUN node /opt/playwright-core/cli.js install --with-deps --only-shell chromium && chmod -R a+rX /opt/pw
+          USER postgres
+          DOCKERFILE
+          docker build --tag jiwar-browser:local "$context"
+          lab="$(mktemp -d "$RUNNER_TEMP/jiwar-journeys.XXXXXXXX")"
+          mkdir -p "$lab/tests" "$lab/apps"
+          cp -R -- database modules packages package.json node_modules build "$lab/"
+          cp -R -- tests/office tests/integration "$lab/tests/"
+          cp -R -- apps/api "$lab/apps/"
+          chmod -R a+rX "$lab"
+          docker run --rm --network none --read-only --user postgres --cap-drop ALL \
+            --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=1g --shm-size=512m \
+            --mount type=bind,src="$lab",dst=/work,readonly --workdir /work --env HOME=/tmp \
+            --env JIWAR_PG_BIN=/usr/lib/postgresql/17/bin --entrypoint /bin/sh jiwar-browser:local -eu -c '
+              test "$(node -v)" = v24.24.0
+              "$JIWAR_PG_BIN/postgres" --version | grep -F "(PostgreSQL) 17.12"
+              rc=0
+              node --test --test-reporter=tap --test-concurrency=1 tests/office/*.test.ts >/tmp/browser.tap || rc=$?
+              grep -E "^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )" /tmp/browser.tap
+              test "$rc" = 0
+              test "$(awk "/^# pass /{print \$3}" /tmp/browser.tap)" -ge 6
+              for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" /tmp/browser.tap; done
+            '
+      - name: Reconcile historical browser inventory (not a legacy pass)
         run: |
           npm run test:e2e -- --list > "$RUNNER_TEMP/discovery.txt"
           tail -n 1 "$RUNNER_TEMP/discovery.txt"
-          grep -Eq '^Total: [1-9][0-9]* tests in [1-9][0-9]* files$' "$RUNNER_TEMP/discovery.txt"
+          test "$(awk '/^Total: / {print $2}' "$RUNNER_TEMP/discovery.txt")" -ge 277
+  legacy-promotion:
+    # Required on the isolated preflight, pull requests and both official refs.
+    # A protected-client result on its own cannot approve a legacy regression.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/recovery/g2-promotion-check' || github.ref == 'refs/heads/integration' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Run unchanged legacy browser cases without automatic retries
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+          rc=0
+          node node_modules/@playwright/test/cli.js test --workers=1 --retries=0 --reporter=json >"$RUNNER_TEMP/cases.json" || rc=$?
+          node - "$RUNNER_TEMP/cases.json" <<'NODE'
+          const {stats,errors,suites} = JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8'));
+          const {expected,unexpected,skipped,flaky} = stats;
+          console.log({expected,unexpected,skipped,flaky,errors:errors.length});
+          function cases(group) {
+            return [...(group.specs ?? []).flatMap(spec => spec.tests),
+              ...(group.suites ?? []).flatMap(cases)];
+          }
+          const tests = suites.flatMap(cases);
+          if (!Number.isSafeInteger(expected) || expected < 277 || tests.length !== expected ||
+              unexpected !== 0 || skipped !== 0 || flaky !== 0 || !Array.isArray(errors) || errors.length !== 0 ||
+              tests.some(t => t.expectedStatus !== 'passed' || t.status !== 'expected' ||
+                !Array.isArray(t.results) || t.results.length !== 1 || t.results[0].status !== 'passed' ||
+                t.results[0].retry !== 0)) process.exit(1);
+          NODE
+          test "$rc" = 0
