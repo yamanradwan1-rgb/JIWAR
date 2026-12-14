@@ -51,7 +51,7 @@ jobs:
             grep -E '^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )' "$report"
             test "$rc" = 0
             expected=34
-            if test "$suite" = contracts; then expected=122; fi
+            if test "$suite" = contracts; then expected=125; fi
             test "$(awk '/^# pass [0-9]+$/ {print $3}' "$report")" -ge "$expected"
             for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" "$report"; done
           done
@@ -134,7 +134,7 @@ jobs:
                 grep -Eo "tests/office/[a-z0-9-]+[.]test[.]ts:[0-9]+:[0-9]+" /tmp/browser.tap | sort -u | head -n 20
                 exit 1
               fi
-              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/browser.tap)" -ge 14
+              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/browser.tap)" -ge 15
               for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" /tmp/browser.tap; done
             '
       - name: Reconcile historical browser inventory (not a legacy pass)

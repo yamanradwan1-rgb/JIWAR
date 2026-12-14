@@ -22,9 +22,12 @@
   font: inherit; font-size: 16px; font-weight: 400; padding: 8px 10px; }
 .jq label.jq-check { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .jq-check input { width: 22px; height: 22px; accent-color: var(--brand); }
-.jq ul { padding: 0; margin: 0; list-style: none; }
+.jq ul, .jq-history { padding: 0; margin: 0; list-style: none; }
 .jq li, .jq-review { padding-block: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px;
   border-block-start: 1px solid var(--border); }
+.jq-history li { border-inline-start: 2px solid var(--border); padding: 12px 16px; }
+.jq-history .jq-meta { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.jq-history li[aria-current] { border-inline-start-color: var(--gold-ink); background: var(--surface-muted); }
 .jq-review { gap: 12px; }
 .jq-review > label { max-width: 36rem; }
 @media (max-width: 1000px) {

@@ -7,7 +7,7 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 33d71a244e9a9540b4f4f0000d1de55d460d3cd9 |
+| Prime | recovery/g2-w03-integration | 0035f064767555371a51b907aa7edd67727b4d43 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
 | Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
@@ -19,7 +19,8 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 | Worker 1 roster | recovery/g2-w08-roster | fe5b25be30841c37108e8d31fb7246ba7132aa0e |
 | Worker 1 staff | recovery/g2-w07-staff | 5b6c67602f12f3d5ff28334c00b048889c4e3141 |
 | Worker 1 store | recovery/g2-w05-store | fdaeba55a46aa7a944fd5a4a757c39642cbef9ed |
-| Worker 2 | recovery/g2-w13-panels | 727799a1c4e613121404655abfe9fa02788036be |
+| Worker 2 | recovery/g2-w13-staff-chronology | 2e6398c7ce446510e44b1d804f3874f5bc6b49ee |
+| Worker 2 panels | recovery/g2-w13-panels | 727799a1c4e613121404655abfe9fa02788036be |
 | Worker 2 guest switch | recovery/g2-w12-guest-switch | 5cbc8c82af4ef08fe7d3c1480fa2932667039804 |
 | Worker 2 queue | recovery/g2-w12-activity-queue | 4dbb36a096bdbd89b334f00ddecbcfd6ec5ce33e |
 | Worker 2 order | recovery/g2-w12-guest-services | 6ee0542003cfff5b0a344d2d5561ea4a460e2f1d |
@@ -106,3 +107,9 @@ Cloud execution became unavailable around 02:01. No underlying cause was verifie
 
 - [Hosted correction](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49198286968/job/151349463633): 12/12 operational. Reviewed 015 parent 14be65777a8f5c5d687889734776ab92783e3684 and candidate 33d71a244e9a9540b4f4f0000d1de55d460d3cd9; [combined test record](evidence/W13-delivery.md) adds property and reoccupancy checks and [one local rehearsal](evidence/W03-transition.md). The staff timeline display remains separate.
 - Reconstruct by fetching the latest branch first; compare both parents, then compare non-record files with the isolated tree d1ba44c0bf667322b997e977c82e04d73217e428. Never replay a parent if the resulting commit is present already. The next independent role must start from the fetched result. No further unverified publication or official-branch action is authorized by a local green run alone. No hosted access or production.
+
+## 2026-12-14 02:56 UTC · Staff chronology and repeatable evidence
+
+Prime integrated the seven reviewed Worker 2 paths from 2e6398c7ce446510e44b1d804f3874f5bc6b49ee atop 0035f064767555371a51b907aa7edd67727b4d43. The [joint pre-record pin](evidence/W13-delivery.md) was b0b7b60ad03be833b48e91809fe3792ca5eef94f. Compare non-document paths, both parents and actual public head before resuming. Do not replay the branch on a verified merge. The previous pair with 015 is the rollback reference, not a destructive checkout instruction.
+
+Next: Prime reviews the complete towel evidence and the hosted status. Worker 1 owns an isolated notice retry-policy experiment, Worker 2 independently reviews it. Neither has authority to promote a branch or deploy. Hold new operational dining until the named recovery gate is recorded. No shared hosted Preview yet.

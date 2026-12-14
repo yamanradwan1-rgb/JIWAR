@@ -1,5 +1,5 @@
 import type {
-  AssigneeQueryV1, AssigneeResultV1, QueueItemV1, QueueQueryV1, QueueResultV1, StaffTaskV1, StaffTaskResultV1,
+  AssigneeQueryV1, AssigneeResultV1, QueueItemV1, QueueQueryV1, QueueResultV1, StaffHistoryStepV1, StaffHistoryV1, StaffTaskV1, StaffTaskResultV1,
 } from '../../../packages/contracts/src/service-activity.ts';
 import type { ServiceRequestStatusV1 } from '../../../packages/contracts/src/service-request.ts';
 import { integer, normalizeDigits, shape, validLabel } from './office-api.ts';
@@ -136,4 +136,61 @@ export function acknowledge(raw: unknown, command: StaffTaskV1, previous: Servic
     return { kind: raw.kind, reference: command.reference, version: raw.version, status: expected };
   }
   return { kind: 'unknown' };
+}
+
+export type HistoryAnchor = Pick<QueueItemV1, 'reference' | 'createdAt' | 'version' | 'status'> & {
+  asOf: number; history?: StaffHistoryV1;
+};
+export type HistoryView = HistoryAnchor & { kind: 'history'; history: StaffHistoryV1 };
+
+function step(value: unknown, item: Task, asOf: number, version: number, prior?: StaffHistoryStepV1): value is StaffHistoryStepV1 {
+  if (!shape(value, 'version', 'actor', 'department', 'at', 'action', 'status')) return false;
+  const { actor, action, status, at, department } = value;
+  if (value.version !== version || !integer(at, prior?.at ?? item.createdAt, asOf)
+    || (department !== 'housekeeping' && department !== 'reception' && department !== 'maintenance' && department !== 'food-beverage')
+    || (prior && prior.department !== department)) return false;
+  if (version === 1) return actor === 'guest' && action === 'submitted' && status === 'new' && at === item.createdAt;
+  if (actor !== 'staff') return false;
+  if (status !== 'new' && (item.firstAcceptedAt === null || at < item.firstAcceptedAt)) return false;
+  // A page truncated before this assignment may already be accepted. An
+  // assignment never implies acceptance and must not advance the status.
+  if (action === 'assign') return (status === 'new' || status === 'accepted') && (!prior || prior.status === status);
+  if (action === 'accept') return status === 'accepted' && (!prior || prior.status === 'new') && at === item.firstAcceptedAt;
+  if (action === 'start') return status === 'in_progress' && prior?.status === 'accepted';
+  return action === 'complete' && status === 'completed' && prior?.status === 'in_progress';
+}
+
+/** Only an opted-in single-record read can carry history. Do not keep the
+ * room, note, assignment, duty flags or staff references in the history view. */
+export function readHistory(raw: unknown, anchor: HistoryAnchor): HistoryView | Refusal {
+  if (!shape(raw, 'kind', 'items', 'more', 'asOf', 'operations') || !Array.isArray(raw.items)
+    || raw.items.length !== 1 || raw.more !== false) return refusal(raw) ?? unavailable;
+  const record: unknown = raw.items[0];
+  if (!record || typeof record !== 'object' || Object.getPrototypeOf(record) !== Object.prototype
+    || !Object.hasOwn(record, 'history') || !('history' in record)) return unavailable;
+  const { history, ...ordinary } = record;
+  const page = readQueue({ ...raw, items: [ordinary] }, { reference: anchor.reference });
+  if (page.kind !== 'queue' || page.asOf < anchor.asOf) return unavailable;
+  const item = page.items[0];
+  if (!item || item.kind !== 'task' || item.createdAt !== anchor.createdAt || item.version < anchor.version
+    || !shape(history, 'version', 'earlier', 'steps') || history.version !== item.version
+    || history.earlier !== (item.version > 64) || !Array.isArray(history.steps)
+    || history.steps.length !== Math.min(item.version, 64)) return unavailable;
+  const { reference, status, version, createdAt } = item;
+  const steps: StaffHistoryStepV1[] = [];
+  const first = version - history.steps.length + 1;
+  const previous = anchor.history?.steps;
+  for (const source of history.steps) {
+    const n = first + steps.length;
+    if (!step(source, item, page.asOf, n, steps.at(-1))) return unavailable;
+    if (n === anchor.version && source.status !== anchor.status) return unavailable;
+    const old = previous?.[n - anchor.version + previous.length - 1];
+    if (old && (source.at !== old.at || source.action !== old.action || source.status !== old.status
+      || source.department !== old.department)) return unavailable;
+    steps.push(source);
+  }
+  if (steps.at(-1)?.status !== status || (first > anchor.version && (anchor.status === 'in_progress'
+    || anchor.status === 'completed' || (anchor.status === 'accepted' && steps[0]?.status === 'new')))) return unavailable;
+  return { kind: 'history', reference, createdAt, version, status, asOf: page.asOf,
+    history: { version, steps, earlier: version > 64 } };
 }
