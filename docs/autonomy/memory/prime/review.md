@@ -300,3 +300,9 @@ Decision: accept scoped 019 only. No role is seeded, and no commercial transacti
 Checked hosted 019 [candidate](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49216160193/job/151407007860) and staged [whole editions](../../evidence/W14-menu-storage.md). W1 reviewed e0c26121, then e6b0145a after 4/8 excessive historical plans became 0/8. W1 independently verified lock, generation, waiter and minute boundary cases, the prior receipt and exact candidate. Keep the observed slower directory result. The query uses an exact immutable pointer; no added index, direct role grants or previous migration edits.
 
 Decision: accept storage only. Separate host step with its own transport, default-off marker, body ceilings and operational checks. Keep image rights ungranted; subsequent scope requires a separate controller and withdrawal path. No pricing policy or settlement. If the host fails keep it uncomposed and review the next forward-compatible patch.
+
+### G2-W14-020-HOST · 2026-12-14 05:15 UTC
+
+Checked [hosted 020](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49217192419/job/151410260069) on e52d0939c20131930cbce4a8342ab74d011922e7. Reviewed [the opt-in host](../../evidence/W14-menu-transport.md) separately. New marker oracle initially returned a document 49 bytes short; do not infer the served opt-in from an unchanged static build. W1 reviewed route/cap and composed page checks, W2 verified the assembly and the PG/office floor delta. Local source e18c95fe3afd5c2958deedddbdc31195c6bb19d2, four-log digest f4021e3f3563da4905d142e143b6a26263ba7ed572dec8f60a949f5bdb0e5b44.
+
+Decision: accept the transport only. Keep the product controls dormant unless both halves are deliberately composed. Hand off four independent role checkpoints, reviewing each against the preceding canonical tree. Any discrepancy stops that integration; leave the optional host off, preserve all immutable menu history. No official ref change or rollout.

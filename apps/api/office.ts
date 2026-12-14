@@ -1,3 +1,7 @@
+import { editorMenus, guestMenus, checkMenuLine, publishMenu } from '../../modules/menus/index.ts';
+import type {
+  GuestMenuReadV1, GuestMenuCheckV1, EditorReadV1, EditorPublishV1
+} from '../../packages/contracts/src/menu-access.ts';
 import type { FollowUpResultV1 } from '../../packages/contracts/src/follow-up.ts';
 import type { NoticeRelay } from './notice-relay.ts';
 import { readGuestNotices, readStaffNotices, serviceFollowUp } from '../../modules/notifications/index.ts';
@@ -32,6 +36,11 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const guestMenuPath='/api/v1/guest/menus';
+const guestSelectionPath='/api/v1/guest/menus/select';
+const staffMenuPath='/api/v1/staff/menus';
+const staffPublishPath='/api/v1/staff/menus/publish';
+const menuPaths:ReadonlySet<string>=new Set([guestMenuPath,guestSelectionPath,staffMenuPath,staffPublishPath]);
 const followUpPath='/api/v1/staff/follow-up';
 const guestWatch='/api/v1/guest/watch';
 const staffWatch='/api/v1/staff/watch';
@@ -76,14 +85,14 @@ function stop(res:ServerResponse,status:number) {
   res.end();
 }
 
-async function readJson(req:IncomingMessage):Promise<{status:400|413}|{status:200;data:Record<string,unknown>}> {
+async function readJson(req:IncomingMessage,limit=byteLimit):Promise<{status:400|413}|{status:200;data:Record<string,unknown>}> {
   const chunks:Buffer[]=[];
   let size=0;
-  if(Number(req.headers['content-length'])>byteLimit) return {status:413};
+  if(Number(req.headers['content-length'])>limit) return {status:413};
   try {
     for await(const chunk of req.iterator({destroyOnReturn:false})) {
       size+=chunk.length;
-      if(size>byteLimit) return {status:413};
+      if(size>limit) return {status:413};
       chunks.push(chunk);
     }
     const json=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
@@ -110,8 +119,8 @@ async function propertyAction(
 // This check is supplied only by an approved independent staff verification
 // flow. The browser cannot assert that a guest was identified. No default grant.
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
-type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;followUp?:'lab-v1';handover?:Handover;notices?:NoticeRelay}>;
-const routes:ReadonlySet<string>=new Set([followUpPath,sessionPath,propertyPath,receptionPath,cardPath,
+type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;followUp?:'lab-v1';dining?:'lab-v1';handover?:Handover;notices?:NoticeRelay}>;
+const routes:ReadonlySet<string>=new Set([...menuPaths,followUpPath,sessionPath,propertyPath,receptionPath,cardPath,
   staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,guestNoticesPath,staffNoticesPath,guestWatch,staffWatch,
   guestRequests,guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
@@ -131,7 +140,7 @@ async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Ha
 }
 
 /** Mount on the configured TLS origin only. No forwarded authority, fixture identity or cross-origin API. */
-export function createOfficeApi({origin,property,runtime,handover,serviceDepartment,followUp,notices}:Composition) {
+export function createOfficeApi({origin,property,runtime,handover,serviceDepartment,followUp,dining,notices}:Composition) {
   const expected=new URL(origin);
   if(expected.protocol!=='https:' || expected.origin!==origin) throw Error('Expected an exact HTTPS origin');
   if(notices && !notices.matches(property))throw Error('Mismatched notice relay');
@@ -144,13 +153,17 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
     if(!req.url || !routes.has(req.url)) return stop(res,404);
+    if(menuPaths.has(req.url) && dining!=='lab-v1')return stop(res,404);
     if(req.url===followUpPath && (followUp!=='lab-v1' || !department))return stop(res,404);
     if(req.method!=='POST') return stop(res,405);
     if(!(req.socket instanceof TLSSocket) || req.headers.host!==expected.host || req.headers.origin!==origin ||
         (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')) return stop(res,403);
     if(req.headers['content-encoding'] ||
       !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??'')) return stop(res,415);
-    const parsed=await readJson(req);
+    // Raw byte checks include whitespace, UTF-8 expansion and chunked bodies.
+    // No unrelated operation inherits the two larger dining limits.
+    const limit=req.url===staffPublishPath?128*1024:req.url===guestSelectionPath?32*1024:byteLimit;
+    const parsed=await readJson(req,limit);
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
@@ -166,7 +179,8 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
       const guest=handleFrom(req,guestCookieName);
       return notices.subscribe(res,cursor,()=>readGuestNotices(runtime,guest,scope,{cursor}));
     }
-    let view:FollowUpResultV1|NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
+    let view:EditorReadV1|EditorPublishV1|GuestMenuReadV1|GuestMenuCheckV1|
+      FollowUpResultV1|NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
       SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
     if(req.url===sessionPath||req.url===guestSession) {
@@ -181,6 +195,14 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
         // A stale inspection must never clear a newer sign-in.
         if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
       }
+    } else if(req.url===guestMenuPath) {
+      view=await guestMenus(runtime,handleFrom(req,guestCookieName),scope,data);
+    } else if(req.url===guestSelectionPath) {
+      view=await checkMenuLine(runtime,handleFrom(req,guestCookieName),scope,data);
+    } else if(req.url===staffMenuPath) {
+      view=await editorMenus(runtime,handle,scope,data);
+    } else if(req.url===staffPublishPath) {
+      view=await publishMenu(runtime,handle,scope,data,req.headers['if-match']);
     } else if(req.url===followUpPath) {
       view=department?await serviceFollowUp(runtime,handle,department,data):{kind:'disabled'};
     } else if(req.url===guestNoticesPath) {

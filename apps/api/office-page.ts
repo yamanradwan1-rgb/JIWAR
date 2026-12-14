@@ -20,6 +20,7 @@ export async function createOfficePage(composition:Parameters<typeof createOffic
 
 /** Hash exactly what was read into memory. A review pin is supplied independently. */
 export async function prepareOfficePage(composition:Parameters<typeof createOfficeApi>[0]) {
+  const dining=composition.dining==='lab-v1';
   const files:string[]=[];
   async function load(root:string,path:string){
     const name=join(root,path);
@@ -43,13 +44,14 @@ export async function prepareOfficePage(composition:Parameters<typeof createOffi
   ] as const) {
     let html=await load(root,entry);
     const followUp=path==='/' && composition.serviceDepartment && composition.followUp==='lab-v1';
-    if(composition.notices || followUp){
+    if(composition.notices || followUp || dining){
       const text=html.toString('utf8');
       if(text.split('</head>').length!==2)throw Error('Expected one document head');
       // Opt in a compiled screen, not a privilege. Authorization stays server-side.
       const updates=composition.notices?'<meta name="jiwar-service-updates" content="v1">':'';
       const supervisor=followUp?'<meta name="jiwar-service-follow-up" content="lab-v1">':'';
-      html=Buffer.from(text.replace('</head>',updates+supervisor+'</head>'));
+      const menu=dining?'<meta name="jiwar-hotel-dining" content="lab-v1">':'';
+      html=Buffer.from(text.replace('</head>',updates+supervisor+menu+'</head>'));
     }
     assets.set(path,{type:types.html,body:html});
     for(const ext of ['css','js'] as const){

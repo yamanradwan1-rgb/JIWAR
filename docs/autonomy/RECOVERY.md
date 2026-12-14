@@ -1,13 +1,13 @@
 # JIWAR · recovery index
 
-**Generation 2 · W14 · versioned hotel menus · 2026-12-14 UTC**
+**Generation 2 · W14 · opt-in in-house menu host · 2026-12-14 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 91b992d495dc6a118a0d93d41de8ea7fea9386af |
+| Prime | recovery/g2-w03-integration | e52d0939c20131930cbce4a8342ab74d011922e7 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w14-menu-editors | ccedb51c71736ac9d0b960e86a9ccc8bc1a7c685 |
 | Worker 1 kernel | recovery/g2-w14-menu-kernel | 9c64c6d5f01d41757eb0176ea431988c50ad1a7f |
@@ -52,6 +52,10 @@ Last integrated candidate and code rollback before activity screens and promotio
 
 Last common integrated application and rollback: public-baseline-20261213, main and integration at f3ab5182dfe1de64e681cf0b9f6ae8843041031f. Preserve all three newer histories separately. Last accepted wave: [W02, supervised local scope only](evidence/W02-result.md). No unattended or off-host continuity proven.
 
+## 05:15 UTC · Scoped engineering handoff
+
+[Menu transport](evidence/W14-menu-transport.md) follows e52d0939c20131930cbce4a8342ab74d011922e7. Tested tree e18c95fe3afd5c2958deedddbdc31195c6bb19d2 keeps dining off by default. The four role checkpoints should be reviewed in order, based on the verified public host and then each previous public role tip. Revalidate the exact combined source before integrating the screens. To back out, leave dining uncomposed, retain all 020 records and use compatible services. No menu photos, payment or order activation.
+
 ## 05:06 UTC · Scoped engineering handoff
 
 [Versioned in-house menus](evidence/W14-menu-storage.md) follow 019 on 91b992d495dc6a118a0d93d41de8ea7fea9386af. Clean export 2ea9aa70b72ed7331be6faf47072adddc78a58c5 before Prime records; application and DB tests are not a hosted rollout. No earlier migration changes, no seeded policy or media. On recovery compare durable evidence and actual refs, keep routes uncomposed, preserve the latest ledger and match code to schema.
@@ -70,9 +74,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W14-020-HOST · recovery/g2-w03-integration | Integrate apps/api/{office,office-page}.ts, tests/integration/menu-https.test.ts and tests/office/menu-composition.test.ts, workflow floors and transition records only. W2 wire review and W1 composition check. No deployment. |
-| Worker 1 | G2-W14-MEDIA-RIGHTS-PREP · private | Study a test-only, controller-authorized inventory and withdrawals in new 021_menu_media.sql, modules/menus/infrastructure/media.ts and menu-media-rights tests. No existing source changes, real assets or release; Prime reviews. |
-| Worker 2 | G2-W14-FR13-UI · private | Lead text-only guest and staff UI. Separate editor, choice, API and contract set, then guest, then staff, then two browser scenarios and records. Prime confirms the exact host before any role branch. |
+| Prime | G2-W14-UI-R · recovery/g2-w03-integration | Review and publish each isolated W2 checkpoint against its exact root; integrate the final UI with CI and evidence after the full review. Coordinate a separate private media authorization contract. No deployment. |
+| Worker 1 | G2-W14-MEDIA-RIGHTS-PREP · private | Only 021_menu_media.sql, modules/menus/infrastructure/media.ts and two menu-media-rights tests. Synthetic controller rights, exact slots and withdrawals. No real assets, runtime issuing rights or release. Prime reviews. |
+| Worker 2 | G2-W14-MENU-UI · recovery/g2-w14-menu-ui | Four consecutive role checkpoints after verified host: editor/choice and client contracts, four guest paths, four staff paths, then tests/office/hotel-dining.test.ts and UI evidence. Update own frontend record each time. Prime reviews and publishes. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
