@@ -1,3 +1,6 @@
+import type { MenuReadV1 } from '../../../packages/contracts/src/menu-access.ts';
+import type { MenuPublishV1 } from '../../../packages/contracts/src/dining.ts';
+import { checkPublication, editorMenu, menuQuery, menuTooLarge, publication } from '../../../packages/api-client/src/menu-access.ts';
 import type { FollowUpQueryV1 } from '../../../packages/contracts/src/follow-up.ts';
 import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
 import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
@@ -83,10 +86,10 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
-export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch, followUpEnabled = false) {
-  type Resource = 'follow-up' | 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
+export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch, followUpEnabled = false, diningEnabled = false) {
+  type Resource = 'menus' | 'menus/publish' | 'follow-up' | 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
     | 'notices' | 'queue' | 'assignees' | 'tasks';
-  async function post(resource: Resource, body: unknown, signal?: AbortSignal): Promise<unknown> {
+  async function post(resource: Resource, body: unknown, signal?: AbortSignal, context?: string): Promise<unknown> {
     if (signal?.aborted) return null;
     const timeout = new AbortController();
     const cancel = () => timeout.abort();
@@ -96,9 +99,15 @@ export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch, followUp
       const response = await send('/api/v1/staff/' + resource, {
         method: 'POST', mode: 'same-origin', credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', referrerPolicy: 'no-referrer', signal: timeout.signal,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json', Accept: 'application/json',
+          ...(resource === 'menus/publish' && context ? { 'If-Match': '"' + context + '"' } : {}),
+        },
         body: JSON.stringify(body),
       });
+      if (resource === 'menus/publish' && !timeout.signal.aborted && !response.redirected && response.status === 413) {
+        return menuTooLarge;
+      }
       const mime = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
       if (!timeout.signal.aborted && response.status === 200 && !response.redirected && mime === 'application/json') {
         return await response.json();
@@ -109,6 +118,18 @@ export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch, followUp
   }
 
   return {
+    dining: diningEnabled ? {
+      async read(query: MenuReadV1, signal: AbortSignal) {
+        const input = menuQuery(query);
+        return editorMenu(await post('menus', input, signal), input);
+      },
+      async publish(command: MenuPublishV1, editorContext: string, signal: AbortSignal) {
+        const invalid = checkPublication(command, editorContext);
+        if (invalid) return invalid;
+        const revision = command.expectedRevision;
+        return publication(await post('menus/publish', command, signal, editorContext), revision);
+      },
+    } : undefined,
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
     followUp: followUpEnabled ? (query: FollowUpQueryV1, signal?: AbortSignal) =>
       post('follow-up', query.kind === 'list' ? { kind: 'list' }

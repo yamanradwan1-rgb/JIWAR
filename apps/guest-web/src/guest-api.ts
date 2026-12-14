@@ -1,3 +1,6 @@
+import type { MenuReadV1 } from '../../../packages/contracts/src/menu-access.ts';
+import type { MenuLineV1 } from '../../../packages/contracts/src/dining.ts';
+import { checkSelection, guestMenu, menuQuery, menuTooLarge } from '../../../packages/api-client/src/menu-access.ts';
 import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
 import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
 import type { ServiceActivityQueryV1 } from '../../../packages/contracts/src/service-activity.ts';
@@ -72,8 +75,8 @@ export function projectHome(value: unknown): GuestHomeV1 {
   return { version: 1, kind: 'home', profile, revision, room, serverNow, expiresAt, timeZone, officeOpen };
 }
 
-export function createGuestApi(send: Send = fetch, wait?: NoticeWatch) {
-  async function post(resource: 'session' | 'activate' | 'home' | 'services' | 'requests' | 'activity' | 'notices', body: unknown, signal?: AbortSignal): Promise<unknown> {
+export function createGuestApi(send: Send = fetch, wait?: NoticeWatch, diningEnabled = false) {
+  async function post(resource: 'menus' | 'menus/select' | 'session' | 'activate' | 'home' | 'services' | 'requests' | 'activity' | 'notices', body: unknown, signal?: AbortSignal): Promise<unknown> {
     if (signal?.aborted) return null;
     const request = new AbortController();
     const cancel = () => request.abort();
@@ -86,6 +89,9 @@ export function createGuestApi(send: Send = fetch, wait?: NoticeWatch) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(body),
       });
+      if (resource === 'menus/select' && !request.signal.aborted && !response.redirected && response.status === 413) {
+        return menuTooLarge;
+      }
       const mime = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
       if (!request.signal.aborted && response.status === 200 && !response.redirected && mime === 'application/json') {
         return await response.json();
@@ -99,6 +105,17 @@ export function createGuestApi(send: Send = fetch, wait?: NoticeWatch) {
   }
 
   return {
+    dining: diningEnabled ? {
+      async read(query: MenuReadV1, signal: AbortSignal) {
+        const input = menuQuery(query);
+        return guestMenu(await post('menus', input, signal), input);
+      },
+      async select(command: MenuLineV1, signal: AbortSignal) {
+        const problem = checkSelection(command);
+        if (problem) return problem.kind === 'oversize' ? menuTooLarge : problem;
+        return post('menus/select', command, signal);
+      },
+    } : undefined,
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
     notices: wait && { wait, probe: (query: NoticeQueryV1, signal: AbortSignal) => post('notices', query, signal) },
     activity: (query: ServiceActivityQueryV1, signal: AbortSignal) => post('activity', query, signal),
