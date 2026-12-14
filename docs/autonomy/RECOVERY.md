@@ -1,15 +1,16 @@
 # JIWAR · recovery index
 
-**Generation 2 · W13 · service supervision and recovery · 2026-12-14 UTC**
+**Generation 2 · W14 · in-house menu contracts · 2026-12-14 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | daebaa0012ea6eac4c1525ebe1e5b3a76c2e4987 |
+| Prime | recovery/g2-w03-integration | d0c96810f0db75c56826133d98c7e4865c204f80 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
-| Worker 1 | recovery/g2-w13-service-supervisors | dff6a3cf70b1c8299bf7854d73fcb60010e6825f |
+| Worker 1 | recovery/g2-w14-menu-kernel | 9c64c6d5f01d41757eb0176ea431988c50ad1a7f |
+| Worker 1 supervisors | recovery/g2-w13-service-supervisors | dff6a3cf70b1c8299bf7854d73fcb60010e6825f |
 | Worker 1 retry | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
 | Worker 1 history | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
 | Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
@@ -50,6 +51,10 @@ Last integrated candidate and code rollback before activity screens and promotio
 
 Last common integrated application and rollback: public-baseline-20261213, main and integration at f3ab5182dfe1de64e681cf0b9f6ae8843041031f. Preserve all three newer histories separately. Last accepted wave: [W02, supervised local scope only](evidence/W02-result.md). No unattended or off-host continuity proven.
 
+## 04:38 UTC · Scoped engineering handoff
+
+[The common W13 candidate](evidence/W13-journey.md) was published as d0c96810; [CI and the build-bound local rehearsal](evidence/W03-transition.md) are separate from shared Preview or promotion. [W14 menu kernel](evidence/W14-menu-kernel.md) adds no route, editor, order or charge. Its merged candidate uses workflow 464e699a and tree b2db45c1 before records. Repeat checks from a clean export. Roll back a code-only change by a reviewed revert, never reset a shared branch; retain all prior history. Use d0c96810 as the last tested pre-kernel reference.
+
 ## Recovery incident and reservations
 
 The previous sessions stopped. All 18 published branches and one tag were read; a mirror restoration checked all 79 commits, reachable from the three tips above. No newer published input was found at initial reconciliation. Previous private worktrees, actual reservations, unpublished work, evidence folders and pending uploads were not available to this team. Their absence here does not prove they never existed. Do not reuse prior leases or infer current authority from old assignments. G2 uses separate workspaces and new branch names only.
@@ -57,7 +62,7 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
 | Prime | G2-W14-020 · recovery/g2-w03-integration | After the JRN-A record: scope FR-13 access contracts, 020 versioned menus and API. Runtime depends on reviewed kernel and 019; W1 reviews storage, W2 transport. No public app or promotion. |
-| Worker 1 | G2-W14-MENU-KERNEL · recovery/g2-w14-menu-kernel | After the common pin: four reviewed kernel files (2d562e04), own evidence and backend record only. W2 reviews, Prime verifies. Separate editor appointment 019 follows a new reservation. |
+| Worker 1 | G2-W14-019 · recovery/g2-w14-menu-editors | After verified kernel integration: 019_menu_editors.sql; staff domain/access, infrastructure/postgres and barrel; both menu-editors tests; role handoff and evidence only. W2 independently checks, Prime verifies. |
 | Worker 2 | G2-W14-FR13-UI · private | Lead in-house dining flow and review kernel/019. Private guest and editor trials only after contract pin. No shared changes or role publication until Prime releases exact paths. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.

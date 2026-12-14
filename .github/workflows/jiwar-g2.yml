@@ -51,7 +51,7 @@ jobs:
             grep -E '^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )' "$report"
             test "$rc" = 0
             expected=34
-            if test "$suite" = contracts; then expected=133; fi
+            if test "$suite" = contracts; then expected=145; fi
             test "$(awk '/^# pass [0-9]+$/ {print $3}' "$report")" -ge "$expected"
             for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" "$report"; done
           done
