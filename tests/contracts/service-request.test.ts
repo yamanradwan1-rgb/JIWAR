@@ -346,3 +346,19 @@ test('reject notes that cannot round-trip to PostgreSQL text, without normalizin
   assert.equal((await result).kind, 'created');
   assert.equal(rows[0]?.note, note);
 });
+
+test('a property-local catalog decision applies at its checked instant only', async () => {
+  const timed = {
+    serviceId: offer.serviceId, reviewRevision: offer.reviewRevision, departmentId: offer.departmentId,
+    staffed: true, maxQuantity: 4, maxNoteUnits: 240, unitPriceMinor: 1500, currency: 'JOD',
+    checkedOpenAt: facts.now
+  };
+  const onTime = runOnce({ ...facts, offer: timed }, intent);
+  assert.equal((await onTime.result).kind, 'created');
+  assert.equal(onTime.rows[0]?.totalMinor, 3000);
+  for (const now of [facts.now - 1, facts.now + 1]) {
+    const stale = runOnce({ ...facts, offer: timed, now }, intent);
+    assert.deepEqual(await stale.result, { kind: 'denied', reason: 'unavailable' });
+    assert.deepEqual(stale.rows, []);
+  }
+});

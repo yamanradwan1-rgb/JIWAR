@@ -241,3 +241,7 @@ Rollback for 009: previous code and matching database on 3cfa4e30.
 
 - [010 contract and evidence](../../evidence/W11-catalog.md): apply the current hotel edition and duty horizon under a single operation. The review digest is descriptive only. An item change or scope change invalidates a review; a missing grant must never reveal catalog detail.
 - Worker 1 returned an expiry misclassification behind a publication wait. Reproduced it separately, distinguished a missing row from an unconfigured property and deferred the response until after checking the grant. Both reviews green within this scope. Previous base 3322349d. Next: guest shell, then a distinct authorized database request using these publication locks.
+
+### G2-W12-011 · 2026-12-14 00:31 UTC
+
+Prime: [submission and delivery snapshot](../../evidence/W12-submission.md). Preserve independent command and draft uniqueness and original 002 receipt. Resolve destination under the current occupancy and verified review, after all contention, never from a client or historical room label. Migrated older rows lack authorized destination evidence and must not be guessed. Worker 1 returned late expiry response shape; after the 010 fix the reviewed 20-file manifest passed 457 independent predicates. Clean integrated source 0703e3bd: 91 contracts, 57 PostgreSQL, 6 host/browser groups. Next: Worker 1 012 events and Worker 2 guest controls on disjoint branches, then Prime combined HTTP and cross-browser tests. Do not equate a submitted receipt with delivery.

@@ -29,7 +29,7 @@ const token = (value: unknown): value is string =>
 const positive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 
-function parse(raw: unknown): SubmissionIntent | null {
+export function parseSubmission(raw: unknown): SubmissionIntent | null {
   if (!raw || typeof raw !== 'object' || Object.getPrototypeOf(raw) !== Object.prototype ||
       Object.keys(raw).some(key => !fields.has(key as keyof SubmitServiceRequestV1))) return null;
   const { version, operationKey, draftId, draftRevision, serviceId, reviewRevision, quantity, note } =
@@ -54,7 +54,7 @@ export async function submitServiceRequest(
   }
   // A queued operation must not follow a later change of caller or draft.
   const scope = { organizationId, propertyId, stayId, subjectId };
-  const intent = parse(raw);
+  const intent = parseSubmission(raw);
   if (!intent) return { kind: 'denied', reason: 'invalid' };
   return store.transact(scope, intent, async tx => {
     const decision = decideSubmission(scope, intent, tx.facts);

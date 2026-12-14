@@ -15,12 +15,17 @@ export type SubmissionIntent = Readonly<{
   note?: string;
 }>;
 
-type Offer = Readonly<{
+// A catalog route may already have evaluated local hours and coverage
+// against the locked database instant. Do not invent a closing time or
+// reuse a point-in-time answer at a later authorization check.
+type Availability =
+  | { opensAt: number; closesAt: number; checkedOpenAt?: never }
+  | { checkedOpenAt: number; opensAt?: never; closesAt?: never };
+
+type Offer = Readonly<Availability & {
   serviceId: string;
   reviewRevision: string;
   departmentId: string;
-  opensAt: number;
-  closesAt: number;
   staffed: boolean;
   maxQuantity: number;
   maxNoteUnits: number;
@@ -105,7 +110,9 @@ export function decideSubmission(
     return { kind: 'repeat', original, bindKey: !byKey };
   }
   if (!offer || offer.serviceId !== input.serviceId || !offer.staffed ||
-      !offer.departmentId.trim() || !(offer.opensAt <= now && now < offer.closesAt)) {
+      !offer.departmentId.trim() || !(offer.checkedOpenAt === undefined
+        ? offer.opensAt <= now && now < offer.closesAt
+        : offer.checkedOpenAt === now)) {
     return { kind: 'denied', reason: 'unavailable' };
   }
   if (!draft || draft.id !== input.draftId || draft.revision !== input.draftRevision ||

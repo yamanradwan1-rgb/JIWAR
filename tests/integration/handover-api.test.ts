@@ -1,3 +1,4 @@
+import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
 import type { OfficeCatalogV1, GuestCatalogV1 } from '../../packages/contracts/src/service-catalog.ts';
 import { nextPropertyRefresh, projectProperty } from '../../modules/properties/index.ts';
 import type { GuestHomeV1 } from '../../packages/contracts/src/guest-home.ts';
@@ -18,7 +19,7 @@ const logout={action:'sign_out'};
 const issuerRoute='staff/handover/issue', status='staff/handover/status', withdraw='staff/handover/withdraw';
 const activate='guest/activate', guest='guest/session';
 type ResponseData = Readonly<{kind:string;version?:number;audience?:string;expiresAt?:number;proof?:string}>;
-type Post=(route:string,body:unknown,auth?:string)=>Promise<{data:ResponseData;cookie:string;clears:boolean}>;
+type Post=(route:string,body:unknown,auth?:string,drop?:'after_headers')=>Promise<{data:ResponseData;cookie:string;clears:boolean}>;
 
 // Local only. Never put cookie, proof, request or raw response bytes in failure messages.
 async function testServer(runtime:Pool,issuer:Pool,check:(context:{organizationId:string;propertyId:string;
@@ -36,11 +37,17 @@ async function testServer(runtime:Pool,issuer:Pool,check:(context:{organizationI
   const reopen=({runtime,issuer}:{runtime:Pool;issuer:Pool})=>{
     api=createOfficeApi({runtime,origin,property,handover:{issuer,verify:check}});
   };
-  const post:Post=async(path,value,auth='')=>{
+  const post:Post=async(path,value,auth='',drop)=>{
     const req=request(origin+'/api/v1/'+path,{method:'POST',ca:tls.cert,agent:false,
       headers:{origin,cookie:auth,'content-type':'application/json','sec-fetch-site':'same-origin'}});
     req.end(JSON.stringify(value));
     const [response]=await once(req,'response') as [import('node:http').IncomingMessage];
+    if (drop==='after_headers') {
+      // Discard the real response before inspecting its entity. Never infer
+      // success from a broken response or from the retry alone.
+      response.destroy();
+      throw new Error('Synthetic interrupted acknowledgement');
+    }
     let raw='';
     for await(const chunk of response) raw+=String(chunk);
     assert.equal(response.statusCode,200);
@@ -378,6 +385,133 @@ test('catalog access expiring while the guest waits for publication returns sign
       const answer=await waiting;
       assert.ok(observed,'must observe an actual blocked guest before expiration');
       assert.deepEqual(answer,{version:1,kind:'signed_out'});
+    });
+  });
+});
+
+
+test('one confirmed guest request: live room, delivery snapshot, per-device retries and restart',async()=>{
+  await withDatabase(async({admin,issuer,runtime,projector,restart})=>{
+    const {desk,reader}=await seed(admin,issuer);
+    const profile={title:{ar:'الفندق',en:'Hotel'},help:{ar:'تواصل معنا',en:'Ask us'},
+      policy:{ar:'متابعة في الاستقبال',en:'See reception'},defaultLocale:'en',currency:'JOD',
+      color:'#022030',extension:'11',opens:0,closes:1440};
+    const item={serviceId:'towels',title:{ar:'مناشف إضافية',en:'Extra towels'},
+      description:{ar:'مناشف للغرفة',en:'Fresh towels for the room'},opens:0,closes:1440,
+      availability:'listed',unitPriceMinor:0,currency:'JOD',maxQuantity:4};
+    await testServer(runtime,issuer,c=>c.actorId===desk.id,async(post,reopen)=>{
+      const publish=async(expectedRevision:number,changes:object={})=>{
+        const reply=await post('staff/services',{kind:'publish',expectedRevision,item:{...item,...changes}},desk.cookie);
+        assert.equal(reply.data.kind,'published');
+      };
+      assert.equal((await post('staff/property',{kind:'publish',expectedRevision:0,profile},desk.cookie)).data.kind,'published');
+      const job=await nextPropertyRefresh(projector,property);
+      assert.ok(job);
+      assert.equal(await projectProperty(projector,property,job),'applied');
+      await publish(0);
+      const {occupied,stayId,expectedRevision}=await arrive(post,desk.cookie,'D-8');
+      const admit=async()=>{
+        const attempt={stayId,attemptId:randomUUID()};
+        const reply=await post(issuerRoute,{...attempt,expectedRevision},desk.cookie);
+        assert.equal(reply.data.kind,'issued');
+        const {cookie}=await post(activate,{locator:occupied.locator,proof:reply.data.proof});
+        assert.ok(cookie);
+        return {cookie,attempt};
+      };
+      const owner=await admit(),companion=await admit();
+      await admin.query(`
+        INSERT INTO jiwar.staff_grants(org_id,property_id,department_id,subject_id,revision,active,
+          valid_from_ms,valid_until_ms,shift_from_ms,shift_until_ms,can_assign,can_accept,can_fulfill)
+        VALUES ('sea','resort','housekeeping',$1,1,true,0,9999999999999,0,9999999999999,true,true,false),
+               ('sea','resort','housekeeping',$2,1,true,0,9999999999999,0,9999999999999,false,false,true)`,[desk.id,reader.id]);
+      const menu=async(cookie:string)=>{
+        const view=(await post('guest/services',{kind:'read'},cookie)).data as unknown as GuestCatalogV1;
+        assert.ok(view.kind==='catalog'&&view.items.length===1&&view.items[0]?.status==='open');
+        return view.items[0].reviewRevision;
+      };
+      const send=async(body:unknown,auth=owner.cookie)=>(await post('guest/requests',body,auth)).data as unknown as SubmissionResultV1;
+      const revision=await menu(owner.cookie);
+      const intent={version:1,operationKey:randomUUID(),draftId:randomUUID(),draftRevision:1,
+        serviceId:'towels',reviewRevision:revision,quantity:2,note:'منشفتان، من فضلك / please knock'};
+      const deny={kind:'denied',reason:'not_authorized'};
+      assert.deepEqual(await send(intent,desk.cookie),deny);
+      assert.deepEqual(await send(intent,''),deny);
+      assert.deepEqual(await send(intent,companion.cookie),{kind:'review_required'});
+      for(const bad of [{quantity:0},{quantity:5},{note:'x'.repeat(241)},{unitPriceMinor:1},{propertyId:'other'}]){
+        assert.deepEqual(await send({...intent,...bad}),{kind:'denied',reason:'invalid'});
+      }
+      await publish(1,{availability:'paused'});
+      assert.deepEqual(await send(intent),{kind:'denied',reason:'unavailable'});
+      await publish(2);
+      assert.deepEqual(await send(intent),{kind:'review_required'});
+      const counts=async(db:Pool)=>{
+        const {rows:[row]}=await db.query(`
+          SELECT (SELECT count(*)::int FROM jiwar.service_drafts) drafts,
+            (SELECT count(*)::int FROM jiwar.service_requests) requests,
+            (SELECT count(*)::int FROM jiwar.service_keys) keys,
+            (SELECT count(*)::int FROM jiwar.service_history) history,
+            (SELECT count(*)::int FROM jiwar.service_outbox) outbox,
+            (SELECT count(*)::int FROM jiwar.service_destinations) destinations`);
+        return row;
+      };
+      assert.deepEqual(await counts(admin),{drafts:0,requests:0,keys:0,history:0,outbox:0,destinations:0});
+      intent.reviewRevision=await menu(owner.cookie);
+      // Fail the final destination insert after the draft, request, key,
+      // history and outbox have been staged. All six must roll back together.
+      await admin.query('ALTER TABLE jiwar.service_destinations ADD CONSTRAINT reject_test_destination CHECK (occupancy < 0)');
+      try {
+        assert.deepEqual(await send(intent),{kind:'denied',reason:'unavailable'});
+        assert.deepEqual(await counts(admin),{drafts:0,requests:0,keys:0,history:0,outbox:0,destinations:0});
+      } finally {
+        await admin.query('ALTER TABLE jiwar.service_destinations DROP CONSTRAINT reject_test_destination');
+      }
+      const replies=await Promise.all([send(intent),send(intent),send({...intent,operationKey:randomUUID()})]);
+      assert.deepEqual(replies.map(r=>r.kind).sort(),['created','replayed','replayed']);
+      const created=replies.find(r=>r.kind==='created');
+      assert.ok(created&&created.kind==='created');
+      const receipt=created.receipt;
+      assert.deepEqual(receipt,{version:1,status:'new',quantity:2,reference:receipt.reference,
+        unitPriceMinor:0,totalMinor:0,currency:'JOD'});
+      for(const r of replies) assert.ok('receipt' in r&&r.receipt.reference===receipt.reference);
+      const changed={...intent,note:'Different request'};
+      assert.deepEqual(await send(changed),{kind:'conflict'});
+      assert.deepEqual(await send({...intent,draftId:randomUUID()}),{kind:'conflict'});
+      await publish(3,{availability:'hidden'});
+      const next=await restart();
+      reopen(next);
+      assert.deepEqual(await send(intent),{kind:'replayed',receipt});
+      const {rows}=await next.admin.query(`
+        SELECT r.stay_id,r.note,r.department_id,r.quantity,d.title_en,d.title_ar,d.room_label,
+          d.room_id,d.occupancy,h.state,h.version::int FROM jiwar.service_requests r
+        JOIN jiwar.service_destinations d USING(org_id,property_id,reference)
+        JOIN jiwar.service_history h USING(org_id,property_id,stay_id,subject_id,reference)
+        JOIN jiwar.service_outbox o USING(org_id,property_id,stay_id,subject_id,event_id)
+        WHERE r.reference=$1`,[receipt.reference]);
+      assert.deepEqual(rows,[{stay_id:stayId,note:intent.note,department_id:'housekeeping',quantity:'2',
+        title_en:item.title.en,title_ar:item.title.ar,room_label:'D-8',room_id:occupied.roomId,occupancy:1,
+        state:'new',version:1}]);
+      assert.equal((await post(withdraw,owner.attempt,desk.cookie)).data.kind,'withdrawn');
+      assert.deepEqual(await send(intent),deny);
+      assert.deepEqual(await counts(next.admin),{drafts:1,requests:1,keys:2,history:1,outbox:1,destinations:1});
+      await publish(4,{unitPriceMinor:1275});
+      const fresh=await menu(companion.cookie);
+      const adjacent={...intent,draftId:randomUUID(),operationKey:randomUUID(),reviewRevision:fresh,quantity:4};
+      await assert.rejects(post('guest/requests',adjacent,companion.cookie,'after_headers'),
+        /Synthetic interrupted acknowledgement/);
+      const afterTwo={drafts:2,requests:2,keys:3,history:2,outbox:2,destinations:2};
+      assert.deepEqual(await counts(next.admin),afterTwo);
+      const saved=await next.admin.query('SELECT reference,total_minor FROM jiwar.service_requests WHERE draft_id=$1',[adjacent.draftId]);
+      assert.equal(saved.rowCount,1);
+      assert.equal(saved.rows[0].total_minor,'5100');
+      await publish(5,{unitPriceMinor:1999});
+      const freshDb=await restart();
+      reopen(freshDb);
+      const recovered=await send(adjacent,companion.cookie);
+      assert.deepEqual(recovered,{kind:'replayed',receipt:{reference:saved.rows[0].reference,version:1,status:'new',
+        quantity:4,unitPriceMinor:1275,totalMinor:5100,currency:'JOD'}});
+      assert.deepEqual(await send({...adjacent,draftId:randomUUID(),operationKey:randomUUID()},companion.cookie),
+        {kind:'review_required'});
+      assert.deepEqual(await counts(freshDb.admin),afterTwo);
     });
   });
 });

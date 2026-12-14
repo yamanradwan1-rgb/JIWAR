@@ -55,7 +55,7 @@ function recorded(scope: GuestScope, row: Prior): RecordedSubmission {
   };
 }
 
-async function previous(client: PoolClient, scope: GuestScope, intent: SubmissionIntent) {
+export async function previous(client: PoolClient, scope: GuestScope, intent: SubmissionIntent) {
   const prior: Record<Prior['matched'], RecordedSubmission | null> = { byKey: null, byDraft: null };
   const { rows } = await client.query<Prior>(`
     WITH matches AS (
@@ -77,13 +77,13 @@ async function previous(client: PoolClient, scope: GuestScope, intent: Submissio
   return prior;
 }
 
-async function bindKey(client: PoolClient, scope: GuestScope, intent: SubmissionIntent, reference: string) {
+export async function bindKey(client: PoolClient, scope: GuestScope, intent: SubmissionIntent, reference: string) {
   await client.query(`
     INSERT INTO jiwar.service_keys(org_id,property_id,stay_id,subject_id,operation,operation_key,reference)
     VALUES ($1,$2,$3,$4,'submit',$5,$6)`, [...ids(scope), intent.operationKey, reference]);
 }
 
-async function insert(
+export async function insert(
   client: PoolClient, scope: GuestScope, intent: SubmissionIntent, snapshot: SubmissionSnapshot
 ) {
   const { rows } = await client.query<{ reference: string }>(`
