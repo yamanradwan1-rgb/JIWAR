@@ -81,7 +81,7 @@ jobs:
               node --test --test-reporter=tap --test-concurrency=1 tests/integration/*.test.ts >/tmp/pg.tap || rc=$?
               grep -E "^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )" /tmp/pg.tap
               test "$rc" = 0
-              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/pg.tap)" -ge 83
+              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/pg.tap)" -ge 92
               for count in fail cancelled skipped todo; do
                 grep -Fxq "# $count 0" /tmp/pg.tap
               done

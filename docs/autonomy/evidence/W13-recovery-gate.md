@@ -4,7 +4,19 @@
 
 [Case definitions](../acceptance/scenarios-v1.json) · [Functional criteria](../acceptance/functional-v1.json) · [Manual journey](W12-journey.md) · [Transport](W13-delivery.md) · [015 reader](W13-staff-history.md) · [Staff UI](W13-staff-chronology.md)
 
-## Candidate and decision boundary
+## 016 · bounded local retry, 03:25 UTC
+
+The corrected manual history parent b844c91f passed [hosted CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49204167988/job/151368407054): 125 contracts, 83 PG groups, 15 operational cases. The legacy job did not run. The connectivity reproduction remains local.
+
+Second parent 58042035: [retry evidence](W13-notice-retry.md). Worker 2's unchanged two-source probe put a healthy peer 3,062 ms after the second failed attempt before the correction, 10 ms before it after ordering by eligibility (4,612→1,540 ms from enqueue in one pair without subscribers). Worker 2 checked nine supplied and four independent cases, plus 23 controls on the new 92-case floor.
+
+Clean combined tree before four documentation changes: `036c74840768ed0cb051b861fd1daffaf846f6a0`. Worker 1 matched all 542 blobs and modes before and after the supplemental checks. 199 locked packages offline; types, lint before and after builds, 34 guards, 125 contracts, 92 PG and 15 operational cases passed without skips. All 112+18 artifacts match the previous correction. 277 legacy cases listed only.
+
+Supplemental 8/8 on the same assembly: C 24 clock probes, 21 queue comparisons, 6 refusals, 7 orders, 14 effects. E 8 write locks, zero deltas after interruption, one order after explicit retry. L 5 versions, 29 responses and 13 exact recipient tuples. E/L each checked 20 markers. R four pending-order reloads. T 40 commands, eight rounds, 104 correlated screen opportunities; pooled p50 [66.31,67.77], p95 [118.10,119.65], p99 [146.81,148.50] ms. Same method and limitations below. Timing log SHA-256 `2756151b604628a13be30bd293ea6fa780b438d712f0b94bf823daad91565384`.
+
+**Disposition:** bounded retry supported locally, default off. Keep dedicated supervisor reminders, manual remediation policy and integrated retest open. No broader FR-20, capacity, deployment or promotion claim.
+
+## Candidate and decision boundary (before 016)
 
 First parent `0035f064767555371a51b907aa7edd67727b4d43` (tree `e576e9926c88ba0b78d84fb958f6126ff6cc7689`) passed [the hosted job](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49199314972/job/151352845741): 34 guard, 122 contract, 83 PostgreSQL and 14 operational cases. Second parent `2e6398c7ce446510e44b1d804f3874f5bc6b49ee`, tree `27ea68534404822c9f377f03b2b3b339fbcbf777`, contains only the five reviewed chronology files and two Worker 2 records. Prime added an independent browser/ledger test and raised the two applicable CI floors. Worker 2 reviewed this case and the rotation controls. Worker 1 independently checked the CI delta (68 shell controls), fault witnesses, recipients and timing arithmetic.
 

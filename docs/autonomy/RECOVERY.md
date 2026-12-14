@@ -7,7 +7,7 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 0f63378582a61a309128804abe7e3f3900c9a000 |
+| Prime | recovery/g2-w03-integration | b844c91f9907f93b23bda0547826eef3d9025cc9 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
 | Worker 1 history | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
@@ -53,9 +53,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W13-015 · recovery/g2-w03-integration | Recheck the hosted result. Verify staff UI, recovery, late signals and actual guest display intervals on the next pin. |
-| Worker 1 | G2-W13-CI14-R / G2-W14-CATALOG-PREP · private | Reviewed isolation and CI checks. Separate bounded, reversible menu study only. No product or migration registration. |
-| Worker 2 | G2-W13-HISTORY-UI · recovery/g2-w13-staff-chronology | Only after this merge is verified: the exact-task history panel and parser, test and own records. Prime reviews. |
+| Prime | G2-W13-018 · private | Check 016 CI, then opt-in follow-up jobs, typed API and permission tests. Worker 1 and Worker 2 review. |
+| Worker 1 | G2-W13-SUPERVISE · private | Explicit appointments, current grant, MFA and display deadlines in 017 only. Worker 2 and Prime review. |
+| Worker 2 | G2-W13-FOLLOW-UI · private | Opt-in staff surface, bilingual acknowledgment, late-read/withdrawal and manual recovery. Prime reviews. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
