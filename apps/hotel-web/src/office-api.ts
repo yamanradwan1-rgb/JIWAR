@@ -1,6 +1,6 @@
 import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
 import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
-import type { AssigneeQueryV1, QueueQueryV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
+import type { AssigneeQueryV1, QueueReadV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
 import type { GuestAttemptV1, GuestProofIssueV1 } from '../../../packages/contracts/src/guest-access.ts';
 import type { RoomCardRequestV1 } from '../../../packages/contracts/src/room-card.ts';
 import type { ReceptionCommandV1 } from '../../../packages/contracts/src/stays.ts';
@@ -111,7 +111,7 @@ export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch) {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
     work: {
       notices: wait && { wait, probe: (query: NoticeQueryV1, signal: AbortSignal) => post('notices', query, signal) },
-      queue: (query: QueueQueryV1, signal?: AbortSignal) => post('queue', query, signal),
+      queue: (query: QueueReadV1, signal?: AbortSignal) => post('queue', query, signal),
       assignees: (query: AssigneeQueryV1, signal?: AbortSignal) => post('assignees', query, signal),
       task: (command: StaffTaskV1) => post('tasks', command),
     },

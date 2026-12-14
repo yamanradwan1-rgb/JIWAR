@@ -5,8 +5,8 @@ import type { AssigneeQueryV1, QueueQueryV1, QueueItemV1, StaffTaskV1 } from '..
 import type { ServiceRequestStatusV1 as Status } from '../../../packages/contracts/src/service-request.ts';
 import type { createOfficeApi } from './office-api.ts';
 import {
-  acknowledge, availableActions, prepareChange, readCandidates, readQueue, requestReference,
-  type Action, type Decision, type Queue, type Roster, type Task,
+  acknowledge, availableActions, prepareChange, readCandidates, readHistory, readQueue, requestReference,
+  type Action, type Decision, type HistoryAnchor, type HistoryView, type Queue, type Roster, type Task,
 } from './queue-api.ts';
 import './service-queue.css';
 
@@ -20,6 +20,7 @@ type Notice = 'changed' | 'replayed' | 'stale' | 'conflict' | 'invalid_transitio
 type Screen =
   | { kind: 'checking' | 'sending' | 'denied' | 'invalid' | 'unavailable' | 'signed_out' | 'step_up' }
   | { kind: 'list'; page: Queue; query: QueueQueryV1; notice?: Notice }
+  | (HistoryView & { until: number })
   | Review | ({ kind: 'unknown' } & Held);
 const button = 'ji-button ji-button--secondary';
 const apply = 'ji-button ji-button--primary';
@@ -59,13 +60,13 @@ function labels(ar: boolean) {
 
 function short(id: string) { return id.slice(0, 6) + '…' + id.slice(-6); }
 
-function Summary({ item, ar }: { item: QueueItemV1; ar: boolean }) {
+function Summary({ item, ar, nameId }: { item: QueueItemV1; ar: boolean; nameId?: string }) {
   const { t, states, date } = labels(ar);
   const lang = ar ? 'ar-JO' : 'en-GB';
   const task = item.kind === 'task' ? item : null;
   return <>
     <div className="jq-line">
-      <h3>{task ? <>
+      <h3 id={nameId}>{task ? <>
         <bdi>{task.title[ar ? 'ar' : 'en']}</bdi> × {task.quantity.toLocaleString(lang)}
         {' · '}{t('Room', 'الغرفة')} <bdi dir="ltr">{task.room}</bdi>
       </> : t('Supervisor review required', 'مراجعة المشرف مطلوبة')}</h3>
@@ -135,8 +136,54 @@ function Confirm({ review, ar, send, cancel, more }: {
   </div>;
 }
 
-function List({ ar, screen, load, review }: {
+function History({ ar, view, reload, back }: {
+  ar: boolean; view: HistoryView; reload: () => void; back: () => void;
+}) {
+  const { t, states, date } = labels(ar);
+  const lang = ar ? 'ar-JO' : 'en-GB';
+  const clock = new Intl.DateTimeFormat(lang, { timeZone: 'UTC', hour12: false,
+    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const actions = {
+    submitted: t('Request submitted', 'إرسال الطلب'), assign: t('Assigned', 'إسناد الطلب'),
+    accept: t('Request accepted', 'قبول الطلب'), start: t('Work started', 'بدء التنفيذ'),
+    complete: t('Delivery confirmed', 'تأكيد التسليم'),
+  };
+  const departments = {
+    housekeeping: t('Housekeeping', 'التدبير الفندقي'), reception: t('Reception', 'الاستقبال'),
+    maintenance: t('Maintenance', 'الصيانة'), 'food-beverage': t('Food and beverage', 'الأغذية والمشروبات'),
+  };
+  return <>
+    <p className="jq-meta">{t('Request reference', 'مرجع الطلب')}: <bdi dir="ltr">{view.reference}</bdi></p>
+    <div className="jq-line">
+      <p className="jq-meta">{t('Last checked', 'آخر تحقّق')}: {date.format(view.asOf)} <bdi dir="ltr">UTC</bdi></p>
+      <div className="jq-actions">
+        <button type="button" className={button} onClick={reload}>
+          <RefreshCw size={16} aria-hidden/>{t('Refresh history', 'تحديث السجل')}</button>
+        <button type="button" className={button} onClick={back}>{t('Back to request', 'العودة إلى الطلب')}</button>
+      </div>
+    </div>
+    <p role="status">{t('Current status', 'الحالة الحالية')}: {states[view.status]} · {t('Version', 'النسخة')} {view.version.toLocaleString(lang)}</p>
+    {view.history.earlier && <p className="jq-feed">{t('Showing the latest 64 steps only. Earlier steps are not shown.',
+      'نعرض آخر ٦٤ إجراءً فقط. لا تظهر الإجراءات الأقدم هنا.')}</p>}
+    <ol data-staff-history className="jq-history" aria-label={t('Request steps', 'خطوات الطلب')}>
+      {view.history.steps.map(entry => <li key={entry.version} aria-current={entry.version === view.version ? 'step' : undefined}>
+        <div className="jq-line">
+          <h3>{actions[entry.action]}</h3>
+          <strong>{states[entry.status]}</strong>
+        </div>
+        <p>{entry.actor === 'staff' ? t('Staff', 'الموظف') : t('Guest', 'النزيل')} · {departments[entry.department]}</p>
+        <p className="jq-meta">
+          <span>{t('Version', 'النسخة')} {entry.version.toLocaleString(lang)}</span>
+          <span><time dateTime={new Date(entry.at).toISOString()}>{clock.format(entry.at)}</time> <bdi dir="ltr">UTC</bdi></span>
+        </p>
+      </li>)}
+    </ol>
+  </>;
+}
+
+function List({ ar, screen, load, review, history }: {
   ar: boolean; screen: Extract<Screen, { kind: 'list' }>;
+  history: (anchor: HistoryAnchor) => void;
   load: (query: QueueQueryV1) => void; review: (next: Review) => void;
 }) {
   const { page, query, notice } = screen;
@@ -179,12 +226,15 @@ function List({ ar, screen, load, review }: {
     {invalid && <p role="alert">{t('Enter the full request reference.', 'أدخل مرجع الطلب كاملًا.')}</p>}
     {page.items.length === 0
       ? <p role="status">{t('No matching requests for your current duties.', 'لا توجد طلبات مطابقة ضمن مهامك الحالية.')}</p>
-      : <ul>{page.items.map(item => <li key={item.reference} data-queue-item>
-        <Summary item={item} ar={ar}/>
+      : <ul>{page.items.map((item, index) => <li key={item.reference} data-queue-item>
+        <Summary item={item} ar={ar} nameId={`jq-entry-${index}`}/>
         {item.kind === 'task' && <div className="jq-actions">
           {availableActions(item, page.operations).map(action => <button key={action} className={apply}
             type="button" onClick={() => review({ kind: 'review', action, row: item, allowed: page.operations })}>
             {actions[action]}</button>)}
+          <button type="button" className={button} aria-describedby={`jq-entry-${index}`} onClick={() => history({
+            reference: item.reference, createdAt: item.createdAt, version: item.version, status: item.status, asOf: page.asOf,
+          })}>{t('View history', 'عرض السجل')}</button>
         </div>}
       </li>)}</ul>}
     {last && page.more && <button type="button" className={button} onClick={() => load({
@@ -193,21 +243,34 @@ function List({ ar, screen, load, review }: {
   </>;
 }
 
+function readFailure(kind: string) {
+  if (kind === 'signed_out' || kind === 'step_up') return 'signed_out';
+  return kind === 'denied' ? 'denied' : 'unavailable';
+}
+
 export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
   const { t } = labels(ar);
   const [view, show] = useState<Screen>({ kind: 'checking' });
   const active = useRef(false);
   const pending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const scope = view.kind === 'list' ? view.query : view.kind === 'review' ? view.row : null;
+  const scope = view.kind === 'list' ? view.query : view.kind === 'review' ? view.row
+    : view.kind === 'history' ? view.reference : null;
   const { masked, paused } = useServiceRefresh(work.notices, scope, heading, async (signal, reset) => {
+    if (view.kind === 'history') {
+      if (reset) {
+        const page = readQueue(await work.queue({}, signal), {});
+        if (page.kind === 'queue') return () => show({ kind: 'list', page, query: {}, notice: 'check' });
+        return readFailure(page.kind);
+      }
+      const next = await timeline(view, signal);
+      if (next.kind !== 'history') return readFailure(next.kind);
+      return () => show(next);
+    }
     if (view.kind !== 'list' && view.kind !== 'review') return 'unavailable';
     const query = reset ? {} : view.kind === 'list' ? view.query : { reference: view.row.reference };
     const page = readQueue(await work.queue(query, signal), query);
-    if (page.kind !== 'queue') {
-      if (page.kind === 'signed_out' || page.kind === 'step_up') return 'signed_out';
-      return page.kind === 'denied' ? 'denied' : 'unavailable';
-    }
+    if (page.kind !== 'queue') return readFailure(page.kind);
     if (reset) return () => show({ kind: 'list', page, query, notice: 'check' });
     if (view.kind === 'list') {
       if (page.asOf < view.page.asOf || page.items.some(item => {
@@ -235,6 +298,17 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     if (why === 'signed_out') recheck();
     else show({ kind: why });
   });
+  // A host without live updates still gives a manual read only one short
+  // disclosure window. Never refresh a closed history in the background.
+  useLayoutEffect(() => {
+    if (work.notices || view.kind !== 'history') return;
+    const discard = () => show({ kind: 'unavailable' });
+    const left = view.until - performance.now();
+    if (left <= 0 || !navigator.onLine) { discard(); return; }
+    const timer = window.setTimeout(discard, left);
+    window.addEventListener('offline', discard);
+    return () => { clearTimeout(timer); window.removeEventListener('offline', discard); };
+  }, [work.notices, view]);
   const locked = view.kind === 'sending' || view.kind === 'unknown';
   useLayoutEffect(() => {
     active.current = true;
@@ -269,6 +343,13 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     if (minimumVersion && (!page.items[0] || page.items[0].version < minimumVersion)) return { kind: 'unavailable' };
     return { kind: 'list', page, query, notice };
   }
+  async function timeline(anchor: HistoryAnchor, signal?: AbortSignal) {
+    const until = performance.now() + 30_000;
+    const data = await work.queue({ reference: anchor.reference, includeHistory: true }, signal);
+    const result = readHistory(data, anchor);
+    return result.kind === 'history' ? { ...result, until } : result;
+  }
+  const openHistory = (anchor: HistoryAnchor) => void perform(() => timeline(anchor));
   const load = (query: QueueQueryV1) => void perform(() => queue(query));
   function review(next: Review, afterId?: string) {
     if (next.action !== 'assign') { show(next); return; }
@@ -303,7 +384,7 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
   if (masked) return <p role="status">{t('Checking assignments…', 'نتحقّق من المهام…')}</p>;
   return <div className="jq" role="region" aria-labelledby="jq-title" aria-busy={view.kind === 'checking' || view.kind === 'sending'}>
     <h2 tabIndex={-1} ref={heading} id="jq-title"><ClipboardList size={22} aria-hidden/>
-      {t('Service queue', 'طلبات الخدمات')}</h2>
+      {view.kind === 'history' ? t('Request history', 'سجل الطلب') : t('Service queue', 'طلبات الخدمات')}</h2>
     {paused && <>
       <p role="status">{t('Live updates paused. Refresh to check the latest status.',
         'التحديث المباشر متوقّف مؤقتًا. حدّث الحالة يدويًا.')}</p>
@@ -312,7 +393,9 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     </>}
     {view.kind === 'checking' && <p role="status">{t('Checking assignments…', 'نتحقّق من المهام…')}</p>}
     {view.kind === 'sending' && <p role="status">{t('Recording your action…', 'نسجّل الإجراء…')}</p>}
-    {view.kind === 'list' && <List ar={ar} screen={view} load={load} review={review}/>}
+    {view.kind === 'list' && <List ar={ar} screen={view} load={load} review={review} history={openHistory}/>}
+    {view.kind === 'history' && <History ar={ar} view={view} reload={() => openHistory(view)}
+      back={() => load({ reference: view.reference })}/>}
     {view.kind === 'review' && <Confirm ar={ar} review={view} more={after => review(view, after)}
       cancel={() => load({ reference: view.row.reference })} send={decision => {
         const command = prepareChange(view.row, view.allowed, view.action, decision);
