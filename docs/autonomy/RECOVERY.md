@@ -1,13 +1,13 @@
 # JIWAR · recovery index
 
-**Generation 2 · W11 catalog / W10 portal / W12 submission · 2026-12-14 00:19 UTC**
+**Generation 2 · W10 portal integrated / W12 submission · 2026-12-14 00:25 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 3322349d26204cc72ee2cf00a24d70ce5e5b8255 |
+| Prime | recovery/g2-w03-integration | c729483d9c1996cb9d915fcf22c508327515d55f |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w09-arrival-source | f5345287275572b3c9412fe3ff93833b3d9d556f |
 | Worker 1 access | recovery/g2-w09-guest-access | d6f7740162f67b287a1b1b5444b3fb56010fafeb |
@@ -24,7 +24,7 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 | Prime CI | recovery/g2-ci | e31828bcb66ab2e851a1597cb173b302b233b569 |
 | Prime database | recovery/g2-w05-database | 454480f4edd393650a4b0359d80d39555872f642 |
 
-Last integrated candidate and code rollback before 010: 3322349d26204cc72ee2cf00a24d70ce5e5b8255. Before the desk and arrival follow-ups: 28ada1ace3bbeba333294ae26501a4a2a87e9f7d. Before 009: 3cfa4e30d1f0d59063324b7605e5e099ec7b7613. Before 008: cf980d69e7687687960e24a1b20530368ab1542b. Before QR: d39672fed4b629103dc9e9877c269315202850d2. Before 007: cdd67bd2ed7241f6cfb354422eb2ce99dd7d3ce1. Restore the matching database separately. Before staff roster: 6d9506be96ddc23f4615d1875c1532af206c6029. Before office host: 8ea0edda693cca0c9acc087396479a2a1cdc0d9f. Before office HTTPS: 9cd0937873af065748ffadd155fe3db4da256405. Before 005: 4a5632c53b285ab41e702cafbcaa86a3086e4b59. Before 004 and the browser boundary: 8845b9f3f281ae0e3d0d3288fef3b9e0aaba49da. Before 003: 55a0aca4b168c7b2fcee457cfd500c08bdabf16a. Before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
+Last integrated candidate and code rollback before the guest portal: c729483d9c1996cb9d915fcf22c508327515d55f (no schema change). Before 010: 3322349d26204cc72ee2cf00a24d70ce5e5b8255. Before the desk and arrival follow-ups: 28ada1ace3bbeba333294ae26501a4a2a87e9f7d. Before 009: 3cfa4e30d1f0d59063324b7605e5e099ec7b7613. Before 008: cf980d69e7687687960e24a1b20530368ab1542b. Before QR: d39672fed4b629103dc9e9877c269315202850d2. Before 007: cdd67bd2ed7241f6cfb354422eb2ce99dd7d3ce1. Restore the matching database separately. Before staff roster: 6d9506be96ddc23f4615d1875c1532af206c6029. Before office host: 8ea0edda693cca0c9acc087396479a2a1cdc0d9f. Before office HTTPS: 9cd0937873af065748ffadd155fe3db4da256405. Before 005: 4a5632c53b285ab41e702cafbcaa86a3086e4b59. Before 004 and the browser boundary: 8845b9f3f281ae0e3d0d3288fef3b9e0aaba49da. Before 003: 55a0aca4b168c7b2fcee457cfd500c08bdabf16a. Before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
 
 ## Original read-only handoff
 
@@ -42,9 +42,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W10-HOST → G2-W12-011 · recovery/g2-w03-integration | Integrate the reviewed guest entry with the dual local host, then authorize the verified submission candidate. Worker 1 reviews 011; Worker 2 reviews the host. |
-| Worker 1 | G2-W12-STAFF-PREP · isolated candidate | Replace the isolated destination fixture with the actual 011 schema, hold 012 for reviewed base. Independent submission review first. |
-| Worker 2 | G2-W11-SERVICES-UI-PREP · isolated candidate | Await integration of the published guest entry. Prepare protected service review, confirmation, recovery and activity display. |
+| Prime | G2-W12-011 → G2-W12-HTTP · recovery/g2-w03-integration | Stage reviewed 011 and verify integrated submission. Review Worker 1’s 012, connect the separate HTTP routes and exercise all browser contexts. |
+| Worker 1 | G2-W12-HTTP-R → G2-W12-STAFF · isolated 012 | Finish independent transport review. On the verified 011 pin, publishable activity source and upgrade evidence come first, then W13 preparation. |
+| Worker 2 | G2-W11-SERVICES-UI-PREP → G2-W12-GUEST-ACTIVITY → G2-W12-STAFF-QUEUE · isolated surfaces | Preserve explicit guest review and manual retry. Verify scoped history, separate dispatch and delivery controls. Prime reviews all three changes. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -70,3 +70,5 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 - [009 guest read](evidence/W10-home.md): local and independent server review passed; mobile portal, operational service catalog and staff handoff still open. The [hosted gate](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49182380790) succeeded on 28ada1ac; browser journeys are checked locally.
 - [Manual and synthetic arrival reads](evidence/W09-arrival-source.md), [room sign](evidence/W09-room-card.md) and [desk handover](evidence/W09-desk-handover.md) integrated on 009; [review record](memory/prime/review.md). The sign is only a locator. Issuance needs a trusted independent decision that is not provided by a staff browser; the local verifier is test-only. No actual PMS or hosted handover. The mobile guest portal, service catalog and first confirmed guest submission remain private trials pending integration and independent review. Staff fulfillment is not yet joined.
 - [010 service catalog](evidence/W11-catalog.md): late expiry response returned and corrected; independent recheck passed. No charge or service request in this checkpoint. Worker 2 guest branch is published but requires the separate dual-entry host. 011/012 remain isolated trials; no outstanding push for the listed pins. No new owner decision for this isolated work.
+
+- [Guest and office host integrated](evidence/W10-host.md), 6/6 local browser/host groups, 56/56 PostgreSQL and 90/90 contracts. [010 CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49184374063) passed on c729483d. No failed push for these pins. 011, 012 and the browser order flow remain separate pending checkpoints. No production approval or live verifier.

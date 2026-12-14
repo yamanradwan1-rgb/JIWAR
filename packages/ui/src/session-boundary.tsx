@@ -15,6 +15,7 @@ export type SessionBoundaryProps = Binding & {
   onThemeChange: (theme: 'light' | 'dark') => void;
   onClear?: () => void;
   signedOut?: ReactNode;
+  guestWelcome?: Readonly<{ title: string; detail: string }>;
   stepUp?: ReactNode;
   children: ReactNode;
 };
@@ -73,7 +74,7 @@ export function SessionBoundary(props: SessionBoundaryProps) {
     checking: t('Checking your session', 'نتحقّق من جلستك'),
     ending: t('Signing out', 'جارٍ تسجيل الخروج'),
     end_unconfirmed: t('Sign-out not confirmed', 'تعذّر تأكيد تسجيل الخروج'),
-    signed_out: t('You’re signed out', 'تم تسجيل الخروج'),
+    signed_out: !staff && props.guestWelcome ? props.guestWelcome.title : t('You’re signed out', 'تم تسجيل الخروج'),
     unavailable: t('We couldn’t check your session', 'تعذّر التحقّق من جلستك'),
     step_up: t('Additional verification needed', 'نحتاج إلى تحقّق إضافي'),
     active: staff ? t('Staff workspace', 'مساحة الموظفين') : t('Your stay', 'إقامتك'),
@@ -83,7 +84,7 @@ export function SessionBoundary(props: SessionBoundaryProps) {
     ending: t('Your details are hidden. Waiting for confirmation.', 'أخفينا بياناتك وننتظر تأكيد الخروج.'),
     end_unconfirmed: t('Your details are hidden on this screen. Retry before leaving this device.',
       'أخفينا بياناتك على هذه الشاشة. حاول تسجيل الخروج مجدّدًا قبل أن تترك الجهاز.'),
-    signed_out: t('You can close this tab.', 'يمكنك إغلاق هذه الصفحة الآن.'),
+    signed_out: !staff && props.guestWelcome ? props.guestWelcome.detail : t('You can close this tab.', 'يمكنك إغلاق هذه الصفحة الآن.'),
     unavailable: t('Your details are hidden. Check your connection and try again.',
       'بياناتك مخفية. تحقّق من اتصالك وحاول مجدّدًا.'),
     step_up: t('Complete verification with your hotel, then check again.',
