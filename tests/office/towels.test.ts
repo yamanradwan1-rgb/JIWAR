@@ -345,11 +345,25 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await button(guest, guestAr ? 'EN' : 'العربية').click();
           await expect(history).toHaveText(guestAr ? states : statesAr);
           await expect(guest.locator('html')).toHaveAttribute('dir', guestAr ? 'ltr' : 'rtl');
+          // Direction and translated text commit before the replacement SVG loads.
+          // Verify the actual themed mark before navigating away from this document.
+          const verifyMark = async (ar: boolean) => {
+            const image = guest.locator('.jsb > header > img');
+            const asset = '/brand/compact-' + (ar ? 'ar' : 'en') + '-' + (staffAr ? 'reversed' : 'primary') + '.svg';
+            await expect(image).toHaveAttribute('src', asset);
+            assert.ok(await image.evaluate(async node => {
+              if (!(node instanceof HTMLImageElement)) return false;
+              await node.decode();
+              return node.complete && node.naturalWidth > 0 && node.naturalHeight > 0;
+            }));
+          };
+          await verifyMark(!guestAr);
           await guest.reload();
           await button(guest, g('Recent requests', 'الطلبات الأخيرة')).click();
           await expect(guest.locator('[data-activity-item]')).toHaveCount(1);
           await button(guest, g('View progress', 'متابعة الطلب')).click();
           await expect(history).toHaveText(timeline);
+          await verifyMark(guestAr);
           assert.ok(await guest.evaluate(() => !document.cookie && !localStorage.length && !sessionStorage.length
             && !location.search && !location.hash && document.documentElement.scrollWidth <= innerWidth));
           const counts = await admin.query(`
