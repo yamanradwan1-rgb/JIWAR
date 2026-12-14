@@ -176,12 +176,16 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await choose.click();
           await guest.getByRole('combobox', { name: g('Quantity', 'الكمية') }).selectOption('2');
           const note = 'منشفتان، من فضلك / please knock';
-          await guest.getByRole('textbox', { name: g('Note for the team', 'ملاحظة للفريق') }).fill('Please leave by the door.');
+          const firstNote = 'اتركهما عند الباب / Please leave by the door.';
+          await guest.getByRole('textbox', { name: g('Note for the team', 'ملاحظة للفريق') }).fill(firstNote);
           await button(guest, g('Review request', 'مراجعة الطلب')).click();
+          await expect(guest.getByText(firstNote, { exact: true })).toBeVisible();
+          assert.equal(sends.length, 0);
           await button(guest, g('Edit request', 'تعديل الطلب')).click();
           await guest.getByRole('textbox', { name: g('Note for the team', 'ملاحظة للفريق') }).fill(note);
           await button(guest, g('Review request', 'مراجعة الطلب')).click();
           await expect(button(guest, g('Confirm request', 'تأكيد الطلب'))).toBeVisible();
+          await expect(guest.getByText(firstNote, { exact: true })).toHaveCount(0);
           await expect(guest.getByText(note, { exact: true })).toBeVisible();
           const amount = await guest.evaluate(ar => (2).toLocaleString(ar ? 'ar-JO' : 'en-GB'), guestAr);
           await expect(guest.getByText(g('Quantity', 'الكمية') + ': ' + amount, { exact: true })).toBeVisible();

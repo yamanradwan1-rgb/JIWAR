@@ -7,9 +7,10 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 0035f064767555371a51b907aa7edd67727b4d43 |
+| Prime | recovery/g2-w03-integration | 0f63378582a61a309128804abe7e3f3900c9a000 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
-| Worker 1 | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
+| Worker 1 | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
+| Worker 1 history | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
 | Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
 | Worker 1 records | recovery/g2-w13-records | e76cac6a8bc6db7d97f4823aa0c6cf40ffef9364 |
 | Worker 1 notices | recovery/g2-w13-notices | a011604fcc12427ca8e2b4233b951c947d364324 |
@@ -113,3 +114,7 @@ Cloud execution became unavailable around 02:01. No underlying cause was verifie
 Prime integrated the seven reviewed Worker 2 paths from 2e6398c7ce446510e44b1d804f3874f5bc6b49ee atop 0035f064767555371a51b907aa7edd67727b4d43. The [joint pre-record pin](evidence/W13-delivery.md) was b0b7b60ad03be833b48e91809fe3792ca5eef94f. Compare non-document paths, both parents and actual public head before resuming. Do not replay the branch on a verified merge. The previous pair with 015 is the rollback reference, not a destructive checkout instruction.
 
 Next: Prime reviews the complete towel evidence and the hosted status. Worker 1 owns an isolated notice retry-policy experiment, Worker 2 independently reviews it. Neither has authority to promote a branch or deploy. Hold new operational dining until the named recovery gate is recorded. No shared hosted Preview yet.
+
+## 2026-12-14 03:14 UTC · Manual history and 18-case reconciliation
+
+Prime verified the published chronology pair on 0f633785, then retained the non-green hosted result. [Evidence and recovery matrix](evidence/W13-recovery-gate.md) records the narrower connectivity correction, both independent reviews and the matching local run. Worker 1's separate retry checkpoint 5804203516cd5517bbc4f6ca82eebbe15f5a4889 is a sibling, not yet part of this UI tree. Do not infer operator retry rights from the laboratory. Next: verify the corrected hosted result, then combine the reviewed retry change; supervisor work remains isolated.

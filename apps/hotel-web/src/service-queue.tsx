@@ -20,7 +20,7 @@ type Notice = 'changed' | 'replayed' | 'stale' | 'conflict' | 'invalid_transitio
 type Screen =
   | { kind: 'checking' | 'sending' | 'denied' | 'invalid' | 'unavailable' | 'signed_out' | 'step_up' }
   | { kind: 'list'; page: Queue; query: QueueQueryV1; notice?: Notice }
-  | (HistoryView & { until: number })
+  | (HistoryView & { until: number; epoch: number })
   | Review | ({ kind: 'unknown' } & Held);
 const button = 'ji-button ji-button--secondary';
 const apply = 'ji-button ji-button--primary';
@@ -298,16 +298,26 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     if (why === 'signed_out') recheck();
     else show({ kind: why });
   });
-  // A host without live updates still gives a manual read only one short
-  // disclosure window. Never refresh a closed history in the background.
+  // The network hint may be false on a working hotel LAN. Only a fresh,
+  // authorized read can open history. An offline event closes it and also
+  // invalidates responses that were in flight, even after reconnection.
+  const lossEpoch = useRef(0);
+  useLayoutEffect(() => {
+    if (work.notices) return;
+    const lost = () => {
+      lossEpoch.current++;
+      show(screen => screen.kind === 'history' ? { kind: 'unavailable' } : screen);
+    };
+    window.addEventListener('offline', lost);
+    return () => window.removeEventListener('offline', lost);
+  }, [work.notices]);
   useLayoutEffect(() => {
     if (work.notices || view.kind !== 'history') return;
     const discard = () => show({ kind: 'unavailable' });
     const left = view.until - performance.now();
-    if (left <= 0 || !navigator.onLine) { discard(); return; }
+    if (left <= 0 || view.epoch !== lossEpoch.current) { discard(); return; }
     const timer = window.setTimeout(discard, left);
-    window.addEventListener('offline', discard);
-    return () => { clearTimeout(timer); window.removeEventListener('offline', discard); };
+    return () => clearTimeout(timer);
   }, [work.notices, view]);
   const locked = view.kind === 'sending' || view.kind === 'unknown';
   useLayoutEffect(() => {
@@ -344,10 +354,13 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     return { kind: 'list', page, query, notice };
   }
   async function timeline(anchor: HistoryAnchor, signal?: AbortSignal) {
+    const epoch = lossEpoch.current;
     const until = performance.now() + 30_000;
     const data = await work.queue({ reference: anchor.reference, includeHistory: true }, signal);
     const result = readHistory(data, anchor);
-    return result.kind === 'history' ? { ...result, until } : result;
+    if (result.kind !== 'history') return result;
+    if (!work.notices && epoch !== lossEpoch.current) return { kind: 'unavailable' } as const;
+    return { ...result, until, epoch };
   }
   const openHistory = (anchor: HistoryAnchor) => void perform(() => timeline(anchor));
   const load = (query: QueueQueryV1) => void perform(() => queue(query));

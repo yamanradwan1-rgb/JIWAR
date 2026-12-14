@@ -187,6 +187,46 @@ test('staff and guest timelines agree with committed versions without exposing a
               assert.ok(![note, dispatcher.id, carrier.id].some(value => body.includes(value)));
             }
           }
+          // A successful protected history read must not reopen the old view
+          // if connectivity changed while that exact response was pending.
+          const queuePath = origin + '/api/v1/staff/queue';
+          let held = 0;
+          await office.route(queuePath, async route => {
+            const intent = route.request().postDataJSON();
+            assert.ok(intent.reference === ref && intent.includeHistory === true);
+            const response = await route.fetch();
+            assert.equal(response.status(), 200);
+            const body = await response.json();
+            assert.ok(body.kind === 'queue' && body.items[0]?.history?.version === 5);
+            held++;
+            await office.evaluate(() => {
+              window.dispatchEvent(new Event('offline'));
+              window.dispatchEvent(new Event('online'));
+            });
+            await route.fulfill({ response });
+          }, { times: 1 });
+          await button(office, 'Refresh history').click();
+          await expect(office.getByRole('alert')).toContainText('Could not verify this request.');
+          await expect(staffSteps).toHaveCount(0);
+          assert.equal(held, 1);
+
+          // Reconnection alone does not restore data. A new deliberate read
+          // can reopen it, and a later loss also seals an already open view.
+          await button(office, 'Refresh queue').click();
+          await office.getByRole('textbox', { name: 'Request reference' }).fill(ref);
+          await button(office, 'Find request').click();
+          await expect(office.locator('[data-queue-item]')).toContainText(ref);
+          const [fresh] = await Promise.all([
+            office.waitForResponse(queuePath), button(office, 'View history').click(),
+          ]);
+          assert.equal(fresh.status(), 200);
+          const reply = await fresh.json();
+          assert.ok(reply.kind === 'queue' && reply.items.length === 1 &&
+            reply.items[0].reference === ref && reply.items[0].history?.version === 5);
+          await expect(staffSteps.locator('h3')).toHaveText(order.map(action => actions[action]));
+          await office.evaluate(() => { window.dispatchEvent(new Event('offline')); });
+          await expect(office.getByRole('alert')).toContainText('Could not verify this request.');
+          await expect(staffSteps).toHaveCount(0);
           assert.equal(submissions, 1);
           assert.deepEqual(errors, []);
         } finally { await browser.close(); }
