@@ -220,3 +220,19 @@ G2-W04-ARCH-R2 · First review returned 13 mismatches in 25 and unselected TSX p
 - Worker 1 owns 008 and its access tests; Worker 2 owns the reception panel and office browser test. Prime retains transport, card and integration ownership. A location must not grant access. Keep a proof out of URLs and durable client state. Do not release product or Preview from a rehearsal.
 
 - 23:41 UTC · 6d8e6f7a code tree passed the clean 43/43 PostgreSQL, 58/58 contracts, 34/34 boundaries and 1/1 office gates after the narrow lab change. Publish, verify canonical SHA, then release two disjoint 007-based assignments.
+
+### 2026-12-13 23:58 UTC · G2-W10-HOME / G2-W11-CATALOG
+
+Received [008](../../evidence/W09-handover.md) on 3cfa4e30 with both role tips.
+[009](../../evidence/W10-home.md) uses one live-stay read, checks the published
+rather than authored profile and evaluates the hotel clock at the final
+authorized instant. Private RED missing module and HTTP 404, focused 5/5,
+independent read, peer and migration checks; full local run 54 DB / 69
+contracts / 34 boundaries / 2 office browser checks. Before editing
+guest/client or staff modules compare role pins and leases in the index.
+I own HTTPS, guest host and services; Worker 2 owns both UI branches and
+Worker 1 owns arrival input only then a private service activity contract.
+S10: server-defined routing, exact minor units and review revision, no live
+provider. Independent 010 trial started on the 009 code tree: missing module
+control, then five clock and service checks, no application integration yet.
+Rollback for 009: previous code and matching database on 3cfa4e30.

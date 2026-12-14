@@ -21,7 +21,7 @@ function integer(n: unknown, min: number, max: number): n is number {
   return typeof n==='number' && Number.isSafeInteger(n) && n>=min && n<=max;
 }
 
-function profile(raw: unknown): Profile | null {
+export function readProfile(raw: unknown): Profile | null {
   if (!shape(raw,['title','help','policy','defaultLocale','currency','color','extension','opens','closes'])) return null;
   const { defaultLocale,currency,color,extension,opens,closes }=raw;
   const title=local(raw.title,80), help=local(raw.help,100), policy=local(raw.policy,600);
@@ -41,7 +41,7 @@ export function readChange(raw: unknown): ProfileChange | null {
   const {kind,expectedRevision}=raw;
   if (!integer(expectedRevision,0,Number.MAX_SAFE_INTEGER-1)) return null;
   if (kind==='publish' && Object.hasOwn(raw,'profile')) {
-    const value=profile(raw.profile);
+    const value=readProfile(raw.profile);
     if (value) return {kind,expectedRevision,profile:value};
   }
   if (kind==='restore' && Object.hasOwn(raw,'fromRevision') &&

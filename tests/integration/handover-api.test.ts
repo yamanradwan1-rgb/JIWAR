@@ -1,3 +1,5 @@
+import { nextPropertyRefresh, projectProperty } from '../../modules/properties/index.ts';
+import type { GuestHomeV1 } from '../../packages/contracts/src/guest-home.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer, request } from 'node:https';
@@ -189,6 +191,63 @@ test('unconfirmed responses reconcile by reference; companions revoke separately
       assert.equal((await post(guest,session,b.cookie)).data.kind,'signed_out');
       assert.equal(await second.state(),'invalidated');
       assert.equal((await next.admin.query('SELECT count(*)::int AS n FROM jiwar.guest_handovers')).rows[0].n,4);
+    });
+  });
+});
+
+test('guest home discloses only the active room and effective bilingual profile, never a pending revision',async()=>{
+  await withDatabase(async({admin,issuer,runtime,projector})=>{
+    const {desk}=await seed(admin,issuer);
+    const profile={
+      title:{ar:'منتجع البحر',en:'Sea hotel'},help:{ar:'تواصل مع الاستقبال',en:'Call the front desk'},
+      policy:{ar:'استفسر عن وقت المغادرة',en:'Ask about checkout'},
+      defaultLocale:'ar',currency:'JOD',color:'#114C4D',extension:'01',opens:0,closes:1440
+    };
+    const project=async()=>{
+      const job=await nextPropertyRefresh(projector,property);
+      assert.ok(job);
+      assert.equal(await projectProperty(projector,property,job),'applied');
+    };
+    const home='guest/home',read={kind:'read'};
+    await testServer(runtime,issuer,context=>context.actorId===desk.id,async post=>{
+      const {occupied,stayId,expectedRevision}=await arrive(post,desk.cookie,'R-7');
+      const attempt={stayId,attemptId:randomUUID()};
+      assert.equal((await post(home,read,desk.cookie)).data.kind,'signed_out');
+      const issued=await post(issuerRoute,{...attempt,expectedRevision},desk.cookie);
+      assert.equal(issued.data.kind,'issued');
+      const auth=await post(activate,{locator:occupied.locator,proof:issued.data.proof});
+      assert.ok(auth.cookie&&auth.data.kind==='active');
+      const {cookie}=auth;
+      const send=async(body:unknown)=>(await post(home,body,cookie)).data as unknown as GuestHomeV1;
+      const query={kind:'read',locator:occupied.locator};
+      assert.deepEqual(await send(query),{version:1,kind:'not_configured'});
+      assert.deepEqual(await send({...query,stayId}),{version:1,kind:'invalid'});
+      assert.equal((await post('staff/property',{kind:'publish',expectedRevision:0,profile},desk.cookie)).data.kind,'published');
+      assert.deepEqual(await send(query),{version:1,kind:'not_configured'});
+      await project();
+      const page=await send(query);
+      assert.ok(page.kind==='home'&&Number.isSafeInteger(page.serverNow)&&page.serverNow<page.expiresAt);
+      assert.deepEqual(page,{version:1,kind:'home',room:'R-7',timeZone:'UTC',profile,
+        revision:1,officeOpen:true,serverNow:page.serverNow,expiresAt:auth.data.expiresAt});
+      const other={...profile,extension:'09'};
+      assert.equal((await post('staff/property',{kind:'publish',expectedRevision:1,profile:other},desk.cookie)).data.kind,'published');
+      const before=await send(read);
+      assert.ok(before.kind==='home'&&before.profile.extension==='01'&&before.revision===1);
+      await project();
+      const after=await send(read);
+      assert.ok(after.kind==='home'&&after.profile.extension==='09'&&after.revision===2);
+      assert.deepEqual(await send({...query,locator:randomUUID()}),{version:1,kind:'different_room'});
+      await admin.query("UPDATE jiwar.properties SET timezone='Unconfigured/Example'");
+      assert.deepEqual(await send(query),{version:1,kind:'unavailable'});
+      await admin.query("UPDATE jiwar.properties SET timezone='Asia/Amman'");
+      assert.equal((await post('staff/reception',{kind:'rotate',roomId:occupied.roomId,
+        operationId:randomUUID(),expectedRevision:occupied.revision},desk.cookie)).data.kind,'changed');
+      assert.deepEqual(await send(query),{version:1,kind:'different_room'});
+      const same=await send(read);
+      assert.ok(same.kind==='home'&&same.timeZone==='Asia/Amman');
+      assert.equal((await post(withdraw,attempt,desk.cookie)).data.kind,'withdrawn');
+      assert.deepEqual(await send(query),{version:1,kind:'signed_out'});
+      assert.deepEqual(await send(read),{version:1,kind:'signed_out'});
     });
   });
 });
