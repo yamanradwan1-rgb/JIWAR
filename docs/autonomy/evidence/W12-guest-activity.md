@@ -21,3 +21,12 @@ In a separate synthetic Chromium 158 session over loopback HTTPS and PostgreSQL 
 3. Interrupt the next progress read. The old reference and history disappear. Reopen and inspect. Replay the original command manually; the original receipt returns without rolling the history back. Reload and recheck from the server. Revocation removes the protected view.
 
 The later five-context browser test is recorded separately with the staff controls. Neither exercise certifies real accounts, phones or a complete Arabic-throughout scenario. The original demo never sends these requests.
+
+## G2-W12-017-UI · 14 December 2026 UTC · Guest change in one tab
+
+[TWL-017](../acceptance/scenarios-v1.json) supplements the four [journey pairs](W12-journey.md). A full page reload is not evidence of preference isolation. The test now creates the room through reception, including its visit record, so it can close one stay and start a distinct stay behind the **same** room card.
+
+- **Reproduced:** on the `4dbb36a0` guest bundle, two 320px Chromium contexts changed opposite device defaults (English/light and Arabic/dark). Both the next entry screen and the next activated stay retained the *previous occupant’s* override. One transition followed an unconfirmed sign-out, explicit retry and “Open another stay”; the other followed closing the stay and rechecking the stale session.
+- **Corrected:** the first signed-out entry after an active view starts from the browser language and current system color scheme, before paint. A normal refresh keeps the guest’s choice. No account identifier or setting is persisted; sign-out uncertainty still hides both stay data and the access form.
+- **Check:** clean offline install on `91c8cde9` with this change, PostgreSQL 17.12 and Chromium 158, local TLS and synthetic actors only. Run `npm run build:office`, then `node --test --test-concurrency=1 tests/office/guest.test.ts tests/office/towels.test.ts`. The switch test exercises five activations and requires the defaults at both entry and the new stay. The original bilingual handover, restart and withdrawal assertions remain.
+- **Limit:** permission and expiry checks still belong to the server. A silent cross-tab replacement of an active session with no observed signed-out boundary cannot be distinguished by the current anonymous session projection. No independent proof of that case, real devices or general W13 acceptance.

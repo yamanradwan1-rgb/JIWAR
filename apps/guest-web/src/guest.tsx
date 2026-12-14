@@ -15,13 +15,29 @@ function currentRoute() {
   return landing(location.href.slice(location.origin.length));
 }
 
+const deviceLanguage = () => navigator.language.startsWith('ar') ? 'ar' : 'en';
+const deviceTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
 export function GuestApp({ api }: { api: GuestApi }) {
-  const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const [locale, setLocale] = useState<'en' | 'ar'>(deviceLanguage);
+  const [theme, setTheme] = useState<'light' | 'dark'>(deviceTheme);
   const [route, setRoute] = useState(currentRoute);
   const [visit, setVisit] = useState(0);
   const [attempted, setAttempted] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // Only a committed, signed-out entry after an active session starts fresh.
+  // Refreshes and hidden pages also unmount Home, but are not account changes.
+  const hadStay = useRef(false);
+  const onStay = useCallback(() => {
+    hadStay.current = true;
+    setAttempted(false);
+  }, []);
+  const onEntry = useCallback(() => {
+    if (!hadStay.current) return;
+    hadStay.current = false;
+    setLocale(deviceLanguage());
+    setTheme(deviceTheme());
+  }, []);
   const transport = useCallback<GuestApi['transport']>(action => {
     if (action === 'sign_out') setLeaving(true);
     return api.transport(action);
@@ -61,13 +77,14 @@ export function GuestApp({ api }: { api: GuestApi }) {
       ? <button className="ji-button ji-button--secondary ji-button--lg" type="button" onClick={nextStay}>
         {t('Open another stay', 'فتح إقامة أخرى')}</button>
       : <Access key={key} api={api} route={route} t={t} recheck={recheck}
-        attempted={attempted} setAttempted={setAttempted}/>}>
-    <Home key={key} api={api} route={route} t={t} recheck={recheck} locale={locale} setAttempted={setAttempted}/>
+        attempted={attempted} setAttempted={setAttempted} onEntry={onEntry}/>}>
+    <Home key={key} api={api} route={route} t={t} recheck={recheck} locale={locale} onStay={onStay}/>
   </SessionBoundary>;
 }
 
-function Access({ api, route, t, attempted, setAttempted, recheck }:
-  Visit & { attempted: boolean; setAttempted: (value: boolean) => void }) {
+function Access({ api, route, t, attempted, setAttempted, recheck, onEntry }:
+  Visit & { attempted: boolean; setAttempted: (value: boolean) => void; onEntry: () => void }) {
+  useLayoutEffect(onEntry, [onEntry]);
   const [step, setStep] = useState<'entry' | 'review' | 'waiting'>('entry');
   const [invalid, setInvalid] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -146,12 +163,12 @@ function Access({ api, route, t, attempted, setAttempted, recheck }:
   </div>;
 }
 
-function Home({ api, route, t, recheck, locale, setAttempted }:
-  Visit & { locale: 'en' | 'ar'; setAttempted: (value: boolean) => void }) {
+function Home({ api, route, t, recheck, locale, onStay }:
+  Visit & { locale: 'en' | 'ar'; onStay: () => void }) {
   const [view, setView] = useState<GuestHomeV1>();
   const [holding, setHolding] = useState(false);
   useLayoutEffect(() => {
-    setAttempted(false);
+    onStay();
     const controller = new AbortController();
     const start = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -165,7 +182,7 @@ function Home({ api, route, t, recheck, locale, setAttempted }:
       setView(result);
     });
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [api, route, recheck, setAttempted]);
+  }, [api, route, recheck, onStay]);
   if (!view) return <p role="status">{t('Checking your room…', 'نتحقّق من غرفتك…')}</p>;
   const refresh = <button disabled={holding} type="button" className="ji-button ji-button--secondary" onClick={recheck}>
     <RefreshCw aria-hidden size={16}/>{t('Refresh stay', 'تحديث الإقامة')}</button>;
