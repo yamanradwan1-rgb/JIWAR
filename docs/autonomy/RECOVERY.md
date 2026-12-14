@@ -1,15 +1,16 @@
 # JIWAR · recovery index
 
-**Generation 2 · W13 live guest and staff service views · 2026-12-14 01:59 UTC**
+**Generation 2 · W13 · synchronize live journey checks after a failed hosted run · 2026-12-14 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | db18f8be06a7b6649f92755faaa56328ae35cfa9 |
+| Prime | recovery/g2-w03-integration | 02c48a350e9942295e5b459ff2e27465040ffdf8 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
-| Worker 1 | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
+| Worker 1 | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
+| Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
 | Worker 1 records | recovery/g2-w13-records | e76cac6a8bc6db7d97f4823aa0c6cf40ffef9364 |
 | Worker 1 notices | recovery/g2-w13-notices | a011604fcc12427ca8e2b4233b951c947d364324 |
 | Worker 1 activity | recovery/g2-w12-service-activity | 329703ee1855853cf3edfde8a27a4b3a0a9894d3 |
@@ -50,9 +51,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W13-PANELS-R · recovery/g2-w03-integration | Verify remote and hosted result. Check cross-property delivery and room reuse, integrate the reviewed history contract and continue one local S04 access exercise. |
-| Worker 1 | G2-W13-HISTORY · recovery/g2-w13-staff-history | Finish clean 015 release checks; then review the independent process-restart witness. Prime publishes. |
-| Worker 2 | G2-S04-R / G2-W13-HISTORY-UI-PREP · private only | Review the local development gate and use the bounded 015 lookup to prepare a bilingual staff chronology for a single request. |
+| Prime | G2-W13-CI-TRACE · recovery/g2-w03-integration | Verify hosted result on the new pin before integrating 015 with the namesake-hotel check. Keep main and integration on hold. |
+| Worker 1 | G2-W13-RECOVERY-R · private audit | Confirm exact recipient checks after restart. Staff history is published separately, not yet integrated here. Private S13 study only. |
+| Worker 2 | G2-W13-CI-TRACE / G2-S04-R2 · private | Check delayed acknowledgements and the corrected local access marker; verify single-task history prior to a separate release. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -96,3 +97,7 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 - [W13 closeable relay](evidence/W13-delivery.md): local server checks 80/80 PG, 121/121 contracts, 11/11 host. [Operational CI](evidence/W03-transition.md) recovered at the last integrated parent and source rollback a8c5f36f92f5e225adf132bf00cd4ba5a1719205. Pair rollback with the matching pre-014 test backup, not a destructive migration. No pending push for those published pins. UI, staff timeline and S04 work remain separate; no new whole-wave acceptance. Official refs on [hold](PROMOTIONS.md), authentic venue photography and private hosting still unresolved. No production or public Preview.
 
 - [W13 opt-in guest and staff panels](evidence/W13-panels.md), [12/12 local run and negative controls](evidence/W12-journey.md) and [interrupted operation](evidence/W13-delivery.md). Source rollback parent db18f8be06a7b6649f92755faaa56328ae35cfa9; no schema change. Leave the host in manual mode if the live feature is unavailable. No failed push for these pins. Pending independent work on 015, cross-property checks and S04 is not merged here. Retain the [official promotion hold](PROMOTIONS.md) and ten photo failures; no new whole-wave approval, shared Preview or production.
+
+### 2026-12-14 UTC · recovery during the panels handoff
+
+Cloud execution became unavailable around 02:01. No underlying cause was verified. The same three roles reconciled their own working state. The remote candidate and the first parent both still pointed to db18f8be; the other reviewed parent was 727799a1. The original 17 staged paths, parent order and tree 8fcf3b3430216224bba9eda63ea19e3a2150850f were intact. After verifying no intervening update, Prime completed the pending handoff and fetched the same tree at 02c48a35. No reset, new writer or reused branch. Worker 1 discarded no files and counted only a separate complete 83/83 PG run after the first stopped with 65 results and no receipt. The later 015 ref creation timed out during permission review. It was still absent on readback; a single retry used the original commit and verified its parent and tree e14e37d20c421ddace82a86914fe714dd0872fef. Never recreate that commit on resume. This incident is evidence of supervised recovery in the same workspace, not guaranteed platform durability.

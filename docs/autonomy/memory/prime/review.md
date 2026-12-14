@@ -238,3 +238,7 @@ G2-W04-BE-R · 7083d78: independent rerun 18/18 supplied and 31 additional busin
 ## 2026-12-14 01:59 UTC · G2-W13-PANELS-R
 
 Verified nine-file manifest d17c8c89 on db18f8be, 727799a1 remote/local tree match. Scoped pass after manual fallback and concurrent Arabic editing fixes. Intact operational TAP accepted; deliberate skip and duplicate reservation refused. One committed request survived projector delay and process/database replacement; keep the setup failure and separate evidence in [delivery](../../evidence/W13-delivery.md) and [supervision](../../evidence/W12-journey.md). Next verify published tree and CI, cross-hotel and same-room succession, staff history UI and local protected build withdrawal. No service acceptance inferred from a count or a displayed hint.
+
+## 2026-12-14 UTC · G2-W13-CI-TRACE / recovery
+
+Verified 02c48a35 tree 8fcf3b34 from the unchanged staged merge after a workspace interruption. W1 015 separately published at 14be6577; not yet integrated. Hosted job 151343433422 red, 11/12. Preserved diagnosis, held matching response, verification commands, independent review and rollback in [delivery](../../evidence/W13-delivery.md). Exact test SHA-256 884f9ba25d4a8f750015bb8d611a1507d91c33fdc4ebcb9267e1beb72137d958. Next: fetch corrected ref and CI before separate 015 and hotel isolation. Review one local preview origin's marker and control-state changes separately. Do not report a shared URL or declare a release.

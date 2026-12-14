@@ -36,3 +36,5 @@
 **2026-12-14 01:34 UTC · HOLD.** [Hosted operational failure and scoped correction](evidence/W03-transition.md) on parent cfb6989cd84fa7b1fdc9c01724eb8b9ee21d2020. Check the exact corrected candidate on the designated recovery ref, not either official target. No deployment or branch-setting change; do not reset a previously failed preflight.
 
 **2026-12-14 01:46 UTC · HOLD.** The [operational job](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49192834221) recovered at a8c5f36f. Both official branches remain at the baseline and the full photography gate remains red. The next candidate adds the closeable service relay, not a deployment. No official promotion, waiver of regression tests, or branch-setting change.
+
+**2026-12-14 UTC · HOLD after the recovery job at 02c48a35.** [Hosted live case: 11/12 operational](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49196439796/job/151343433422). [Local scheduling diagnosis and isolated correction](evidence/W13-delivery.md). Recheck the new SHA. No promotion or change to either official ref, the traditional 277-case gate, access controls or the owner's limited waiver.

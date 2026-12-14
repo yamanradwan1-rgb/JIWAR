@@ -39,6 +39,8 @@ test('protected service updates follow the current stay and duty, not an open so
     const { property, desk, dispatcher, carrier, rooms, proof } = await seedTowels(pools);
     const admitted = await activateGuest(issuer, property, { locator: rooms[0].locator, proof: proof.proof });
     assert.ok(admitted.kind === 'activated');
+    // Hosted CI may disclose only fixed source coordinates, never a response,
+    // raw event, URL, room, token or assertion body. Preserve every failure.
     const errors: string[] = [];
     const server = createServer(await certificate());
     server.listen(0, '127.0.0.1');
@@ -66,6 +68,12 @@ test('protected service updates follow the current stay and duty, not an open so
           const staff = !!operator;
           const api = origin + (staff ? '/api/v1/staff/' : '/api/v1/guest/');
           const info = { notices: 0, streams: 0, protectedReads: 0 };
+          // Rendering can precede the follow-up probe. For ordinary user
+          // switches require a watch that covers this exact read and probe.
+          // A previous stream, even one whose headers arrive late, cannot count.
+          let epoch = 0, joinedEpoch = -1;
+          const started = new WeakMap<Request, number>();
+          const joined = () => expect.poll(() => joinedEpoch === epoch).toBe(true);
           const context = await browser.newContext({ ignoreHTTPSErrors: true, serviceWorkers: 'block',
             locale: staff ? 'en-GB' : 'ar-JO', colorScheme: staff ? 'light' : 'dark', hasTouch: !staff,
             viewport: staff ? { width: 1366, height: 768 } : { width: 320, height: 800 } });
@@ -76,6 +84,8 @@ test('protected service updates follow the current stay and duty, not an open so
           const page = await context.newPage();
           if (operator === dispatcher) await page.clock.install({ time: new Date() });
           page.on('request', request => {
+            if (request.url() === api + 'watch') started.set(request, epoch);
+            if (request.url() === api + 'notices' || request.url() === api + (staff ? 'queue' : 'activity')) epoch++;
             if (request.url() === api + 'notices') info.notices++;
             if (request.url() === api + (staff ? 'queue' : 'activity')) info.protectedReads++;
           });
@@ -99,14 +109,26 @@ test('protected service updates follow the current stay and duty, not an open so
             if (response.url() !== api + 'watch') return;
             if (response.status() !== 200 || !response.headers()['content-type']?.startsWith('text/event-stream')) {
               errors.push('bad stream');
-            } else info.streams++;
+            } else {
+              const covered = started.get(response.request());
+              assert.ok(covered !== undefined);
+              joinedEpoch = Math.max(joinedEpoch, covered);
+              info.streams++;
+            }
           });
           page.on('pageerror', () => errors.push('page error'));
           page.on('console', msg => { if (msg.type() === 'error') errors.push('console error'); });
           page.on('requestfailed', request => {
             // The view must abort its old subscription before joining another.
             if (request.failure()?.errorText !== 'net::ERR_ABORTED' ||
-                (request.url() !== api + 'watch' && !deliberatelyHeld.has(request))) errors.push('transport');
+                (request.url() !== api + 'watch' && !deliberatelyHeld.has(request))) {
+              // Only fixed categories. In particular a cancelled protected
+              // read is not automatically a harmless watch cancellation.
+              const kind = request.failure()?.errorText === 'net::ERR_ABORTED' ? 'abort' : 'network';
+              const endpoint = ['notices', 'activity', 'queue', 'watch', 'property', 'session', 'tasks', 'requests']
+                .find(name => request.url() === api + name);
+              errors.push(kind + ':' + (endpoint ?? (request.url().startsWith(api) ? 'api' : 'asset')));
+            }
           });
           page.setDefaultTimeout(8000);
           await page.goto(origin + (staff ? '/' : '/guest'));
@@ -114,7 +136,7 @@ test('protected service updates follow the current stay and duty, not an open so
           assert.equal(info.streams, 0);
           if (staff) await control(page, 'Service queue').click();
           else await control(page, 'الطلبات الأخيرة').click();
-          return { page, info, api };
+          return { page, info, api, joined };
         }
 
         const guest = await open();
@@ -144,6 +166,7 @@ test('protected service updates follow the current stay and duty, not an open so
         await expect(assigned).toHaveCount(0);
         await expect(search).toHaveValue('local edit');
         await expect(search).toBeFocused();
+        await Promise.all([guest.joined(), work.joined()]);
         const joined = guest.info.streams;
         await control(room, 'متابعة الطلب').click();
         await expect(history).toHaveText(phases.slice(0, 1));
@@ -154,6 +177,7 @@ test('protected service updates follow the current stay and duty, not an open so
         const beforeAssignment = guest.info.protectedReads;
         await control(dispatch, 'Assign').click();
         await dispatch.getByRole('combobox', { name: 'Staff reference' }).selectOption(carrier.id);
+        await work.joined();
         await control(dispatch, 'Confirm assignment').click();
         await expect(assigned).toContainText('Assigned to you');
         assert.equal(guest.info.protectedReads, beforeAssignment);
@@ -162,9 +186,13 @@ test('protected service updates follow the current stay and duty, not an open so
 
         // Hold the accepted projection, then its first post-application probe.
         // The ACK must not precede the newly visible step, even if writes race it.
+        await expect(control(dispatch, 'Accept request')).toBeEnabled();
+        await Promise.all([work.joined(), delivery.joined()]);
         const progress = await delayReply(room, guest.api + 'activity');
         releases.push(progress.release);
         await control(dispatch, 'Accept request').click();
+        await expect(control(dispatch, 'Confirm acceptance')).toBeEnabled();
+        await work.joined();
         await control(dispatch, 'Confirm acceptance').click();
         await progress.wait();
         await expect(assigned).toContainText('Accepted');
@@ -186,9 +214,12 @@ test('protected service updates follow the current stay and duty, not an open so
         const snapshots = guest.info.protectedReads;
         await room.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
         await control(room, 'الطلبات الأخيرة').click();
+        await expect(requests).toHaveCount(1);
+        await guest.joined();
         await control(room, 'متابعة الطلب').click();
         await expect(history).toHaveText(phases.slice(0, 2));
         assert.ok(guest.info.protectedReads > snapshots);
+        await guest.joined();
 
         // Close an authenticated stream after headers with no wake. Recovery
         // must use the authorized endpoint, not a reconstructed status.
@@ -196,11 +227,17 @@ test('protected service updates follow the current stay and duty, not an open so
         const last = guest.info.notices;
         active.guest!.end();
         await expect.poll(() => guest.info.notices).toBeGreaterThan(last);
+        await delivery.joined();
         await control(staff, 'Start work').click();
+        await expect(control(staff, 'Confirm start')).toBeEnabled();
+        await delivery.joined();
         await control(staff, 'Confirm start').click();
         await expect(history).toHaveText(phases.slice(0, 3));
+        await expect(control(staff, 'Complete request')).toBeEnabled();
+        await delivery.joined();
         await control(staff, 'Complete request').click();
         await staff.getByRole('checkbox', { name: 'I confirmed delivery' }).check();
+        await delivery.joined();
         await control(staff, 'Confirm completion').click();
         await expect(history).toHaveText(phases);
         await expect(listed).toContainText('Completed');
@@ -213,6 +250,7 @@ test('protected service updates follow the current stay and duty, not an open so
 
         // A "current" marker cannot renew data authority. The actual queue
         // must refresh; a late valid response cannot reopen an expired screen.
+        await work.joined();
         await displayed(dispatch);
         const renewal = await delayReply(dispatch, work.api + 'queue', deliberatelyHeld);
         releases.push(renewal.release);
@@ -275,6 +313,24 @@ test('protected service updates follow the current stay and duty, not an open so
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 &&
             !document.cookie && !sessionStorage.length && !localStorage.length));
         }
+        // Separate assertion coordinates identify the first fault class.
+        // Retain the aggregate assertion for any unexpected new class.
+        assert.ok(!errors.includes('relay'));
+        assert.ok(!errors.includes('unexpected origin'));
+        assert.ok(!errors.includes('wrong audience'));
+        assert.ok(!errors.includes('invalid watch envelope'));
+        assert.ok(!errors.includes('bad stream'));
+        assert.ok(!errors.includes('page error'));
+        assert.ok(!errors.includes('abort:notices'));
+        assert.ok(!errors.includes('abort:activity'));
+        assert.ok(!errors.includes('abort:queue'));
+        assert.ok(!errors.includes('abort:property'));
+        assert.ok(!errors.includes('abort:session'));
+        assert.ok(!errors.includes('abort:asset'));
+        assert.ok(!errors.some(reason => reason.startsWith('abort:')));
+        assert.ok(!errors.includes('network:watch'));
+        assert.ok(!errors.some(reason => reason.startsWith('network:')));
+        assert.ok(!errors.includes('console error'));
         assert.deepEqual(errors, []);
       } finally {
         for (const release of releases) release();
