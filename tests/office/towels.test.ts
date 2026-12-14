@@ -4,6 +4,8 @@ import { once } from 'node:events';
 import { createServer } from 'node:https';
 import { test } from 'node:test';
 import { chromium, expect, type Page } from '@playwright/test';
+import type { Pool } from 'pg';
+import type { SubmitServiceRequestV1 } from '../../packages/contracts/src/service-request.ts';
 import { createOfficePage } from '../../apps/api/office-page.ts';
 import { issueGuestProof } from '../../modules/guest-access/index.ts';
 import { changeProperty, nextPropertyRefresh, projectProperty } from '../../modules/properties/index.ts';
@@ -12,6 +14,51 @@ import { withDatabase } from '../integration/database.ts';
 import { certificate, staff } from '../integration/office-lab.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+// This lab-only observer has a separate connection from every app pool.
+// Do not return raw guest data, device tokens, or operation keys in failures.
+async function observe(admin: Pool, command: SubmitServiceRequestV1, reference: string,
+  stay: string, note: string, completed: boolean) {
+  const observer = await admin.connect();
+  try {
+    await observer.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const mode = await observer.query(`
+      SELECT current_setting('transaction_read_only') AS ro,
+             current_setting('transaction_isolation') AS isolation`);
+    assert.deepEqual(mode.rows, [{ ro: 'on', isolation: 'repeatable read' }]);
+    const result = await observer.query(`
+      SELECT count(*)::int AS matched
+      FROM jiwar.service_requests r
+      JOIN jiwar.service_keys k USING (org_id,property_id,stay_id,subject_id,reference)
+      JOIN jiwar.service_history h USING (org_id,property_id,stay_id,subject_id,reference)
+      JOIN jiwar.service_outbox x USING (org_id,property_id,stay_id,subject_id,event_id)
+      JOIN jiwar.service_destinations d USING (org_id,property_id,reference)
+      JOIN jiwar.guest_handovers g ON g.org_id=r.org_id AND g.property_id=r.property_id
+        AND g.stay_id::text=r.stay_id AND g.guest_id::text=r.subject_id AND g.activated_at_ms IS NOT NULL
+        AND g.room_id=d.room_id AND g.occupancy=d.occupancy
+      WHERE r.org_id='sea' AND r.property_id='resort' AND r.stay_id=$1 AND r.reference=$2
+        AND r.service_id='towels' AND r.quantity=2 AND r.note=$3 AND r.review_revision=$4
+        AND r.department_id='housekeeping' AND r.draft_id=$5 AND r.draft_revision=1
+        AND r.original_key=$6 AND k.operation='submit' AND k.operation_key=r.original_key
+        AND r.total_minor=0 AND r.currency='JOD' AND d.room_label='101' AND d.occupancy=1
+        AND h.actor_kind='guest' AND h.state='new' AND h.version=1 AND h.department_id=r.department_id
+        AND h.created_at_ms=r.created_at_ms AND x.ready_at_ms=h.created_at_ms`,
+    [stay, reference, note, command.reviewRevision, command.draftId, command.operationKey]);
+    assert.deepEqual(result.rows, [{ matched: 1 }]);
+    const effects = await observer.query(`
+      SELECT e.version::int, e.created_at_ms >= lag(e.created_at_ms,1,r.created_at_ms)
+        OVER (ORDER BY e.version) AS ordered
+      FROM jiwar.service_requests r
+      JOIN jiwar.service_task_events e USING (org_id,property_id,reference,department_id)
+      JOIN jiwar.service_task_outbox o ON o.org_id=e.org_id AND o.property_id=e.property_id
+        AND o.event_id=e.event_id AND o.ready_at_ms=e.created_at_ms
+      WHERE r.org_id='sea' AND r.property_id='resort' AND r.reference=$1
+      ORDER BY e.version`, [reference]);
+    assert.deepEqual(effects.rows, (completed ? [2, 3, 4, 5] : []).map(version => ({ version, ordered: true })));
+  } finally {
+    try { await observer.query('ROLLBACK'); } finally { observer.release(true); }
+  }
+}
 
 for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
   const g = (en: string, ar: string) => guestAr ? ar : en;
@@ -49,12 +96,17 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
       const refresh = await nextPropertyRefresh(projector, property);
       assert.ok(refresh);
       assert.equal(await projectProperty(projector, property, refresh), 'applied');
-      const catalog = await officeCatalog(runtime, handle, property, { kind: 'publish', expectedRevision: 0, item: {
+      const item = {
         serviceId: 'towels', title: { ar: 'مناشف إضافية', en: 'Extra towels' },
         description: { ar: 'مناشف للغرفة', en: 'Fresh towels for the room' }, opens: 0, closes: 1440,
         availability: 'listed', unitPriceMinor: 0, currency: 'JOD', maxQuantity: 4
-      } });
-      assert.equal(catalog.kind, 'published');
+      };
+      const publish = async (expectedRevision: number, opens = 0, closes = 1440) => {
+        const catalog = await officeCatalog(runtime, handle, property,
+          { kind: 'publish', expectedRevision, item: { ...item, opens, closes } });
+        assert.equal(catalog.kind, 'published');
+      };
+      await publish(0);
       const { rows: rooms } = await admin.query("INSERT INTO jiwar.rooms(org_id,property_id,label) VALUES ('sea','resort','101') RETURNING locator");
       const { rows } = await admin.query(`
         INSERT INTO jiwar.stays(org_id,property_id,room_id,revision,occupancy,state,starts_at_ms,ends_at_ms)
@@ -84,6 +136,7 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
         try {
           const errors: string[] = [];
           const sends: string[] = [];
+          const submitted: SubmitServiceRequestV1[] = [];
           const completions: string[] = [];
           let expectedOffline = false;
           let failedReads = 0;
@@ -100,6 +153,7 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
               const guestOrder = url.pathname === '/api/v1/guest/requests';
               const completed = url.pathname === '/api/v1/staff/tasks' && request.postDataJSON().type === 'complete';
               if (guestOrder || completed) {
+                if (guestOrder) submitted.push(request.postDataJSON());
                 const attempts = guestOrder ? sends : completions;
                 attempts.push(createHash('sha256').update(request.postDataBuffer() ?? '').digest('hex'));
                 if (attempts.length === 1) {
@@ -149,7 +203,26 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await button(guest, g('Confirm access', 'تأكيد الدخول')).click();
           await expect(guest.locator('#hotel-title')).toHaveText(g('Sea hotel', 'منتجع البحر'));
           await button(guest, g('Browse services', 'تصفّح الخدمات')).click();
-          await button(guest, g('Choose Extra towels', 'اختيار مناشف إضافية')).click();
+          const choose = button(guest, g('Choose Extra towels', 'اختيار مناشف إضافية'));
+          const refreshList = button(guest, g('Refresh list', 'تحديث القائمة'));
+          const offer = guest.locator('.jgs-offer');
+          await expect(choose).toBeVisible();
+          await expect(offer).toContainText(g('Housekeeping', 'التدبير الفندقي'));
+          await expect(offer).toContainText(g('24 hours', 'على مدار الساعة'));
+          await expect(offer).toContainText(g('Complimentary', 'مجاني'));
+          // Move today's service window away from the actual hotel clock,
+          // not the browser's locale or time zone, then re-read the live menu.
+          const hour = await admin.query(`
+            SELECT extract(hour FROM clock_timestamp() AT TIME ZONE 'Asia/Amman')::int AS h`);
+          const later = ((hour.rows[0].h + 12) % 24) * 60;
+          await publish(1, later, later + 60);
+          await refreshList.click();
+          await expect(offer).toContainText(g('Outside service hours', 'خارج ساعات الخدمة'));
+          await expect(choose).toHaveCount(0);
+          assert.equal(sends.length, 0);
+          await publish(2);
+          await refreshList.click();
+          await choose.click();
           await guest.getByRole('combobox', { name: g('Quantity', 'الكمية') }).selectOption('2');
           const note = 'منشفتان، من فضلك / please knock';
           await guest.getByRole('textbox', { name: g('Note for the team', 'ملاحظة للفريق') }).fill('Please leave by the door.');
@@ -159,6 +232,8 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await button(guest, g('Review request', 'مراجعة الطلب')).click();
           await expect(button(guest, g('Confirm request', 'تأكيد الطلب'))).toBeVisible();
           await expect(guest.getByText(note, { exact: true })).toBeVisible();
+          const amount = await guest.evaluate(ar => (2).toLocaleString(ar ? 'ar-JO' : 'en-GB'), guestAr);
+          await expect(guest.getByText(g('Quantity', 'الكمية') + ': ' + amount, { exact: true })).toBeVisible();
           assert.equal(sends.length, 0);
           await button(guest, g('Confirm request', 'تأكيد الطلب')).click();
           await expect(button(guest, g('Retry same request', 'إعادة إرسال الطلب نفسه'))).toBeVisible();
@@ -177,6 +252,9 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await expect(guest.locator('[data-request-reference]')).toHaveText(reference);
           assert.equal(sends.length, 2);
           assert.equal(sends[0], sends[1]);
+          const command = submitted[0];
+          assert.ok(command && command.quantity === 2 && command.note === note && command.draftRevision === 1);
+          await observe(admin, command, reference, rows[0].stay_id, note, false);
           await expect(history).toHaveText(timeline.slice(0, 1));
           const work = await open(dispatcher);
           await expect(button(work, s('Service queue', 'طلبات الخدمات'))).toBeVisible();
@@ -189,7 +267,17 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await expect(row).toContainText('101');
           assert.ok(await work.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
           const unrelated = await open(desk);
-          await showQueue(unrelated);
+          const forbidden = async () => {
+            const [reply] = await Promise.all([
+              unrelated.waitForResponse(r => r.request().method() === 'POST' && r.url() === origin + '/api/v1/staff/queue'),
+              showQueue(unrelated)
+            ]);
+            assert.equal(reply.status(), 200);
+            const body: unknown = await reply.json();
+            assert.ok(body && typeof body === 'object' && 'kind' in body && body.kind === 'denied'
+              && Object.keys(body).length === 1);
+          };
+          await forbidden();
           await expect(unrelated.getByRole('alert')).toContainText(s('outside your current duties', 'خارج مهامك الحالية'));
           await expect(unrelated.locator('[data-queue-item]')).toHaveCount(0);
           const delivery = await open(carrier);
@@ -243,6 +331,14 @@ for (const guestAr of [false, true]) for (const staffAr of [false, true]) {
           await expect(assigned).toContainText(s('Completed', 'اكتمل التنفيذ'));
           assert.equal(completions.length, 2);
           assert.equal(completions[0], completions[1]);
+          await observe(admin, command, reference, rows[0].stay_id, note, true);
+          await button(delivery, s('Refresh queue', 'تحديث قائمة الطلبات')).click();
+          await expect(delivery.getByText(s('No matching requests for your current duties.',
+            'لا توجد طلبات مطابقة ضمن مهامك الحالية.'), { exact: true })).toBeVisible();
+          await expect(assigned).toHaveCount(0);
+          await unrelated.reload();
+          await expect(button(unrelated, s('Service queue', 'طلبات الخدمات'))).toBeVisible();
+          await forbidden();
           await refreshProgress();
           await expect(history).toHaveText(timeline);
           await expect(guest.locator('[data-activity-history] [aria-current=step]')).toHaveCount(1);

@@ -456,6 +456,28 @@ test('one confirmed guest request: live room, delivery snapshot, per-device retr
         return row;
       };
       assert.deepEqual(await counts(admin),{drafts:0,requests:0,keys:0,history:0,outbox:0,destinations:0});
+      // An unrouteable service must never be published or create a hidden
+      // operational record, even when the guest has a current stay.
+      assert.equal((await post('staff/services',{kind:'publish',expectedRevision:0,
+        item:{...item,serviceId:'unrouted'}},desk.cookie)).data.kind,'invalid');
+      assert.deepEqual(await send({...intent,serviceId:'unrouted'}),{kind:'denied',reason:'unavailable'});
+      const late=await arrive(post,desk.cookie,'D-9');
+      const issued=await post(issuerRoute,{stayId:late.stayId,expectedRevision:late.expectedRevision,
+        attemptId:randomUUID()},desk.cookie);
+      assert.ok(issued.data.kind==='issued');
+      const checked=await post(activate,{locator:late.occupied.locator,proof:issued.data.proof});
+      assert.ok(checked.cookie);
+      const reviewed={...intent,draftId:randomUUID(),operationKey:randomUUID(),reviewRevision:await menu(checked.cookie)};
+      const exit=await post('staff/reception',{kind:'close',operationId:randomUUID(),
+        roomId:late.occupied.roomId,expectedRevision:late.occupied.revision,
+        stayId:late.stayId,expectedStayRevision:late.expectedRevision},desk.cookie);
+      assert.equal(exit.data.kind,'changed');
+      assert.deepEqual(await send(reviewed,checked.cookie),deny);
+      assert.deepEqual(await counts(admin),{drafts:0,requests:0,keys:0,history:0,outbox:0,destinations:0});
+      const effects=await admin.query(`
+        SELECT (SELECT count(*)::int FROM jiwar.service_task_events) AS steps,
+          (SELECT count(*)::int FROM jiwar.service_task_outbox) AS followups`);
+      assert.deepEqual(effects.rows,[{steps:0,followups:0}]);
       intent.reviewRevision=await menu(owner.cookie);
       // Fail the final destination insert after the draft, request, key,
       // history and outbox have been staged. All six must roll back together.
@@ -590,6 +612,7 @@ test('one towel request moves through independent staff and guest sessions with 
       assert.deepEqual(await send(step('accept',2)),{kind:'changed',reference,version:3,status:'accepted'});
       assert.equal((await send(step('start',3))).kind,'denied');
       assert.deepEqual(await send(step('start',3),carrier.cookie),{kind:'changed',reference,version:4,status:'in_progress'});
+      assert.deepEqual(await send(step('accept',4)),{kind:'invalid_transition'});
       const progress=await readGuest(owner);
       assert.ok(progress.kind==='activity' && progress.status==='in_progress');
       const done=step('complete',4,{delivered:true});
@@ -597,6 +620,9 @@ test('one towel request moves through independent staff and guest sessions with 
       const next=await restart();
       reopen(next);
       assert.deepEqual(await send(done,carrier.cookie),{kind:'replayed',reference,version:5,status:'completed'});
+      assert.deepEqual(await send(step('accept',5)),{kind:'invalid_transition'});
+      const live=await queue(reader.cookie,{});
+      assert.ok(live.kind==='queue'&&!live.more&&live.items.length===0);
       const finish=await readGuest(owner);
       assert.ok(finish.kind==='activity');
       assert.deepEqual(finish.history.map(e=>e.status),['new','accepted','in_progress','completed']);

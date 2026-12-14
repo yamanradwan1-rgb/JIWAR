@@ -1,21 +1,23 @@
 # JIWAR · recovery index
 
-**Generation 2 · W12 journey / W13 preparation · 2026-12-14 00:55 UTC**
+**Generation 2 · W12 continuity / W13 verification · 2026-12-14 01:15 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 7c3d9abc033fcdc5485c737c4277ea611b8ed279 |
+| Prime | recovery/g2-w03-integration | 91c8cde9f6670119dca05b37c1df94265c068943 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
-| Worker 1 | recovery/g2-w12-service-activity | 329703ee1855853cf3edfde8a27a4b3a0a9894d3 |
+| Worker 1 | recovery/g2-w13-notices | a011604fcc12427ca8e2b4233b951c947d364324 |
+| Worker 1 activity | recovery/g2-w12-service-activity | 329703ee1855853cf3edfde8a27a4b3a0a9894d3 |
 | Worker 1 arrival | recovery/g2-w09-arrival-source | f5345287275572b3c9412fe3ff93833b3d9d556f |
 | Worker 1 access | recovery/g2-w09-guest-access | d6f7740162f67b287a1b1b5444b3fb56010fafeb |
 | Worker 1 roster | recovery/g2-w08-roster | fe5b25be30841c37108e8d31fb7246ba7132aa0e |
 | Worker 1 staff | recovery/g2-w07-staff | 5b6c67602f12f3d5ff28334c00b048889c4e3141 |
 | Worker 1 store | recovery/g2-w05-store | fdaeba55a46aa7a944fd5a4a757c39642cbef9ed |
-| Worker 2 | recovery/g2-w12-activity-queue | 4dbb36a096bdbd89b334f00ddecbcfd6ec5ce33e |
+| Worker 2 | recovery/g2-w12-guest-switch | 5cbc8c82af4ef08fe7d3c1480fa2932667039804 |
+| Worker 2 queue | recovery/g2-w12-activity-queue | 4dbb36a096bdbd89b334f00ddecbcfd6ec5ce33e |
 | Worker 2 order | recovery/g2-w12-guest-services | 6ee0542003cfff5b0a344d2d5561ea4a460e2f1d |
 | Worker 2 portal | recovery/g2-w10-guest-ui | 058cc36a6d7e5f3b5b710b05b4d5af3f72afda67 |
 | Worker 2 handover | recovery/g2-w09-handover-ui | c43e9b82c0fd1c855fb09ec24ce401a107efdbb7 |
@@ -45,9 +47,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W12-WITNESS / G2-W13-COMPARE · recovery/g2-w03-integration | Check TWL-005, run promotion preflight in isolation, review 013, compare delivery methods. No automatic promotion. |
-| Worker 1 | G2-W13-DATA-PREP · private only | Preserve the corrected post-lock trial. Map acceptance gaps and check recovery and present-day authority with Prime. |
-| Worker 2 | G2-W12-017-UI-R · private only | Check guest switching, then independently review the scoped notification candidate. |
+| Prime | G2-W13-HTTP / G2-W13-COMPARE · recovery/g2-w03-integration | Integrate reviewed 013 on the W12 witness tree, test resumption and compare authenticated delivery. Reassess W03 preflight; no official promotion. |
+| Worker 1 | G2-W13-HTTP-R · private review | Review protected deadlines and authorized application reads, then evaluate recipient routing without a client connection per screen. |
+| Worker 2 | G2-W13-UI-PREP · private candidate | Exercise the guest and staff surfaces after real authenticated reads, preserving focus and commands. Review restricted diagnostic output separately. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -81,3 +83,5 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 - [012 + controlled HTTPS and guest order view](evidence/W12-transport.md): two role tips and reviewed API combined; 67/67 PG, 101/101 contracts and 6/6 earlier browser/host checks. Follow-up activity and staff panels, browser repetition, notifications and external promotion checks remain separate. No outstanding failed push for the listed pins. [W03 audit](evidence/W03-transition.md).
 
 - [W12 local browser journey](evidence/W12-journey.md) at 00:55 UTC supersedes the earlier pending-panel note. Four language pairs, 10/10 host checks, 111/111 contracts and 67/67 PostgreSQL. Reconciled [historical run](evidence/W03-transition.md): 267/277 passed, 10 photo failures, zero blocked or skipped. [HOLD](PROMOTIONS.md) for both official refs. W13 local trials are separate and unaccepted. No failed upload for the listed pins.
+
+- [W12 read-only witnesses](evidence/W12-journey.md) and [preflight failure](evidence/W03-transition.md) at 01:15 UTC. Last integrated parent 91c8cde9f6670119dca05b37c1df94265c068943, rollback to that source via a new reviewed change only. Prior W12 inputs passed core CI but the same SHA failed the isolated promotion branch on both legacy and AR/AR. Current occupancy and observed guest switching pass locally, not proof of hosted closure. Both official branches remain on the baseline. Pending external evidence: no public deployment hook, rights-cleared photography and an authenticated compatible host. W13 upstream is a separate branch, not yet integrated. No pending push for the verified pins. No stable Preview, no release.

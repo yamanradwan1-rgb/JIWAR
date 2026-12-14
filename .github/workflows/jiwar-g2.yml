@@ -126,8 +126,13 @@ jobs:
               rc=0
               node --test --test-reporter=tap --test-concurrency=1 tests/office/*.test.ts >/tmp/browser.tap || rc=$?
               grep -E "^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )" /tmp/browser.tap
-              test "$rc" = 0
-              test "$(awk "/^# pass /{print \$3}" /tmp/browser.tap)" -ge 6
+              if test "$rc" != 0; then
+                # Print only fixed repository test coordinates. Never include actual
+                # assertion bodies, private fixture details, traces or screenshots.
+                grep -Eo "tests/office/[a-z0-9-]+[.]test[.]ts:[0-9]+:[0-9]+" /tmp/browser.tap | sort -u | head -n 20
+                exit 1
+              fi
+              test "$(awk "/^# pass /{print \$3}" /tmp/browser.tap)" -ge 10
               for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" /tmp/browser.tap; done
             '
       - name: Reconcile historical browser inventory (not a legacy pass)
