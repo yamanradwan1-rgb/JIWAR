@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type {
   StaffTaskResultV1, StaffTaskV1, QueueResultV1, QueueItemV1, QueueQueryV1,
-  ServiceActivityV1, AssigneeResultV1
+  ServiceActivityV1, AssigneeResultV1, StaffHistoryV1
 } from '../../../packages/contracts/src/service-activity.ts';
 import type { ServiceRequestStatusV1 as Status } from '../../../packages/contracts/src/service-request.ts';
 import { CommitUncertain } from '../../../packages/database/src/scope.ts';
@@ -16,7 +16,7 @@ type Row = {
   title_en: string; title_ar: string; room_label: string; stay_active: boolean;
   starts_at_ms: string; ends_at_ms: string; version: string; state: Status; assigned_to: string | null;
   assignment_revision: string | null; first_accepted_at_ms: string | null; assignee_until_ms: string | null;
-  last_at_ms: string;
+  last_at_ms: string; steps?: StaffHistoryV1['steps'] | null;
 };
 type Candidate = { target: string; revision: string; until_ms: string };
 type Receipt = { command_hash: Buffer; reference: string; department_id: string; version: string; state: Status };
@@ -38,18 +38,60 @@ async function tasks(client: PoolClient, query: QueueQueryV1, take: number) {
   return rows;
 }
 
+// A detail read takes the same per-request lock as a mutation, then a new
+// READ COMMITTED statement. No overlap between one assignment and another's
+// steps. withStaffGrant rechecks the same session and duties after the wait.
+async function lockRequest(client: PoolClient, reference: string) {
+  await client.query(`SELECT pg_advisory_xact_lock(122,hashtext(jsonb_build_array(
+    current_setting('jiwar.org_id'),current_setting('jiwar.property_id'),$1::uuid)::text))`, [reference]);
+}
+
+async function detail(client: PoolClient, reference: string) {
+  await lockRequest(client, reference);
+  const { rows } = await client.query<Row>('SELECT * FROM jiwar.department_task_detail($1)', [reference]);
+  return rows;
+}
+
+function history(row: Row, department: string): StaffHistoryV1 {
+  const { steps } = row;
+  const version = Number(row.version);
+  // An absent or inconsistent source is not an empty or synthesized timeline.
+  if (!steps || steps.length !== Math.min(version, 64)) throw new Error('Incomplete task history');
+  let last = Number(row.created_at_ms);
+  let previous: Status | undefined;
+  for (const [i, step] of steps.entries()) {
+    const { action, status, at } = step;
+    if (step.version !== version - steps.length + 1 + i || step.department !== department ||
+        !Number.isSafeInteger(at) || at < last || step.actor !== (step.version === 1 ? 'guest' : 'staff') ||
+        (step.version === 1) !== (action === 'submitted')) throw new Error('Invalid task history');
+    const valid =
+      (action === 'submitted' && at === last && status === 'new') ||
+      (action === 'assign' && (status === 'new' || status === 'accepted') && (!previous || previous === status)) ||
+      (action === 'accept' && (!previous || previous === 'new') && status === 'accepted' &&
+        at === Number(row.first_accepted_at_ms)) ||
+      (action === 'start' && (!previous || previous === 'accepted') && status === 'in_progress') ||
+      (action === 'complete' && (!previous || previous === 'in_progress') && status === 'completed');
+    if (!valid) throw new Error('Inconsistent task transition');
+    last = at;
+    previous = status;
+  }
+  if (last !== Number(row.last_at_ms) || previous !== row.state) throw new Error('Stale task history');
+  return { version, earlier: version > steps.length, steps };
+}
+
 function needsReview(row: Row, now: number) {
   return !row.stay_active || now < Number(row.starts_at_ms) || now >= Number(row.ends_at_ms) ||
     now < Number(row.last_at_ms) ||
     (row.state === 'in_progress' && now >= Number(row.assignee_until_ms));
 }
 
-function project(row: Row, access: Access): QueueItemV1 {
+function project(row: Row, access: Access, includeHistory: boolean): QueueItemV1 {
   const summary = {
     reference: row.reference, version: Number(row.version), status: row.state, createdAt: Number(row.created_at_ms)
   };
   if (needsReview(row, access.now)) return { ...summary, ...review };
   return {
+    ...(includeHistory ? { history: history(row, access.actor.departmentId) } : {}),
     ...summary, kind: 'task', title: { en: row.title_en, ar: row.title_ar }, quantity: Number(row.quantity),
     note: row.note, room: row.room_label, firstAcceptedAt: numberOrNull(row.first_accepted_at_ms),
     assignedTo: row.assigned_to, assignedToMe: row.assigned_to === access.actor.subjectId,
@@ -64,8 +106,9 @@ export async function staffQueue(pool: Pool, handle: string, scope: PropertyDepa
   if (!query) return invalid;
   try {
     const result = await withStaffGrant(pool, handle, scope, { kind: 'queue' },
-      client => tasks(client, query, query.limit+1), async (_, access, rows): Promise<QueueResultV1> => ({
-        kind: 'queue', asOf: access.now, items: rows.slice(0,query.limit).map(r => project(r,access)),
+      client => query.includeHistory ? detail(client, query.reference) : tasks(client, query, query.limit+1),
+      async (_, access, rows): Promise<QueueResultV1> => ({
+        kind: 'queue', asOf: access.now, items: rows.slice(0,query.limit).map(r => project(r,access,!!query.includeHistory)),
         more: rows.length > query.limit, operations: access.actor.permissions.filter(taskDuty)
       }));
     return result.kind === 'granted' ? result.value : result;
@@ -98,8 +141,7 @@ async function lockChange(client: PoolClient, task: StaffTaskV1) {
   await client.query(`SELECT pg_advisory_xact_lock(121,hashtext(jsonb_build_array(
     current_setting('jiwar.org_id'),current_setting('jiwar.property_id'),
     current_setting('jiwar.subject_id'),$1::uuid)::text))`, [task.operationId]);
-  await client.query(`SELECT pg_advisory_xact_lock(122,hashtext(jsonb_build_array(
-    current_setting('jiwar.org_id'),current_setting('jiwar.property_id'),$1::uuid)::text))`, [task.reference]);
+  await lockRequest(client, task.reference);
   const { rows } = await client.query<Receipt>(`
     SELECT department_id,reference,version,state,command_hash
     FROM jiwar.service_task_events WHERE org_id=current_setting('jiwar.org_id')
