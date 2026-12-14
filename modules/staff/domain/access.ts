@@ -5,12 +5,13 @@ export type PropertyDepartment = Readonly<{
 }>;
 
 export type Action = Readonly<
+  { kind: 'supervise' } |
   { kind: 'assign'; targetId: string } |
   { kind: 'accept' | 'fulfill' | 'manage_property' | 'manage_stays' | 'manage_staff' | 'manage_campaigns' | 'queue' } |
   PropertyDepartment & { kind: 'queued_delivery'; recipientId: string; expectedRevision: number }
 >;
 
-export type Permission = Exclude<Action['kind'], 'queue' | 'queued_delivery'>;
+export type Permission = Exclude<Action['kind'], 'queue' | 'queued_delivery' | 'supervise'>;
 export type ServiceDuty = Extract<Permission, 'assign' | 'accept' | 'fulfill'>;
 
 type Assignment = PropertyDepartment & Readonly<{
@@ -27,7 +28,26 @@ export type Membership = Assignment & Readonly<{
 }>;
 
 export type Grant = Assignment & Readonly<{ onDuty: true }>;
-export type Access = Readonly<{ actor: Grant; target: Grant | null; now: number }>;
+// Separate, server-locked appointment. This is never a roster permission.
+export type SupervisorAppointment = PropertyDepartment & Readonly<{
+  subjectId: string;
+  subjectVersion: number;
+  membershipRevision: number;
+  appointmentRevision: number;
+  active: boolean;
+  validFrom: number;
+  validUntil: number;
+}>;
+export type ServiceSupervisor = Readonly<{
+  appointmentRevision: number;
+  subjectVersion: number;
+  /** Nonrenewable display ceiling, never a grant. The transaction adapter
+   * intersects this scope deadline with session expiry and recent MFA. */
+  validUntil: number;
+}>;
+export type Access = Readonly<{
+  actor: Grant; target: Grant | null; now: number; supervisor?: ServiceSupervisor;
+}>;
 
 function text(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 &&
@@ -48,6 +68,8 @@ export function serviceDuty(permission: Permission): permission is ServiceDuty {
 
 export function validInput(scope: PropertyDepartment, action: Action): boolean {
   if (!scope || !text(scope.organizationId) || !text(scope.propertyId) || !text(scope.departmentId)) return false;
+  if (action?.kind === 'supervise') return serviceDepartment(scope.departmentId) &&
+    Object.hasOwn(action, 'kind') && Reflect.ownKeys(action).length === 1;
   if (action?.kind === 'assign') return staffId(action.targetId);
   if (action?.kind === 'manage_staff') return scope.departmentId === 'office';
   if (action?.kind === 'manage_campaigns') return scope.departmentId === 'marketing';
@@ -62,25 +84,53 @@ export function validInput(scope: PropertyDepartment, action: Action): boolean {
     action?.kind === 'manage_property' || action?.kind === 'manage_stays';
 }
 
-function eligible(
-  scope: PropertyDepartment, membership: Membership | undefined, permission: Permission, now: number
+function currentGrant(
+  scope: PropertyDepartment, membership: Membership | undefined, now: number
 ): Grant | null {
   if (!membership) return null;
   const { organizationId, propertyId, departmentId, subjectId, permissions, revision,
     validFrom, validUntil, shiftFrom, shiftUntil } = membership;
   if (scope.organizationId !== organizationId || scope.propertyId !== propertyId || scope.departmentId !== departmentId ||
       ![revision, validFrom, validUntil, shiftFrom, shiftUntil, now].every(Number.isSafeInteger) || revision < 1 ||
-      validFrom > now || now >= validUntil || shiftFrom > now || now >= shiftUntil ||
-      !permissions.includes(permission)) return null;
+      validFrom > now || now >= validUntil || shiftFrom > now || now >= shiftUntil) return null;
   return { organizationId, propertyId, departmentId, subjectId, permissions, revision, onDuty: true };
+}
+
+function eligible(
+  scope: PropertyDepartment, membership: Membership | undefined, permission: Permission, now: number
+): Grant | null {
+  const grant = currentGrant(scope, membership, now);
+  return grant?.permissions.includes(permission) ? grant : null;
+}
+
+function supervisorAccess(
+  scope: PropertyDepartment, current: Membership, now: number, appointment: SupervisorAppointment | null
+): Access | null {
+  const actor = currentGrant(scope, current, now);
+  if (!actor || !appointment || appointment.active !== true ||
+      appointment.organizationId !== actor.organizationId || appointment.propertyId !== actor.propertyId ||
+      appointment.departmentId !== actor.departmentId || appointment.subjectId !== actor.subjectId ||
+      appointment.membershipRevision !== actor.revision) return null;
+  const { subjectVersion, appointmentRevision, validFrom, validUntil } = appointment;
+  if (![subjectVersion, appointmentRevision, validFrom, validUntil].every(Number.isSafeInteger) ||
+      subjectVersion < 1 || appointmentRevision < 1 || validFrom < 0 || validFrom > now || now >= validUntil) return null;
+  return {
+    actor, target: null, now,
+    supervisor: {
+      subjectVersion, appointmentRevision, validUntil: Math.min(validUntil, current.validUntil, current.shiftUntil)
+    }
+  };
 }
 
 /** Active memberships only, held under lock for the duration of the authorized operation. */
 export function resolve(
-  scope: PropertyDepartment, actorId: string, action: Action, locked: readonly Membership[], now: number
+  scope: PropertyDepartment, actorId: string, action: Action, locked: readonly Membership[], now: number,
+  appointment: SupervisorAppointment | null = null
 ): Access | null {
   const current = locked.find(x => x.subjectId === actorId);
   if (!validInput(scope, action) || !current) return null;
+  if (action.kind === 'supervise') return locked.length === 1
+    ? supervisorAccess(scope, current, now, appointment) : null;
   if (action.kind === 'queued_delivery' &&
     (action.recipientId !== actorId || action.expectedRevision !== current.revision)) return null;
   const permission = action.kind === 'queue' || action.kind === 'queued_delivery'

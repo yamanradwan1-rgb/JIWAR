@@ -1,15 +1,16 @@
 # JIWAR · recovery index
 
-**Generation 2 · W13 · service history, isolation and local development controls · 2026-12-14 UTC**
+**Generation 2 · W13 · service supervision and recovery · 2026-12-14 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | b844c91f9907f93b23bda0547826eef3d9025cc9 |
+| Prime | recovery/g2-w03-integration | 610d44f340ff8a15abe03c32e20d585c5a9737ec |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
-| Worker 1 | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
+| Worker 1 | recovery/g2-w13-service-supervisors | dff6a3cf70b1c8299bf7854d73fcb60010e6825f |
+| Worker 1 retry | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
 | Worker 1 history | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
 | Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
 | Worker 1 records | recovery/g2-w13-records | e76cac6a8bc6db7d97f4823aa0c6cf40ffef9364 |
@@ -53,9 +54,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W13-018 · private | Check 016 CI, then opt-in follow-up jobs, typed API and permission tests. Worker 1 and Worker 2 review. |
-| Worker 1 | G2-W13-SUPERVISE · private | Explicit appointments, current grant, MFA and display deadlines in 017 only. Worker 2 and Prime review. |
-| Worker 2 | G2-W13-FOLLOW-UI · private | Opt-in staff surface, bilingual acknowledgment, late-read/withdrawal and manual recovery. Prime reviews. |
+| Prime | G2-W13-018 · private | Review scheduled decisions, then separately the opt-in route on this recovery branch. Worker 1 checks stored outcomes; Worker 2 checks live presentation. |
+| Worker 1 | G2-W13-018-R · review only | Appointment gate published. Check mixed eligibility, changed generation, timing and upgrade without role changes. |
+| Worker 2 | G2-W13-W2-MEM · recovery/g2-w13-frontend-records | Archive and reconstruct the oversized role record in two checks. Keep the opt-in bilingual client separate until its host is pinned. Prime reviews. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -118,3 +119,7 @@ Next: Prime reviews the complete towel evidence and the hosted status. Worker 1 
 ## 2026-12-14 03:14 UTC · Manual history and 18-case reconciliation
 
 Prime verified the published chronology pair on 0f633785, then retained the non-green hosted result. [Evidence and recovery matrix](evidence/W13-recovery-gate.md) records the narrower connectivity correction, both independent reviews and the matching local run. Worker 1's separate retry checkpoint 5804203516cd5517bbc4f6ca82eebbe15f5a4889 is a sibling, not yet part of this UI tree. Do not infer operator retry rights from the laboratory. Next: verify the corrected hosted result, then combine the reviewed retry change; supervisor work remains isolated.
+
+## 2026-12-14 03:46 UTC · Appointed supervision
+
+[017](evidence/W13-service-supervisors.md) adds no default supervisor, no production policy and no alert delivery. Parent 610d44f3 is the prior source checkpoint. For a migrated database, keep the role off and use a reviewed forward migration rather than rolling the loader back over a newer ledger.
