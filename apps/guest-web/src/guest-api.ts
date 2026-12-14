@@ -1,3 +1,4 @@
+import type { SubmitServiceRequestV1 } from '../../../packages/contracts/src/service-request.ts';
 import type { GuestActivationV1 } from '../../../packages/contracts/src/guest-access.ts';
 import type { GuestHomeQueryV1, GuestHomeV1 } from '../../../packages/contracts/src/guest-home.ts';
 import type { PropertyProfileV1 } from '../../../packages/contracts/src/property.ts';
@@ -23,16 +24,16 @@ export function validCode(value: string) {
   return value.length === 43 && /^[a-zA-Z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(value);
 }
 
-function shape(value: unknown, ...keys: string[]): value is Record<string, unknown> {
+export function shape(value: unknown, ...keys: string[]): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
     && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-function integer(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
+export function integer(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max;
 }
 
-function translated(value: unknown, max: number) {
+export function translated(value: unknown, max: number) {
   return shape(value, 'en', 'ar') && [value.en, value.ar].every(label => typeof label === 'string'
     && !!label.trim() && label.length <= max && !/[<>\uD800-\uDFFF]/u.test(label)
     && [...label].every(c => c.charCodeAt(0) >= 32));
@@ -69,7 +70,7 @@ export function projectHome(value: unknown): GuestHomeV1 {
 }
 
 export function createGuestApi(send: Send = fetch) {
-  async function post(resource: 'session' | 'activate' | 'home', body: unknown, signal?: AbortSignal): Promise<unknown> {
+  async function post(resource: 'session' | 'activate' | 'home' | 'services' | 'requests', body: unknown, signal?: AbortSignal): Promise<unknown> {
     if (signal?.aborted) return null;
     const request = new AbortController();
     const cancel = () => request.abort();
@@ -96,6 +97,10 @@ export function createGuestApi(send: Send = fetch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    services: {
+      catalog: (signal: AbortSignal) => post('services', { kind: 'read' }, signal),
+      request: (command: SubmitServiceRequestV1, signal: AbortSignal) => post('requests', command, signal),
+    },
     async attempt(route: Landing, proof: string, signal: AbortSignal): Promise<'invalid' | 'inspect'> {
       if (route.kind !== 'room' || !validLocator(route.locator) || !validCode(proof)) return 'invalid';
       const current = await post('session', { action: 'inspect' }, signal);
