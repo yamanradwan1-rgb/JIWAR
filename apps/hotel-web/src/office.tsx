@@ -1,3 +1,4 @@
+import { MenuWorkspace } from './menu-workspace.tsx';
 import { FollowUp } from './follow-up.tsx';
 import { ServiceQueue } from './service-queue.tsx';
 import { useLayoutEffect, useState } from 'react';
@@ -10,7 +11,7 @@ import { Reception } from './reception.tsx';
 
 type Api = ReturnType<typeof createOfficeApi>;
 
-export function HotelOffice({ transport, request, reception, roomCode, handover, work, followUp }: Api) {
+export function HotelOffice({ transport, request, reception, roomCode, handover, work, followUp, dining }: Api) {
   const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [visit, setVisit] = useState(0);
@@ -25,30 +26,33 @@ export function HotelOffice({ transport, request, reception, roomCode, handover,
     onLocaleChange={setLocale} onThemeChange={setTheme}
     signedOut={<p>{ar ? 'للدخول مجدّدًا، استخدم وسيلة الدخول المعتمدة في فندقك.'
       : 'Use your hotel’s approved sign-in method to return.'}</p>}>
-    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} work={work} followUp={followUp}
+    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} work={work} followUp={followUp} dining={dining}
       ar={ar} recheck={() => setVisit(v => v + 1)}/>
   </SessionBoundary>;
 }
 
-function Workspace({ request, reception, roomCode, handover, work, followUp, ar, recheck }:
-  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover' | 'work' | 'followUp'> & {
+function Workspace({ request, reception, roomCode, handover, work, followUp, dining, ar, recheck }:
+  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover' | 'work' | 'followUp' | 'dining'> & {
   ar: boolean; recheck: () => void;
 }) {
-  type Tab = 'settings' | 'desk' | 'queue' | 'followUp';
+  type Tab = 'settings' | 'desk' | 'queue' | 'followUp' | 'dining';
   const tabs: Tab[] = ['settings', 'desk', 'queue'];
   if (followUp) tabs.push('followUp');
+  if (dining) tabs.push('dining');
   const [tab, open] = useState<Tab>('settings');
   const [locked, lock] = useState(false);
   const [draft, remember] = useState(false);
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const labels = {
+    dining: t('Manage menus', 'إدارة قوائم الطعام'),
     settings: t('Hotel settings', 'إعدادات الفندق'), desk: t('Reception', 'الاستقبال'),
     queue: t('Service queue', 'طلبات الخدمات'), followUp: t('Service follow-up', 'متابعة الخدمات'),
   };
   const heading = labels[tab];
   function select(value: Tab) {
     if (value === tab || locked) return;
-    if (draft && !window.confirm(t('Discard unsaved hotel settings?', 'هل تريد تجاهل التغييرات غير المحفوظة لإعدادات الفندق؟'))) return;
+    if (draft && !window.confirm(tab === 'dining' ? t('Discard unsaved menu changes?', 'هل تريد تجاهل تعديلات القائمة؟')
+      : t('Discard unsaved hotel settings?', 'هل تريد تجاهل التغييرات غير المحفوظة لإعدادات الفندق؟'))) return;
     remember(false);
     open(value);
   }
@@ -62,8 +66,9 @@ function Workspace({ request, reception, roomCode, handover, work, followUp, ar,
         className={'ji-tab' + (tab === key ? ' ji-tab--active' : '')}
         aria-pressed={tab === key} disabled={locked && tab !== key} onClick={() => select(key)}>{labels[key]}</button>)}
     </nav>
-    {tab === 'followUp' && followUp
-      ? <FollowUp ar={ar} send={followUp} recheck={recheck} lockNavigation={lock}/>
+    {tab === 'dining' && dining
+      ? <MenuWorkspace ar={ar} api={dining} recheck={recheck} lock={lock} remember={remember}/>
+      : tab === 'followUp' && followUp ? <FollowUp ar={ar} send={followUp} recheck={recheck} lockNavigation={lock}/>
       : tab === 'queue' ? <ServiceQueue ar={ar} work={work} recheck={recheck} lockNavigation={lock}/>
       : tab === 'desk' ? <Reception ar={ar} send={reception} roomCode={roomCode} handover={handover} recheck={recheck} lockNavigation={lock}/>
         : <div onChangeCapture={() => remember(true)}>
