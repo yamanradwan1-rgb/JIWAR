@@ -132,7 +132,7 @@ jobs:
                 grep -Eo "tests/office/[a-z0-9-]+[.]test[.]ts:[0-9]+:[0-9]+" /tmp/browser.tap | sort -u | head -n 20
                 exit 1
               fi
-              test "$(awk "/^# pass /{print \$3}" /tmp/browser.tap)" -ge 10
+              test "$(awk "/^# pass /{print \$3}" /tmp/browser.tap)" -ge 12
               for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" /tmp/browser.tap; done
             '
       - name: Reconcile historical browser inventory (not a legacy pass)
