@@ -1,3 +1,5 @@
+import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
+import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
 import type { ServiceActivityQueryV1 } from '../../../packages/contracts/src/service-activity.ts';
 import type { SubmitServiceRequestV1 } from '../../../packages/contracts/src/service-request.ts';
 import type { GuestActivationV1 } from '../../../packages/contracts/src/guest-access.ts';
@@ -70,8 +72,8 @@ export function projectHome(value: unknown): GuestHomeV1 {
   return { version: 1, kind: 'home', profile, revision, room, serverNow, expiresAt, timeZone, officeOpen };
 }
 
-export function createGuestApi(send: Send = fetch) {
-  async function post(resource: 'session' | 'activate' | 'home' | 'services' | 'requests' | 'activity', body: unknown, signal?: AbortSignal): Promise<unknown> {
+export function createGuestApi(send: Send = fetch, wait?: NoticeWatch) {
+  async function post(resource: 'session' | 'activate' | 'home' | 'services' | 'requests' | 'activity' | 'notices', body: unknown, signal?: AbortSignal): Promise<unknown> {
     if (signal?.aborted) return null;
     const request = new AbortController();
     const cancel = () => request.abort();
@@ -98,6 +100,7 @@ export function createGuestApi(send: Send = fetch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    notices: wait && { wait, probe: (query: NoticeQueryV1, signal: AbortSignal) => post('notices', query, signal) },
     activity: (query: ServiceActivityQueryV1, signal: AbortSignal) => post('activity', query, signal),
     services: {
       catalog: (signal: AbortSignal) => post('services', { kind: 'read' }, signal),

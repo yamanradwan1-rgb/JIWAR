@@ -1,3 +1,5 @@
+import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
+import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
 import type { AssigneeQueryV1, QueueQueryV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
 import type { GuestAttemptV1, GuestProofIssueV1 } from '../../../packages/contracts/src/guest-access.ts';
 import type { RoomCardRequestV1 } from '../../../packages/contracts/src/room-card.ts';
@@ -80,11 +82,14 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
-export function createOfficeApi(send: Send = fetch) {
+export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch) {
   type Resource = 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
-    | 'queue' | 'assignees' | 'tasks';
-  async function post(resource: Resource, body: unknown): Promise<unknown> {
+    | 'notices' | 'queue' | 'assignees' | 'tasks';
+  async function post(resource: Resource, body: unknown, signal?: AbortSignal): Promise<unknown> {
+    if (signal?.aborted) return null;
     const timeout = new AbortController();
+    const cancel = () => timeout.abort();
+    signal?.addEventListener('abort', cancel, { once: true });
     const timer = setTimeout(() => timeout.abort(), 15_000);
     try {
       const response = await send('/api/v1/staff/' + resource, {
@@ -94,19 +99,20 @@ export function createOfficeApi(send: Send = fetch) {
         body: JSON.stringify(body),
       });
       const mime = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
-      if (response.status === 200 && !response.redirected && mime === 'application/json') {
+      if (!timeout.signal.aborted && response.status === 200 && !response.redirected && mime === 'application/json') {
         return await response.json();
       }
     } catch { /* On transport failure the caller distinguishes reads from uncertain writes. */ }
-    finally { clearTimeout(timer); }
+    finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
     return null;
   }
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
     work: {
-      queue: (query: QueueQueryV1) => post('queue', query),
-      assignees: (query: AssigneeQueryV1) => post('assignees', query),
+      notices: wait && { wait, probe: (query: NoticeQueryV1, signal: AbortSignal) => post('notices', query, signal) },
+      queue: (query: QueueQueryV1, signal?: AbortSignal) => post('queue', query, signal),
+      assignees: (query: AssigneeQueryV1, signal?: AbortSignal) => post('assignees', query, signal),
       task: (command: StaffTaskV1) => post('tasks', command),
     },
     handover: {

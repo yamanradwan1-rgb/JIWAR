@@ -1,6 +1,7 @@
+import { useServiceRefresh } from '../../../packages/ui/src/service-refresh.ts';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, ClipboardList, RefreshCw, Search } from 'lucide-react';
-import type { QueueQueryV1, QueueItemV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
+import type { AssigneeQueryV1, QueueQueryV1, QueueItemV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
 import type { ServiceRequestStatusV1 as Status } from '../../../packages/contracts/src/service-request.ts';
 import type { createOfficeApi } from './office-api.ts';
 import {
@@ -13,7 +14,7 @@ type Props = {
   ar: boolean; work: ReturnType<typeof createOfficeApi>['work']; recheck: () => void;
   lockNavigation: (value: boolean) => void;
 };
-type Review = { kind: 'review'; row: Task; action: Action; allowed: Queue['operations']; roster?: Roster };
+type Review = { kind: 'review'; row: Task; action: Action; allowed: Queue['operations']; roster?: Roster; scan?: AssigneeQueryV1 };
 type Held = { command: StaffTaskV1; previous: Status };
 type Notice = 'changed' | 'replayed' | 'stale' | 'conflict' | 'invalid_transition' | 'review_required' | 'check';
 type Screen =
@@ -68,7 +69,7 @@ function Summary({ item, ar }: { item: QueueItemV1; ar: boolean }) {
         <bdi>{task.title[ar ? 'ar' : 'en']}</bdi> × {task.quantity.toLocaleString(lang)}
         {' · '}{t('Room', 'الغرفة')} <bdi dir="ltr">{task.room}</bdi>
       </> : t('Supervisor review required', 'مراجعة المشرف مطلوبة')}</h3>
-      <strong data-queue-status>{states[item.status]}</strong>
+      <strong data-queue-status aria-live="polite">{states[item.status]}</strong>
     </div>
     <p className="jq-meta">{t('Request reference', 'مرجع الطلب')}: <bdi dir="ltr" data-queue-reference>{item.reference}</bdi></p>
     <p className="jq-meta">{t('Version', 'النسخة')} {item.version.toLocaleString(lang)} · {date.format(item.createdAt)} <bdi dir="ltr">UTC</bdi></p>
@@ -198,6 +199,42 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
   const active = useRef(false);
   const pending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const scope = view.kind === 'list' ? view.query : view.kind === 'review' ? view.row : null;
+  const { masked, paused } = useServiceRefresh(work.notices, scope, heading, async (signal, reset) => {
+    if (view.kind !== 'list' && view.kind !== 'review') return 'unavailable';
+    const query = reset ? {} : view.kind === 'list' ? view.query : { reference: view.row.reference };
+    const page = readQueue(await work.queue(query, signal), query);
+    if (page.kind !== 'queue') {
+      if (page.kind === 'signed_out' || page.kind === 'step_up') return 'signed_out';
+      return page.kind === 'denied' ? 'denied' : 'unavailable';
+    }
+    if (reset) return () => show({ kind: 'list', page, query, notice: 'check' });
+    if (view.kind === 'list') {
+      if (page.asOf < view.page.asOf || page.items.some(item => {
+        const old = view.page.items.find(row => row.reference === item.reference);
+        return old && (item.version < old.version || (item.version === old.version && item.status !== old.status));
+      })) return 'unavailable';
+      return () => show({ ...view, page });
+    }
+    const row = page.items[0];
+    if (!row || row.kind !== 'task' || row.version !== view.row.version
+      || !availableActions(row, page.operations).includes(view.action)) {
+      return () => show({ kind: 'list', page, query, notice: 'stale' });
+    }
+    if (view.roster) {
+      const candidates = readCandidates(await work.assignees(view.scan ?? {}, signal), view.scan ?? {});
+      if (candidates.kind !== 'assignees') return candidates.kind === 'denied' ? 'denied' : 'unavailable';
+      const previous = view.roster.items;
+      if (previous.length !== candidates.items.length || candidates.items.some((candidate, i) =>
+        candidate.targetId !== previous[i].targetId || candidate.targetRevision !== previous[i].targetRevision)) {
+        return () => show({ kind: 'list', page, query, notice: 'stale' });
+      }
+    }
+    return () => { /* Existing confirmation concerns this exact current record. */ };
+  }, why => {
+    if (why === 'signed_out') recheck();
+    else show({ kind: why });
+  });
   const locked = view.kind === 'sending' || view.kind === 'unknown';
   useLayoutEffect(() => {
     active.current = true;
@@ -238,7 +275,7 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
     const query = afterId ? { afterId } : {};
     void perform(async () => {
       const roster = readCandidates(await work.assignees(query), query);
-      return roster.kind === 'assignees' ? { ...next, roster } : roster;
+      return roster.kind === 'assignees' ? { ...next, roster, scan: query } : roster;
     });
   }
 
@@ -263,9 +300,16 @@ export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
 
   const denied = view.kind === 'denied';
   const expired = view.kind === 'signed_out' || view.kind === 'step_up';
+  if (masked) return <p role="status">{t('Checking assignments…', 'نتحقّق من المهام…')}</p>;
   return <div className="jq" role="region" aria-labelledby="jq-title" aria-busy={view.kind === 'checking' || view.kind === 'sending'}>
     <h2 tabIndex={-1} ref={heading} id="jq-title"><ClipboardList size={22} aria-hidden/>
       {t('Service queue', 'طلبات الخدمات')}</h2>
+    {paused && <>
+      <p role="status">{t('Live updates paused. Refresh to check the latest status.',
+        'التحديث المباشر متوقّف مؤقتًا. حدّث الحالة يدويًا.')}</p>
+      {view.kind === 'review' && <button type="button" className={button} onClick={() => load({ reference: view.row.reference })}>
+        {t('Refresh request', 'تحديث الطلب')}</button>}
+    </>}
     {view.kind === 'checking' && <p role="status">{t('Checking assignments…', 'نتحقّق من المهام…')}</p>}
     {view.kind === 'sending' && <p role="status">{t('Recording your action…', 'نسجّل الإجراء…')}</p>}
     {view.kind === 'list' && <List ar={ar} screen={view} load={load} review={review}/>}
