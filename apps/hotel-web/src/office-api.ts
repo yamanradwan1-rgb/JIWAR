@@ -1,3 +1,4 @@
+import type { FollowUpQueryV1 } from '../../../packages/contracts/src/follow-up.ts';
 import type { NoticeQueryV1 } from '../../../packages/contracts/src/notifications.ts';
 import type { NoticeWatch } from '../../../packages/api-client/src/notice-watch.ts';
 import type { AssigneeQueryV1, QueueReadV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
@@ -82,8 +83,8 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
-export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch) {
-  type Resource = 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
+export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch, followUpEnabled = false) {
+  type Resource = 'follow-up' | 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
     | 'notices' | 'queue' | 'assignees' | 'tasks';
   async function post(resource: Resource, body: unknown, signal?: AbortSignal): Promise<unknown> {
     if (signal?.aborted) return null;
@@ -109,6 +110,9 @@ export function createOfficeApi(send: Send = fetch, wait?: NoticeWatch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    followUp: followUpEnabled ? (query: FollowUpQueryV1, signal?: AbortSignal) =>
+      post('follow-up', query.kind === 'list' ? { kind: 'list' }
+        : { kind: query.kind, alertId: query.alertId, operationId: query.operationId }, signal) : undefined,
     work: {
       notices: wait && { wait, probe: (query: NoticeQueryV1, signal: AbortSignal) => post('notices', query, signal) },
       queue: (query: QueueReadV1, signal?: AbortSignal) => post('queue', query, signal),
