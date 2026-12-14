@@ -51,7 +51,7 @@ jobs:
             grep -E '^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )' "$report"
             test "$rc" = 0
             expected=34
-            if test "$suite" = contracts; then expected=145; fi
+            if test "$suite" = contracts; then expected=147; fi
             test "$(awk '/^# pass [0-9]+$/ {print $3}' "$report")" -ge "$expected"
             for count in fail cancelled skipped todo; do grep -Fxq "# $count 0" "$report"; done
           done
@@ -83,7 +83,7 @@ jobs:
               node --test --test-reporter=tap --test-concurrency=1 tests/integration/*.test.ts >/tmp/pg.tap || rc=$?
               grep -E "^(# (tests|pass|fail|skipped|cancelled|todo|duration_ms) |not ok )" /tmp/pg.tap
               test "$rc" = 0
-              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/pg.tap)" -ge 109
+              test "$(awk "/^# pass [0-9]+$/{print \$3}" /tmp/pg.tap)" -ge 114
               for count in fail cancelled skipped todo; do
                 grep -Fxq "# $count 0" /tmp/pg.tap
               done
