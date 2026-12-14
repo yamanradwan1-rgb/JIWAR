@@ -1,0 +1,10 @@
+.jh { max-width: 44rem; min-width: 0; }
+.jh h3:focus { outline: 0; }
+.jh form { display: grid; gap: 10px; border-top: 1px solid var(--border); margin-block-start: 8px; padding-block-start: 20px; min-width: 0; }
+.jh .ji-button { justify-self: start; }
+.jh-reference { display: grid; gap: 6px; min-width: 0; }
+.jh-reference span { font-size: 13px; color: var(--muted); }
+.jh-reference code, .jh-code { min-width: 0; overflow-wrap: anywhere; user-select: all; text-align: start; font-size: 15px; }
+.jh-code { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 16px; font-size: 19px; }
+@media (max-width: 560px) { .jh .ji-button { justify-self: stretch; } }
+@media print { .jh { display: none !important; } }
