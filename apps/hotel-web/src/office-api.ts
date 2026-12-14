@@ -1,3 +1,4 @@
+import type { AssigneeQueryV1, QueueQueryV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
 import type { GuestAttemptV1, GuestProofIssueV1 } from '../../../packages/contracts/src/guest-access.ts';
 import type { RoomCardRequestV1 } from '../../../packages/contracts/src/room-card.ts';
 import type { ReceptionCommandV1 } from '../../../packages/contracts/src/stays.ts';
@@ -80,7 +81,8 @@ function result(command: PropertyCommandV1, value: unknown): PropertyViewV1 {
 type Send = (url: string, options: RequestInit) => Promise<Response>;
 
 export function createOfficeApi(send: Send = fetch) {
-  type Resource = 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw';
+  type Resource = 'session' | 'property' | 'reception' | 'room-code' | 'handover/issue' | 'handover/status' | 'handover/withdraw'
+    | 'queue' | 'assignees' | 'tasks';
   async function post(resource: Resource, body: unknown): Promise<unknown> {
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), 15_000);
@@ -102,6 +104,11 @@ export function createOfficeApi(send: Send = fetch) {
 
   return {
     transport: (action: 'inspect' | 'sign_out') => post('session', { action }),
+    work: {
+      queue: (query: QueueQueryV1) => post('queue', query),
+      assignees: (query: AssigneeQueryV1) => post('assignees', query),
+      task: (command: StaffTaskV1) => post('tasks', command),
+    },
     handover: {
       issue: (input: GuestProofIssueV1) => post('handover/issue', input),
       status: (input: GuestAttemptV1) => post('handover/status', input),

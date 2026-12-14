@@ -1,3 +1,4 @@
+import { ServiceQueue } from './service-queue.tsx';
 import { useLayoutEffect, useState } from 'react';
 import type { PropertyViewV1 } from '../../../packages/contracts/src/property.ts';
 import { SessionBoundary } from '../../../packages/ui/src/session-boundary.tsx';
@@ -8,7 +9,7 @@ import { Reception } from './reception.tsx';
 
 type Api = ReturnType<typeof createOfficeApi>;
 
-export function HotelOffice({ transport, request, reception, roomCode, handover }: Api) {
+export function HotelOffice({ transport, request, reception, roomCode, handover, work }: Api) {
   const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [visit, setVisit] = useState(0);
@@ -23,39 +24,43 @@ export function HotelOffice({ transport, request, reception, roomCode, handover 
     onLocaleChange={setLocale} onThemeChange={setTheme}
     signedOut={<p>{ar ? 'للدخول مجدّدًا، استخدم وسيلة الدخول المعتمدة في فندقك.'
       : 'Use your hotel’s approved sign-in method to return.'}</p>}>
-    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} ar={ar} recheck={() => setVisit(v => v + 1)}/>
+    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} work={work} ar={ar} recheck={() => setVisit(v => v + 1)}/>
   </SessionBoundary>;
 }
 
-function Workspace({ request, reception, roomCode, handover, ar, recheck }:
-  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover'> & {
+function Workspace({ request, reception, roomCode, handover, work, ar, recheck }:
+  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover' | 'work'> & {
   ar: boolean; recheck: () => void;
 }) {
-  const [desk, open] = useState(false);
+  type Tab = 'settings' | 'desk' | 'queue';
+  const [tab, open] = useState<Tab>('settings');
   const [locked, lock] = useState(false);
   const [draft, remember] = useState(false);
   const t = (en: string, arabic: string) => ar ? arabic : en;
-  function select(value: boolean) {
-    if (value === desk || locked) return;
-    if (draft && !window.confirm(t('Discard unsaved settings and open reception?',
-      'هل تريد تجاهل التغييرات غير المحفوظة وفتح الاستقبال؟'))) return;
+  const labels = {
+    settings: t('Hotel settings', 'إعدادات الفندق'), desk: t('Reception', 'الاستقبال'),
+    queue: t('Service queue', 'طلبات الخدمات'),
+  };
+  const heading = labels[tab];
+  function select(value: Tab) {
+    if (value === tab || locked) return;
+    if (draft && !window.confirm(t('Discard unsaved hotel settings?', 'هل تريد تجاهل التغييرات غير المحفوظة لإعدادات الفندق؟'))) return;
     remember(false);
     open(value);
   }
   useLayoutEffect(() => {
-    document.title = desk ? (ar ? 'الاستقبال | جِوار' : 'Reception | JIWAR')
-      : (ar ? 'إعدادات الفندق | جِوار' : 'Hotel settings | JIWAR');
+    document.title = heading + (ar ? ' | جِوار' : ' | JIWAR');
     return () => { document.title = ar ? 'مساحة الموظفين | جِوار' : 'Staff workspace | JIWAR'; };
-  }, [desk, ar]);
+  }, [heading, ar]);
   return <>
     <nav className="jr-tabs" aria-label={t('Hotel workspace', 'أدوات الفندق')}>
-      <button type="button" className={'ji-tab' + (desk ? '' : ' ji-tab--active')}
-        aria-pressed={!desk} disabled={locked} onClick={() => select(false)}>{t('Hotel settings', 'إعدادات الفندق')}</button>
-      <button type="button" className={'ji-tab' + (desk ? ' ji-tab--active' : '')}
-        aria-pressed={desk} onClick={() => select(true)}>{t('Reception', 'الاستقبال')}</button>
+      {(['settings', 'desk', 'queue'] as const).map(key => <button type="button" key={key}
+        className={'ji-tab' + (tab === key ? ' ji-tab--active' : '')}
+        aria-pressed={tab === key} disabled={locked && tab !== key} onClick={() => select(key)}>{labels[key]}</button>)}
     </nav>
-    {desk ? <Reception ar={ar} send={reception} roomCode={roomCode} handover={handover} recheck={recheck} lockNavigation={lock}/>
-      : <div onChangeCapture={() => remember(true)}>
+    {tab === 'queue' ? <ServiceQueue ar={ar} work={work} recheck={recheck} lockNavigation={lock}/>
+      : tab === 'desk' ? <Reception ar={ar} send={reception} roomCode={roomCode} handover={handover} recheck={recheck} lockNavigation={lock}/>
+        : <div onChangeCapture={() => remember(true)}>
         <Settings request={request} ar={ar} recheck={recheck} onReload={() => remember(false)}/>
       </div>}
   </>;

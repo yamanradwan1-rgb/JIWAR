@@ -1,0 +1,296 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Check, ClipboardList, RefreshCw, Search } from 'lucide-react';
+import type { QueueQueryV1, QueueItemV1, StaffTaskV1 } from '../../../packages/contracts/src/service-activity.ts';
+import type { ServiceRequestStatusV1 as Status } from '../../../packages/contracts/src/service-request.ts';
+import type { createOfficeApi } from './office-api.ts';
+import {
+  acknowledge, availableActions, prepareChange, readCandidates, readQueue, requestReference,
+  type Action, type Decision, type Queue, type Roster, type Task,
+} from './queue-api.ts';
+import './service-queue.css';
+
+type Props = {
+  ar: boolean; work: ReturnType<typeof createOfficeApi>['work']; recheck: () => void;
+  lockNavigation: (value: boolean) => void;
+};
+type Review = { kind: 'review'; row: Task; action: Action; allowed: Queue['operations']; roster?: Roster };
+type Held = { command: StaffTaskV1; previous: Status };
+type Notice = 'changed' | 'replayed' | 'stale' | 'conflict' | 'invalid_transition' | 'review_required' | 'check';
+type Screen =
+  | { kind: 'checking' | 'sending' | 'denied' | 'invalid' | 'unavailable' | 'signed_out' | 'step_up' }
+  | { kind: 'list'; page: Queue; query: QueueQueryV1; notice?: Notice }
+  | Review | ({ kind: 'unknown' } & Held);
+const button = 'ji-button ji-button--secondary';
+const apply = 'ji-button ji-button--primary';
+
+function labels(ar: boolean) {
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const states = {
+    new: t('Received', 'استُلم الطلب'), accepted: t('Accepted', 'قُبل الطلب'),
+    in_progress: t('In progress', 'قيد التنفيذ'), completed: t('Completed', 'اكتمل التنفيذ'),
+  };
+  const actions = {
+    assign: t('Assign', 'إسناد'), accept: t('Accept request', 'قبول الطلب'),
+    start: t('Start work', 'بدء التنفيذ'), complete: t('Complete request', 'إنهاء الطلب'),
+  };
+  const confirmation = {
+    assign: t('Confirm assignment', 'تأكيد الإسناد'), accept: t('Confirm acceptance', 'تأكيد القبول'),
+    start: t('Confirm start', 'تأكيد البدء'), complete: t('Confirm completion', 'تأكيد الإنهاء'),
+  };
+  const reasons = {
+    coverage: t('Shift coverage', 'تغطية المناوبة'), rotation: t('Rotation', 'التناوب'),
+    leave: t('Leave', 'إجازة'), correction: t('Correction', 'تصحيح'),
+  };
+  const messages: Record<Notice, string> = {
+    changed: t('Action recorded. Current request below.', 'سُجّل الإجراء. راجع الحالة الحالية أدناه.'),
+    replayed: t('Original action confirmed, not repeated.', 'تأكّد الإجراء الأصلي دون تكراره.'),
+    stale: t('Another update arrived first. Review the latest version.', 'سبقك تعديل آخر. راجع النسخة الأحدث.'),
+    conflict: t('Action conflict. Check the current assignment.', 'تعارض في الإجراء. راجع الإسناد الحالي.'),
+    invalid_transition: t('Action not permitted at this stage.', 'الإجراء غير متاح في هذه المرحلة.'),
+    review_required: t('Ask your supervisor to review this request.', 'اطلب مراجعة هذا الطلب من المشرف.'),
+    check: t('Current record only. This does not confirm who made a change.', 'هذا هو السجلّ الحالي فقط. لا يثبت هوية من أجرى التغيير.'),
+  };
+  const date = new Intl.DateTimeFormat(ar ? 'ar-JO' : 'en-GB', {
+    timeZone: 'UTC', hour12: false, year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+  return { t, states, actions, confirmation, reasons, messages, date };
+}
+
+function short(id: string) { return id.slice(0, 6) + '…' + id.slice(-6); }
+
+function Summary({ item, ar }: { item: QueueItemV1; ar: boolean }) {
+  const { t, states, date } = labels(ar);
+  const lang = ar ? 'ar-JO' : 'en-GB';
+  const task = item.kind === 'task' ? item : null;
+  return <>
+    <div className="jq-line">
+      <h3>{task ? <>
+        <bdi>{task.title[ar ? 'ar' : 'en']}</bdi> × {task.quantity.toLocaleString(lang)}
+        {' · '}{t('Room', 'الغرفة')} <bdi dir="ltr">{task.room}</bdi>
+      </> : t('Supervisor review required', 'مراجعة المشرف مطلوبة')}</h3>
+      <strong data-queue-status>{states[item.status]}</strong>
+    </div>
+    <p className="jq-meta">{t('Request reference', 'مرجع الطلب')}: <bdi dir="ltr" data-queue-reference>{item.reference}</bdi></p>
+    <p className="jq-meta">{t('Version', 'النسخة')} {item.version.toLocaleString(lang)} · {date.format(item.createdAt)} <bdi dir="ltr">UTC</bdi></p>
+    {task && <>
+      {task.note && <p className="jq-note"><bdi dir="auto">{task.note}</bdi></p>}
+      <p>{!task.assignedTo ? t('Unassigned', 'لم يُسند بعد') : <>
+        {task.assignedToMe ? t('Assigned to you', 'مُسند إليك') :
+          <>{t('Assigned to staff reference', 'مُسند إلى مرجع الموظف')} <bdi dir="ltr">{short(task.assignedTo)}</bdi></>}
+        {!task.assignmentCurrent && task.status !== 'completed' && t(' · Review assignment', ' · راجع الإسناد')}
+      </>}</p>
+    </>}
+  </>;
+}
+
+function Confirm({ review, ar, send, cancel, more }: {
+  review: Review; ar: boolean; send: (input: Decision) => void; cancel: () => void;
+  more: (after?: string) => void;
+}) {
+  const { t, actions, confirmation, reasons } = labels(ar);
+  const { row, action, roster } = review;
+  const [id, select] = useState('');
+  const [reason, setReason] = useState<Decision['reason']>();
+  const [delivered, mark] = useState(false);
+  const candidates = roster?.items.filter(candidate => candidate.targetId !== row.assignedTo) ?? [];
+  const target = candidates.find(candidate => candidate.targetId === id);
+  const ready = action === 'complete' ? delivered
+    : action !== 'assign' || (!!target && (!row.assignedTo || !!reason));
+  return <div className="jq-review">
+    <h2>{actions[action]}</h2>
+    <Summary ar={ar} item={row}/>
+    {action === 'assign' && roster && <>
+      <p>{t('Match the staff reference with your duty roster. Assignment does not accept a request.',
+        'طابِق مرجع الموظّف مع جدول المناوبة. إسناد الطلب لا يعني قبوله.')}</p>
+      {candidates.length ? <label>{t('Staff reference', 'مرجع الموظف')}
+        <select value={id} onChange={e => select(e.target.value)}>
+          <option value="">{t('Choose a reference', 'اختر مرجعًا')}</option>
+          {candidates.map(({ targetId }) => <option key={targetId} dir="ltr" value={targetId}>
+            {candidates.some(c => c.targetId !== targetId && short(c.targetId) === short(targetId))
+              ? targetId : short(targetId)}
+          </option>)}
+        </select></label> : <p role="status">{t('No eligible replacement on this page.', 'لا يوجد موظف مؤهّل في هذه الصفحة.')}</p>}
+      <div className="jq-actions">
+        <button className={button} type="button" onClick={() => more()}>{t('Refresh choices', 'تحديث الخيارات')}</button>
+        {roster.more && <button className={button} type="button" onClick={() => more(roster.items.at(-1)?.targetId)}>
+          {t('Next choices', 'خيارات أخرى')}</button>}
+      </div>
+      {row.assignedTo && <label>{t('Reason for reassignment', 'سبب إعادة الإسناد')}
+        <select value={reason ?? ''} onChange={e => setReason((Object.keys(reasons) as (keyof typeof reasons)[])
+          .find(key => key === e.target.value))}>
+          <option value="">{t('Choose a reason', 'اختر السبب')}</option>
+          {Object.entries(reasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>}
+    </>}
+    {action === 'complete' && <label className="jq-check">
+      <input type="checkbox" checked={delivered} onChange={e => mark(e.target.checked)}/>
+      {t('I confirmed delivery', 'تأكّدت من التسليم')}</label>}
+    <div className="jq-actions">
+      <button type="button" className={apply} disabled={!ready} onClick={() => send({ target, reason, delivered })}>
+        <Check aria-hidden size={16}/>{confirmation[action]}</button>
+      <button type="button" className={button} onClick={cancel}>{t('Cancel', 'إلغاء')}</button>
+    </div>
+  </div>;
+}
+
+function List({ ar, screen, load, review }: {
+  ar: boolean; screen: Extract<Screen, { kind: 'list' }>;
+  load: (query: QueueQueryV1) => void; review: (next: Review) => void;
+}) {
+  const { page, query, notice } = screen;
+  const { t, states, actions, messages, date } = labels(ar);
+  const [reference, setReference] = useState(query.reference ?? '');
+  const [invalid, markInvalid] = useState(false);
+  const [filter, setFilter] = useState<Status | undefined>(query.status);
+  const last = page.items.at(-1);
+  return <>
+    {notice && <p role="status" className="jq-feed">{messages[notice]}</p>}
+    <div className="jq-line">
+      <p className="jq-meta">{t('Last checked', 'آخر تحقّق')}: {date.format(page.asOf)} <bdi dir="ltr">UTC</bdi></p>
+      <button type="button" className={button} onClick={() => load({})}>
+        <RefreshCw size={16} aria-hidden/>{t('Refresh queue', 'تحديث قائمة الطلبات')}</button>
+    </div>
+    <div className="jq-filters">
+      <form onSubmit={e => {
+        e.preventDefault();
+        const id = requestReference(reference);
+        if (id) load({ reference: id });
+        else markInvalid(true);
+      }}>
+        <label>{t('Request reference', 'مرجع الطلب')}
+          <input dir="ltr" value={reference} autoComplete="off" spellCheck={false} aria-invalid={invalid}
+            onChange={e => { setReference(e.target.value); markInvalid(false); }}/>
+        </label>
+        <button className={button} type="submit"><Search aria-hidden size={16}/>{t('Find request', 'البحث عن الطلب')}</button>
+      </form>
+      <form onSubmit={e => { e.preventDefault(); load(filter ? { status: filter } : {}); }}>
+        <label>{t('Status', 'الحالة')}
+          <select value={filter ?? ''} onChange={e => setFilter((Object.keys(states) as Status[])
+            .find(key => key === e.target.value))}>
+            <option value="">{t('All active', 'كل الطلبات النشطة')}</option>
+            {Object.entries(states).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
+          </select>
+        </label>
+        <button className={button} type="submit">{t('Show requests', 'عرض الطلبات')}</button>
+      </form>
+    </div>
+    {invalid && <p role="alert">{t('Enter the full request reference.', 'أدخل مرجع الطلب كاملًا.')}</p>}
+    {page.items.length === 0
+      ? <p role="status">{t('No matching requests for your current duties.', 'لا توجد طلبات مطابقة ضمن مهامك الحالية.')}</p>
+      : <ul>{page.items.map(item => <li key={item.reference} data-queue-item>
+        <Summary item={item} ar={ar}/>
+        {item.kind === 'task' && <div className="jq-actions">
+          {availableActions(item, page.operations).map(action => <button key={action} className={apply}
+            type="button" onClick={() => review({ kind: 'review', action, row: item, allowed: page.operations })}>
+            {actions[action]}</button>)}
+        </div>}
+      </li>)}</ul>}
+    {last && page.more && <button type="button" className={button} onClick={() => load({
+      ...query, before: { reference: last.reference, createdAt: last.createdAt },
+    })}>{t('Older requests', 'طلبات أقدم')}</button>}
+  </>;
+}
+
+export function ServiceQueue({ work, ar, lockNavigation, recheck }: Props) {
+  const { t } = labels(ar);
+  const [view, show] = useState<Screen>({ kind: 'checking' });
+  const active = useRef(false);
+  const pending = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const locked = view.kind === 'sending' || view.kind === 'unknown';
+  useLayoutEffect(() => {
+    active.current = true;
+    let current = true;
+    void work.queue({}).then(raw => {
+      if (!current) return;
+      const page = readQueue(raw, {});
+      show(page.kind === 'queue' ? { kind: 'list', page, query: {} } : page);
+    });
+    return () => { current = false; active.current = false; };
+  }, [work]);
+  useLayoutEffect(() => {
+    lockNavigation(locked);
+    if (view.kind !== 'checking' && view.kind !== 'sending') heading.current?.focus();
+  }, [locked, lockNavigation, view.kind]);
+
+  async function perform(job: () => Promise<Screen>, held?: Held) {
+    if (!active.current || pending.current || document.hidden) return;
+    pending.current = true;
+    show({ kind: held ? 'sending' : 'checking' });
+    try {
+      const next = await job();
+      if (active.current) show(next);
+    } catch {
+      if (active.current) show(held ? { kind: 'unknown', ...held } : { kind: 'unavailable' });
+    } finally { pending.current = false; }
+  }
+
+  async function queue(query: QueueQueryV1, notice?: Notice, minimumVersion?: number): Promise<Screen> {
+    const page = readQueue(await work.queue(query), query);
+    if (page.kind !== 'queue') return page;
+    if (minimumVersion && (!page.items[0] || page.items[0].version < minimumVersion)) return { kind: 'unavailable' };
+    return { kind: 'list', page, query, notice };
+  }
+  const load = (query: QueueQueryV1) => void perform(() => queue(query));
+  function review(next: Review, afterId?: string) {
+    if (next.action !== 'assign') { show(next); return; }
+    const query = afterId ? { afterId } : {};
+    void perform(async () => {
+      const roster = readCandidates(await work.assignees(query), query);
+      return roster.kind === 'assignees' ? { ...next, roster } : roster;
+    });
+  }
+
+  function submit(held: Held) {
+    const { command, previous } = held;
+    void perform(async () => {
+      const result = acknowledge(await work.task(command), command, previous);
+      if (!active.current) return { kind: 'unavailable' };
+      if (result.kind === 'unknown') return { kind: 'unknown', ...held };
+      // A replay confirms that command only. Reconcile against a fresh scoped
+      // projection rather than painting an old receipt as today's queue.
+      const query = { reference: command.reference };
+      if (result.kind === 'changed' || result.kind === 'replayed' || result.kind === 'stale') {
+        return queue(query, result.kind, result.version);
+      }
+      if (result.kind === 'invalid_transition' || result.kind === 'conflict' || result.kind === 'review_required') {
+        return queue(query, result.kind);
+      }
+      return { kind: result.kind };
+    }, held);
+  }
+
+  const denied = view.kind === 'denied';
+  const expired = view.kind === 'signed_out' || view.kind === 'step_up';
+  return <div className="jq" role="region" aria-labelledby="jq-title" aria-busy={view.kind === 'checking' || view.kind === 'sending'}>
+    <h2 tabIndex={-1} ref={heading} id="jq-title"><ClipboardList size={22} aria-hidden/>
+      {t('Service queue', 'طلبات الخدمات')}</h2>
+    {view.kind === 'checking' && <p role="status">{t('Checking assignments…', 'نتحقّق من المهام…')}</p>}
+    {view.kind === 'sending' && <p role="status">{t('Recording your action…', 'نسجّل الإجراء…')}</p>}
+    {view.kind === 'list' && <List ar={ar} screen={view} load={load} review={review}/>}
+    {view.kind === 'review' && <Confirm ar={ar} review={view} more={after => review(view, after)}
+      cancel={() => load({ reference: view.row.reference })} send={decision => {
+        const command = prepareChange(view.row, view.allowed, view.action, decision);
+        if (command) submit({ command, previous: view.row.status });
+        else show({ kind: 'invalid' });
+      }}/>}
+    {view.kind === 'unknown' && <>
+      <p role="alert">{t('No confirmation. Check the request or retry this exact action. Do not repeat the physical delivery.',
+        'لم يصل التأكيد. تحقّق من الطلب أو أعد إرسال الإجراء نفسه. لا تكرّر التسليم الفعلي.')}</p>
+      <div className="jq-actions">
+        <button type="button" className={apply} onClick={() => submit(view)}>
+          {t('Retry same action', 'إعادة إرسال الإجراء نفسه')}</button>
+        <button type="button" className={button} onClick={() => void perform(() => queue({ reference: view.command.reference }, 'check'))}>
+          {t('Check request', 'التحقّق من الطلب')}</button>
+      </div>
+    </>}
+    {(denied || expired || view.kind === 'invalid' || view.kind === 'unavailable') && <>
+      <p role="alert">{denied ? t('This action or queue is outside your current duties.', 'هذا الإجراء أو قائمة الطلبات خارج مهامك الحالية.')
+        : expired ? t('Verify your staff session.', 'تحقّق من جلسة الموظّف.')
+          : t('Could not verify this request. Refresh the queue before acting.', 'تعذّر التحقّق من الطلب. حدّث القائمة قبل اتخاذ إجراء.')}</p>
+      <button type="button" className={button} onClick={expired ? recheck : () => load({})}>
+        {expired ? t('Check session', 'التحقّق من الجلسة') : t('Refresh queue', 'تحديث قائمة الطلبات')}</button>
+    </>}
+  </div>;
+}
