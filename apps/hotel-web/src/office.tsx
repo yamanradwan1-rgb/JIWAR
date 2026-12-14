@@ -1,3 +1,4 @@
+import { FollowUp } from './follow-up.tsx';
 import { ServiceQueue } from './service-queue.tsx';
 import { useLayoutEffect, useState } from 'react';
 import type { PropertyViewV1 } from '../../../packages/contracts/src/property.ts';
@@ -9,7 +10,7 @@ import { Reception } from './reception.tsx';
 
 type Api = ReturnType<typeof createOfficeApi>;
 
-export function HotelOffice({ transport, request, reception, roomCode, handover, work }: Api) {
+export function HotelOffice({ transport, request, reception, roomCode, handover, work, followUp }: Api) {
   const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [visit, setVisit] = useState(0);
@@ -24,22 +25,25 @@ export function HotelOffice({ transport, request, reception, roomCode, handover,
     onLocaleChange={setLocale} onThemeChange={setTheme}
     signedOut={<p>{ar ? 'للدخول مجدّدًا، استخدم وسيلة الدخول المعتمدة في فندقك.'
       : 'Use your hotel’s approved sign-in method to return.'}</p>}>
-    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} work={work} ar={ar} recheck={() => setVisit(v => v + 1)}/>
+    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} work={work} followUp={followUp}
+      ar={ar} recheck={() => setVisit(v => v + 1)}/>
   </SessionBoundary>;
 }
 
-function Workspace({ request, reception, roomCode, handover, work, ar, recheck }:
-  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover' | 'work'> & {
+function Workspace({ request, reception, roomCode, handover, work, followUp, ar, recheck }:
+  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover' | 'work' | 'followUp'> & {
   ar: boolean; recheck: () => void;
 }) {
-  type Tab = 'settings' | 'desk' | 'queue';
+  type Tab = 'settings' | 'desk' | 'queue' | 'followUp';
+  const tabs: Tab[] = ['settings', 'desk', 'queue'];
+  if (followUp) tabs.push('followUp');
   const [tab, open] = useState<Tab>('settings');
   const [locked, lock] = useState(false);
   const [draft, remember] = useState(false);
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const labels = {
     settings: t('Hotel settings', 'إعدادات الفندق'), desk: t('Reception', 'الاستقبال'),
-    queue: t('Service queue', 'طلبات الخدمات'),
+    queue: t('Service queue', 'طلبات الخدمات'), followUp: t('Service follow-up', 'متابعة الخدمات'),
   };
   const heading = labels[tab];
   function select(value: Tab) {
@@ -54,11 +58,13 @@ function Workspace({ request, reception, roomCode, handover, work, ar, recheck }
   }, [heading, ar]);
   return <>
     <nav className="jr-tabs" aria-label={t('Hotel workspace', 'أدوات الفندق')}>
-      {(['settings', 'desk', 'queue'] as const).map(key => <button type="button" key={key}
+      {tabs.map(key => <button type="button" key={key}
         className={'ji-tab' + (tab === key ? ' ji-tab--active' : '')}
         aria-pressed={tab === key} disabled={locked && tab !== key} onClick={() => select(key)}>{labels[key]}</button>)}
     </nav>
-    {tab === 'queue' ? <ServiceQueue ar={ar} work={work} recheck={recheck} lockNavigation={lock}/>
+    {tab === 'followUp' && followUp
+      ? <FollowUp ar={ar} send={followUp} recheck={recheck} lockNavigation={lock}/>
+      : tab === 'queue' ? <ServiceQueue ar={ar} work={work} recheck={recheck} lockNavigation={lock}/>
       : tab === 'desk' ? <Reception ar={ar} send={reception} roomCode={roomCode} handover={handover} recheck={recheck} lockNavigation={lock}/>
         : <div onChangeCapture={() => remember(true)}>
         <Settings request={request} ar={ar} recheck={recheck} onReload={() => remember(false)}/>

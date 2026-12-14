@@ -6,7 +6,7 @@ Astra 6.3 Persistent. الكاتب الوحيد prime عند تكليفه بهذ
 
 ## ملخص الاستئناف الحالي
 
-- Generation 2: [active reservation](../../RECOVERY.md), see dated review entries below. Earlier records are historical.
+- Generation 2: [latest service decision](../../evidence/W13-journey.md) and [active reservation](../../RECOVERY.md). Resume with the last dated entry below. Earlier records are historical.
 
 - 2026-12-13T05:03:25Z · Cross-lane compatibility confirmed for Worker 2’s five plans · Prime / review · W01-FE-R4, W01 / FR-01–28, NFR-01–12 (acceptance v1).
 - checkpoint/w01-prime · Reviewed d39dde9 against 71dd07a, not a merged tree. No change to the previous scoped verdict.
@@ -276,3 +276,9 @@ Published 017 as 26690802fefb3daffdaa80b86d416dc2a233b191 and fetched that exact
 ### 2026-12-14 04:00 UTC · G2-W13-018-host
 
 Verified db9bbeeb0987e440b8bf006cbe0ce9a65435d927 / 258c0dfb. Took both frontend record commits via 43c7d85996a5c7079690f713ca0ddcd1b1b1de81; archive 44,307 + retained 35,549 bytes reproduce original 79,856. Inspected each bounded change separately. W1 checked all 556 blobs and modes on 148630e1 before and after 34/129/109/16. W2 checked rollback, bounded runner shutdown and isolated host denial. Hosted database staging then exposed the missing shared synthetic fixture. Both workers traced the boundary independently. I reproduced identical module-load failures on core and host then 8/8 and 9/9 with only that file added. [Evidence](../../evidence/W13-follow-up.md). Next: validate corrected hosted job, acquire the reviewed eight UI paths and two role records, then verify all 18 towel cases together before operational dining work. Official promotion remains held.
+
+### 2026-12-14 04:20 UTC · G2-W13-TWL-GATE → G2-W14
+
+Reconciled the 018 staging red with the actual green host daebaa00. Reviewed W2 21465f3c → 70ba81ca (tree 00f941b0, separate publication) and combined with the stricter unfiltered CI counts. [Common tree and receipt hashes](../../evidence/W13-journey.md): actual 34/133/109/17 plus 14 additional cases on one client pair, W1 independently checked source, tests, effects and timings; W2 reviewed frontend and rendered graph. The first graph allowlist wrongly excluded three common baseline stylesheets; the second pins just those paths and bytes. Negative adapters and transitive controls retained. No waiver of legacy, human, platform or hardware checks.
+
+Next after canonical readback: bind the actual recovery pin locally; reconcile the remote job. Scoped in-house FR-13 only: W1 packages the reviewed kernel before distinct 019 authorization; W2 leads the UI; Prime owns 020 and transport. Keep approval sets empty for the first text-only path. No cart, charge, integrations or hotel policy inferred. Stop only the blocked portion if CI, photography or hosting is unresolved; retain all history.

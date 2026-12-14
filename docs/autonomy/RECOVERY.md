@@ -7,7 +7,7 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | db9bbeeb0987e440b8bf006cbe0ce9a65435d927 |
+| Prime | recovery/g2-w03-integration | daebaa0012ea6eac4c1525ebe1e5b3a76c2e4987 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w13-service-supervisors | dff6a3cf70b1c8299bf7854d73fcb60010e6825f |
 | Worker 1 retry | recovery/g2-w13-notice-retry | 5804203516cd5517bbc4f6ca82eebbe15f5a4889 |
@@ -21,7 +21,8 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 | Worker 1 roster | recovery/g2-w08-roster | fe5b25be30841c37108e8d31fb7246ba7132aa0e |
 | Worker 1 staff | recovery/g2-w07-staff | 5b6c67602f12f3d5ff28334c00b048889c4e3141 |
 | Worker 1 store | recovery/g2-w05-store | fdaeba55a46aa7a944fd5a4a757c39642cbef9ed |
-| Worker 2 | recovery/g2-w13-frontend-records | 43c7d85996a5c7079690f713ca0ddcd1b1b1de81 |
+| Worker 2 | recovery/g2-w13-supervisor-ui | 70ba81ca92d96154de01604de208ef105cc2dba3 |
+| Worker 2 records | recovery/g2-w13-frontend-records | 43c7d85996a5c7079690f713ca0ddcd1b1b1de81 |
 | Worker 2 chronology | recovery/g2-w13-staff-chronology | 2e6398c7ce446510e44b1d804f3874f5bc6b49ee |
 | Worker 2 panels | recovery/g2-w13-panels | 727799a1c4e613121404655abfe9fa02788036be |
 | Worker 2 guest switch | recovery/g2-w12-guest-switch | 5cbc8c82af4ef08fe7d3c1480fa2932667039804 |
@@ -55,9 +56,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W13-TWL-GATE · recovery/g2-w03-integration | Reconcile corrected CI and supervisor UI with the whole compatible towel journey. Preserve the separate promotion hold. |
-| Worker 1 | G2-W13-MIXED-R · review only | Verify restart while a supervisor alert is still pending, isolated decisions and the exact combined candidate. No role changes. |
-| Worker 2 | G2-W13-SUPERVISOR-UI · recovery/g2-w13-supervisor-ui | Eight reviewed presentation/test paths and own two records only, after the corrected host pin. Prime reviews. |
+| Prime | G2-W14-020 · recovery/g2-w03-integration | After the JRN-A record: scope FR-13 access contracts, 020 versioned menus and API. Runtime depends on reviewed kernel and 019; W1 reviews storage, W2 transport. No public app or promotion. |
+| Worker 1 | G2-W14-MENU-KERNEL · recovery/g2-w14-menu-kernel | After the common pin: four reviewed kernel files (2d562e04), own evidence and backend record only. W2 reviews, Prime verifies. Separate editor appointment 019 follows a new reservation. |
+| Worker 2 | G2-W14-FR13-UI · private | Lead in-house dining flow and review kernel/019. Private guest and editor trials only after contract pin. No shared changes or role publication until Prime releases exact paths. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
