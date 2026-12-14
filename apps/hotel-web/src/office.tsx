@@ -8,7 +8,7 @@ import { Reception } from './reception.tsx';
 
 type Api = ReturnType<typeof createOfficeApi>;
 
-export function HotelOffice({ transport, request, reception, roomCode }: Api) {
+export function HotelOffice({ transport, request, reception, roomCode, handover }: Api) {
   const [locale, setLocale] = useState<'en' | 'ar'>(() => navigator.language.startsWith('ar') ? 'ar' : 'en');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [visit, setVisit] = useState(0);
@@ -23,11 +23,12 @@ export function HotelOffice({ transport, request, reception, roomCode }: Api) {
     onLocaleChange={setLocale} onThemeChange={setTheme}
     signedOut={<p>{ar ? 'للدخول مجدّدًا، استخدم وسيلة الدخول المعتمدة في فندقك.'
       : 'Use your hotel’s approved sign-in method to return.'}</p>}>
-    <Workspace request={request} reception={reception} roomCode={roomCode} ar={ar} recheck={() => setVisit(v => v + 1)}/>
+    <Workspace request={request} reception={reception} roomCode={roomCode} handover={handover} ar={ar} recheck={() => setVisit(v => v + 1)}/>
   </SessionBoundary>;
 }
 
-function Workspace({ request, reception, roomCode, ar, recheck }: Pick<Api, 'request' | 'reception' | 'roomCode'> & {
+function Workspace({ request, reception, roomCode, handover, ar, recheck }:
+  Pick<Api, 'request' | 'reception' | 'roomCode' | 'handover'> & {
   ar: boolean; recheck: () => void;
 }) {
   const [desk, open] = useState(false);
@@ -53,7 +54,7 @@ function Workspace({ request, reception, roomCode, ar, recheck }: Pick<Api, 'req
       <button type="button" className={'ji-tab' + (desk ? ' ji-tab--active' : '')}
         aria-pressed={desk} onClick={() => select(true)}>{t('Reception', 'الاستقبال')}</button>
     </nav>
-    {desk ? <Reception ar={ar} send={reception} roomCode={roomCode} recheck={recheck} lockNavigation={lock}/>
+    {desk ? <Reception ar={ar} send={reception} roomCode={roomCode} handover={handover} recheck={recheck} lockNavigation={lock}/>
       : <div onChangeCapture={() => remember(true)}>
         <Settings request={request} ar={ar} recheck={recheck} onReload={() => remember(false)}/>
       </div>}
