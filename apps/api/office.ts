@@ -1,3 +1,5 @@
+import type { GuestCatalogV1, OfficeCatalogV1 } from '../../packages/contracts/src/service-catalog.ts';
+import { officeCatalog, guestCatalog } from '../../modules/services/index.ts';
 import { guestHome } from '../../modules/guest-portal/index.ts';
 import type { GuestHomeV1 } from '../../packages/contracts/src/guest-home.ts';
 import {
@@ -21,6 +23,8 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const guestServices='/api/v1/guest/services';
+const staffServices='/api/v1/staff/services';
 const guestCookieName='__Host-jiwar-guest';
 const homePath='/api/v1/guest/home';
 const guestSession='/api/v1/guest/session';
@@ -89,7 +93,7 @@ async function propertyAction(
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
 type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;handover?:Handover}>;
 const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
-  homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
+  guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
 async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Handover|undefined,
   previous:string,data:Record<string,unknown>): Promise<GuestActivationViewV1> {
@@ -125,7 +129,7 @@ export function createOfficeApi({origin,property,runtime,handover}:Composition) 
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
-    let view:GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
+    let view:GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
     if(req.url===sessionPath||req.url===guestSession) {
       if(Object.keys(data).length!==1 || (data.action!=='inspect' && data.action!=='sign_out')) return stop(res,400);
@@ -139,6 +143,10 @@ export function createOfficeApi({origin,property,runtime,handover}:Composition) 
         // A stale inspection must never clear a newer sign-in.
         if(view.kind==='signed_out') res.setHeader('Set-Cookie',name+'=; Max-Age=0'+attributes);
       }
+    } else if(req.url===guestServices) {
+      view=await guestCatalog(runtime,handleFrom(req,guestCookieName),scope,data);
+    } else if(req.url===staffServices) {
+      view=await officeCatalog(runtime,handle,scope,data);
     } else if(req.url===homePath) {
       view=await guestHome(runtime,handleFrom(req,guestCookieName),scope,data);
     } else if(req.url===guestActivate) {

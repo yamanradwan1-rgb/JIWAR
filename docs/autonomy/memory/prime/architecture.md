@@ -236,3 +236,8 @@ S10: server-defined routing, exact minor units and review revision, no live
 provider. Independent 010 trial started on the 009 code tree: missing module
 control, then five clock and service checks, no application integration yet.
 Rollback for 009: previous code and matching database on 3cfa4e30.
+
+### G2-W11-CATALOG · 2026-12-14 00:19 UTC
+
+- [010 contract and evidence](../../evidence/W11-catalog.md): apply the current hotel edition and duty horizon under a single operation. The review digest is descriptive only. An item change or scope change invalidates a review; a missing grant must never reveal catalog detail.
+- Worker 1 returned an expiry misclassification behind a publication wait. Reproduced it separately, distinguished a missing row from an unconfigured property and deferred the response until after checking the grant. Both reviews green within this scope. Previous base 3322349d. Next: guest shell, then a distinct authorized database request using these publication locks.

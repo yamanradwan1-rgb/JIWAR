@@ -1,6 +1,7 @@
+import { inPropertyHours as deskOpen } from '../../modules/properties/domain/hours.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseHomeQuery, deskOpen } from '../../modules/guest-portal/domain/display.ts';
+import { parseHomeQuery } from '../../modules/guest-portal/domain/display.ts';
 
 test('only a canonical optional room locator is a guest-home hint; no session, property or grant in the body',()=>{
   const locator='e370810e-3643-4a87-8939-6f859ff4d835';

@@ -1,8 +1,8 @@
 import type { Pool } from 'pg';
 import type { GuestHomeV1 } from '../../../packages/contracts/src/guest-home.ts';
 import { withGuestAccess } from '../../guest-access/index.ts';
-import { readProfile, type PropertyScope } from '../../properties/index.ts';
-import { deskOpen, parseHomeQuery } from '../domain/display.ts';
+import { inPropertyHours as deskOpen, readProfile, type PropertyScope } from '../../properties/index.ts';
+import { parseHomeQuery } from '../domain/display.ts';
 
 type Row={label:string;locator:string;revision:string|null;profile:unknown;timezone:string};
 const signedOut={version:1,kind:'signed_out'} as const;
