@@ -1,3 +1,4 @@
+import type { NoticeRelay } from './notice-relay.ts';
 import { readGuestNotices, readStaffNotices } from '../../modules/notifications/index.ts';
 import type { NoticeReadV1 } from '../../packages/contracts/src/notifications.ts';
 import type { SubmissionResultV1 } from '../../packages/contracts/src/service-request.ts';
@@ -30,6 +31,8 @@ import { readProperty, changeProperty, type PropertyScope } from '../../modules/
 import type { PropertyViewV1 } from '../../packages/contracts/src/property.ts';
 import type { SessionViewV1 } from '../../packages/contracts/src/session.ts';
 
+const guestWatch='/api/v1/guest/watch';
+const staffWatch='/api/v1/staff/watch';
 const guestNoticesPath='/api/v1/guest/notices';
 const staffNoticesPath='/api/v1/staff/notices';
 const staffQueuePath='/api/v1/staff/queue';
@@ -105,9 +108,9 @@ async function propertyAction(
 // This check is supplied only by an approved independent staff verification
 // flow. The browser cannot assert that a guest was identified. No default grant.
 type Handover=Readonly<{issuer:Pool;verify:Parameters<typeof issueGuestProof>[4]}>;
-type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;handover?:Handover}>;
+type Composition=Readonly<{origin:string;property:PropertyScope;runtime:Pool;serviceDepartment?:ServiceDepartmentV1;handover?:Handover;notices?:NoticeRelay}>;
 const routes:ReadonlySet<string>=new Set([sessionPath,propertyPath,receptionPath,cardPath,
-  staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,guestNoticesPath,staffNoticesPath,
+  staffQueuePath,staffAssigneesPath,staffTaskPath,guestActivityPath,guestNoticesPath,staffNoticesPath,guestWatch,staffWatch,
   guestRequests,guestServices,staffServices,homePath,guestSession,guestActivate,issuePath,statusPath,withdrawPath]);
 
 async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Handover|undefined,
@@ -126,9 +129,10 @@ async function claim(res:ServerResponse,runtime:Pool,scope:PropertyScope,desk:Ha
 }
 
 /** Mount on the configured TLS origin only. No forwarded authority, fixture identity or cross-origin API. */
-export function createOfficeApi({origin,property,runtime,handover,serviceDepartment}:Composition) {
+export function createOfficeApi({origin,property,runtime,handover,serviceDepartment,notices}:Composition) {
   const expected=new URL(origin);
   if(expected.protocol!=='https:' || expected.origin!==origin) throw Error('Expected an exact HTTPS origin');
+  if(notices && !notices.matches(property))throw Error('Mismatched notice relay');
   const scope={organizationId:property.organizationId,propertyId:property.propertyId};
   // An operator surface names a department, not a grant. The server must
   // still resolve a separate live staff session, duties and target per call.
@@ -147,6 +151,18 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
     if(parsed.status!==200) return stop(res,parsed.status);
     const data=parsed.data;
     const handle=handleFrom(req);
+    if(req.url===staffWatch||req.url===guestWatch){
+      if(!notices)return stop(res,404);
+      const cursor=data.cursor;
+      if(typeof cursor!=='string' || cursor.length!==36 || Object.keys(data).length!==1 ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(cursor))return stop(res,400);
+      if(req.url===staffWatch){
+        if(!department)return stop(res,403);
+        return notices.subscribe(res,cursor,()=>readStaffNotices(runtime,handle,department,{cursor}));
+      }
+      const guest=handleFrom(req,guestCookieName);
+      return notices.subscribe(res,cursor,()=>readGuestNotices(runtime,guest,scope,{cursor}));
+    }
     let view:NoticeReadV1|QueueResultV1|AssigneeResultV1|StaffTaskResultV1|ServiceActivityV1|
       SubmissionResultV1|GuestCatalogV1|OfficeCatalogV1|GuestHomeV1|SessionViewV1|PropertyViewV1|ReceptionViewV1|RoomCardViewV1|
       GuestActivationViewV1|GuestProofResultV1|GuestAttemptResultV1;
@@ -199,6 +215,8 @@ export function createOfficeApi({origin,property,runtime,handover,serviceDepartm
       }
       catch { view={kind:data.kind==='read'?'unavailable':'unknown'}; }
     }
+    if(notices && (req.url===guestRequests || req.url===staffTaskPath || req.url===receptionPath)
+      && (view.kind==='created'||view.kind==='changed'||view.kind==='unknown')) notices.nudge();
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});
     res.end(JSON.stringify(view));
   };

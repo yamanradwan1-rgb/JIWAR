@@ -27,7 +27,13 @@ export async function createOfficePage(composition:Parameters<typeof createOffic
     ['build/office','apps/hotel-web/index.html','/'],
     ['build/guest','apps/guest-web/index.html','/guest']
   ] as const) {
-    const html=await readFile(join(root,entry));
+    let html=await readFile(join(root,entry));
+    if(composition.notices){
+      const text=html.toString('utf8');
+      if(text.split('</head>').length!==2)throw Error('Expected one document head');
+      // Opt in a compiled screen, not a privilege. Authorization stays server-side.
+      html=Buffer.from(text.replace('</head>','<meta name="jiwar-service-updates" content="v1"></head>'));
+    }
     assets.set(path,{type:types.html,body:html});
     for(const ext of ['css','js'] as const){
       const links=[...html.toString().matchAll(/(?:href|src)="(\/assets\/[a-zA-Z0-9_-]+\.(css|js))"/g)]
