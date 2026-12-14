@@ -1,3 +1,4 @@
+import { GuestActivity } from './guest-activity.tsx';
 import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Clock3, DoorOpen, KeyRound, Phone, RefreshCw, ScanLine } from 'lucide-react';
 import type { GuestHomeV1 } from '../../../packages/contracts/src/guest-home.ts';
@@ -197,6 +198,7 @@ function Home({ api, route, t, recheck, locale, setAttempted }:
       <div className="jg-room"><span><DoorOpen aria-hidden size={19}/>{t('Room', 'الغرفة')}</span><bdi dir="ltr">{room}</bdi></div>
     </header>
     <GuestServices api={api.services} stay={view} locale={locale} setHolding={setHolding} recheck={recheck}/>
+    <GuestActivity read={api.activity} stay={view} locale={locale} recheck={recheck}/>
     <section aria-labelledby="contact-title">
       <h3 id="contact-title"><Phone aria-hidden size={20}/>{t('How to reach us', 'تواصل معنا')}</h3>
       <p><bdi>{profile.help[locale]}</bdi></p>

@@ -1,0 +1,20 @@
+.jga { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(20px, 3vw, 32px); gap: 16px; border-bottom: 1px solid var(--border); }
+.jga .ji-button { min-height: 44px; white-space: normal; }
+.jga > button { justify-self: start; }
+.jga-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.jga h3 { margin: 0; scroll-margin-block-start: 20px; }
+.jga h3:focus:not(:focus-visible) { outline: none; }
+.jga-item { font-size: 17px; font-weight: 600; }
+.jga time, .jga-asof, .jga bdi[dir=ltr] { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.jga ul, .jga ol { margin: 0; padding: 0; list-style: none; }
+.jga li { padding: 14px 0; border-block-start: 1px solid var(--border); }
+.jga li > * { min-width: 0; }
+.jga ol li { border-inline-start: 3px solid var(--border); padding-inline: 16px; border-block-start: 0; }
+.jga ol li[aria-current] { border-color: var(--gold-ink); background: var(--surface-muted); }
+.jga-actions { justify-content: start; }
+@media (max-width: 620px) {
+  .jga .ji-button { padding-inline: 12px; }
+  .jga li .ji-button, .jga .jga-actions button { width: 100%; }
+  .jga > button { justify-self: stretch; }
+}

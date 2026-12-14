@@ -1,13 +1,13 @@
 # JIWAR · recovery index
 
-**Generation 2 · W12 processing / W03 transition · 2026-12-14 00:45 UTC**
+**Generation 2 · W12 journey / W13 preparation · 2026-12-14 00:55 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | d0c96fe3a33dc7efebdf0c287ac48b2fe251f42b |
+| Prime | recovery/g2-w03-integration | 7c3d9abc033fcdc5485c737c4277ea611b8ed279 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w12-service-activity | 329703ee1855853cf3edfde8a27a4b3a0a9894d3 |
 | Worker 1 arrival | recovery/g2-w09-arrival-source | f5345287275572b3c9412fe3ff93833b3d9d556f |
@@ -15,7 +15,8 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 | Worker 1 roster | recovery/g2-w08-roster | fe5b25be30841c37108e8d31fb7246ba7132aa0e |
 | Worker 1 staff | recovery/g2-w07-staff | 5b6c67602f12f3d5ff28334c00b048889c4e3141 |
 | Worker 1 store | recovery/g2-w05-store | fdaeba55a46aa7a944fd5a4a757c39642cbef9ed |
-| Worker 2 | recovery/g2-w12-guest-services | 6ee0542003cfff5b0a344d2d5561ea4a460e2f1d |
+| Worker 2 | recovery/g2-w12-activity-queue | 4dbb36a096bdbd89b334f00ddecbcfd6ec5ce33e |
+| Worker 2 order | recovery/g2-w12-guest-services | 6ee0542003cfff5b0a344d2d5561ea4a460e2f1d |
 | Worker 2 portal | recovery/g2-w10-guest-ui | 058cc36a6d7e5f3b5b710b05b4d5af3f72afda67 |
 | Worker 2 handover | recovery/g2-w09-handover-ui | c43e9b82c0fd1c855fb09ec24ce401a107efdbb7 |
 | Worker 2 card | recovery/g2-w09-room-card-ui | 85bba55c59dd7b0774bc661916b865cd262538ee |
@@ -23,10 +24,10 @@ Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwa
 | Worker 2 office | recovery/g2-w07-office | faaf81e7875c2ad31754ba0213a84ee94b3549d4 |
 | Worker 2 boundary | recovery/g2-w06-session-boundary | 1aa895c34578658fddf40ce21471481d63a527b3 |
 | Worker 2 session client | recovery/g2-w06-session-client | aafb578b308ac56c5943908b27c068cb9f3d8a69 |
-| Prime CI | recovery/g2-ci | e31828bcb66ab2e851a1597cb173b302b233b569 |
+| Prime CI | recovery/g2-ci | 23253faecb73bf27dd0d437f42220fa3c2231d33 |
 | Prime database | recovery/g2-w05-database | 454480f4edd393650a4b0359d80d39555872f642 |
 
-Last integrated candidate and code rollback before 012: d0c96fe3a33dc7efebdf0c287ac48b2fe251f42b. Before 011: 25b5414b800360b8aa98a37f8dba5bc68f2befd3. Before the guest portal: c729483d9c1996cb9d915fcf22c508327515d55f (no schema change). Before 010: 3322349d26204cc72ee2cf00a24d70ce5e5b8255. Before the desk and arrival follow-ups: 28ada1ace3bbeba333294ae26501a4a2a87e9f7d. Before 009: 3cfa4e30d1f0d59063324b7605e5e099ec7b7613. Before 008: cf980d69e7687687960e24a1b20530368ab1542b. Before QR: d39672fed4b629103dc9e9877c269315202850d2. Before 007: cdd67bd2ed7241f6cfb354422eb2ce99dd7d3ce1. Restore the matching database separately. Before staff roster: 6d9506be96ddc23f4615d1875c1532af206c6029. Before office host: 8ea0edda693cca0c9acc087396479a2a1cdc0d9f. Before office HTTPS: 9cd0937873af065748ffadd155fe3db4da256405. Before 005: 4a5632c53b285ab41e702cafbcaa86a3086e4b59. Before 004 and the browser boundary: 8845b9f3f281ae0e3d0d3288fef3b9e0aaba49da. Before 003: 55a0aca4b168c7b2fcee457cfd500c08bdabf16a. Before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
+Last integrated candidate and code rollback before activity screens and promotion checks: 7c3d9abc033fcdc5485c737c4277ea611b8ed279. Before 012: d0c96fe3a33dc7efebdf0c287ac48b2fe251f42b. Before 011: 25b5414b800360b8aa98a37f8dba5bc68f2befd3. Before the guest portal: c729483d9c1996cb9d915fcf22c508327515d55f (no schema change). Before 010: 3322349d26204cc72ee2cf00a24d70ce5e5b8255. Before the desk and arrival follow-ups: 28ada1ace3bbeba333294ae26501a4a2a87e9f7d. Before 009: 3cfa4e30d1f0d59063324b7605e5e099ec7b7613. Before 008: cf980d69e7687687960e24a1b20530368ab1542b. Before QR: d39672fed4b629103dc9e9877c269315202850d2. Before 007: cdd67bd2ed7241f6cfb354422eb2ce99dd7d3ce1. Restore the matching database separately. Before staff roster: 6d9506be96ddc23f4615d1875c1532af206c6029. Before office host: 8ea0edda693cca0c9acc087396479a2a1cdc0d9f. Before office HTTPS: 9cd0937873af065748ffadd155fe3db4da256405. Before 005: 4a5632c53b285ab41e702cafbcaa86a3086e4b59. Before 004 and the browser boundary: 8845b9f3f281ae0e3d0d3288fef3b9e0aaba49da. Before 003: 55a0aca4b168c7b2fcee457cfd500c08bdabf16a. Before the session client: d0838931c84c9452643398c744e1d064912ad08b. Before 002: 726ba5377d36c4bfd03bc1a6ea58ae7ed7996fd8. Before 001: 51ac6ad4d5597ca1de22c457fdcfe7eab65857ba. Before client integration: f2f213d54fe64f9e7d20d9b247433011851ff27d. Before the reload fix: 213efdf9e44fb9e0db8a327fa85f9bdb8031362f. Before W04 server work: 1d6ab0dba32e52e6aa49ff0798e9870b23413dd1. Before the CI / preparation merge: 45d95b193089a09f83bb698d6ea3d04a26545f10. Before the review merge: 9fd8a402b854f5ff763a63439fc8051a1788b14a. Original G1 history merge and pre-C2 rollback: 0ac3fecfa9ff9ba1f30ca55e4f0370f5e693e90e. All G1 tips below are ancestors. This is not a release. No unresolved failed G2 push at this update; all listed G2 role tips have been fetched with matching trees. Private preparation remains separate.
 
 ## Original read-only handoff
 
@@ -44,9 +45,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W12-INTEGRATE / G2-W03-CI · recovery/g2-w03-integration and isolated recovery/g2-ci | Reconcile the 012 UI and durable four-context test. Verify CI revision independently; do not promote before ledger gates. |
-| Worker 1 | G2-W13-DATA-PREP · private only | After CI review, scope minimal authorized invalidations; no transport choice. Prime reviews before any branch assignment. |
-| Worker 2 | G2-W12-ACTIVITY-QUEUE · isolated recovery/g2-w12-activity-queue | After verified 012 pin, deliver two reviewed panels and controls. Prime tests their combined result. |
+| Prime | G2-W12-WITNESS / G2-W13-COMPARE · recovery/g2-w03-integration | Check TWL-005, run promotion preflight in isolation, review 013, compare delivery methods. No automatic promotion. |
+| Worker 1 | G2-W13-DATA-PREP · private only | Preserve the corrected post-lock trial. Map acceptance gaps and check recovery and present-day authority with Prime. |
+| Worker 2 | G2-W12-017-UI-R · private only | Check guest switching, then independently review the scoped notification candidate. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -78,3 +79,5 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 - [011 guest service submission](evidence/W12-submission.md), independent recheck passed after the late-expiry correction. [Dual host CI](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49185036995) passed on 25b5414b. The official branches still point at the baseline; the 2026-12-14 decision waives platform-enforced settings only. Safe promotion, a shared private Preview, staff processing and full browser acceptance remain separate. No failed push for listed pins.
 
 - [012 + controlled HTTPS and guest order view](evidence/W12-transport.md): two role tips and reviewed API combined; 67/67 PG, 101/101 contracts and 6/6 earlier browser/host checks. Follow-up activity and staff panels, browser repetition, notifications and external promotion checks remain separate. No outstanding failed push for the listed pins. [W03 audit](evidence/W03-transition.md).
+
+- [W12 local browser journey](evidence/W12-journey.md) at 00:55 UTC supersedes the earlier pending-panel note. Four language pairs, 10/10 host checks, 111/111 contracts and 67/67 PostgreSQL. Reconciled [historical run](evidence/W03-transition.md): 267/277 passed, 10 photo failures, zero blocked or skipped. [HOLD](PROMOTIONS.md) for both official refs. W13 local trials are separate and unaccepted. No failed upload for the listed pins.
