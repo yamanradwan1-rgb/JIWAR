@@ -1,3 +1,4 @@
+import type { ServiceDepartmentV1 } from './service-catalog.ts';
 import type { ServiceRequestStatusV1 as Status } from './service-request.ts';
 
 type Ref = Readonly<{ reference: string }>;
@@ -16,11 +17,29 @@ export type StaffTaskResultV1 =
   | Readonly<{ kind: 'stale'; version: number; assignedTo: string | null }>
   | Readonly<{ kind: 'changed' | 'replayed'; reference: string; version: number; status: Status }>;
 
-export type QueueQueryV1 = Readonly<{ limit?: number; before?: Order; status?: Status; reference?: string }>;
+export type QueueQueryV1 = Readonly<{
+  limit?: number; before?: Order; status?: Status; reference?: string; includeHistory?: never;
+}>;
+export type QueueHistoryQueryV1 = Ref & Readonly<{
+  includeHistory: true; limit?: never; before?: never; status?: never;
+}>;
+export type QueueReadV1 = QueueQueryV1 | QueueHistoryQueryV1;
+
+// The authorized parent is the only correlation handle. Steps contain no
+// operation, identity, note, room or client-selected routing data.
+export type StaffHistoryStepV1 = Readonly<{
+  version: number; action: 'submitted' | 'assign' | 'accept' | 'start' | 'complete';
+  actor: 'guest' | 'staff'; at: number; status: Status; department: ServiceDepartmentV1;
+}>;
+export type StaffHistoryV1 = Readonly<{
+  version: number; earlier: boolean; steps: readonly StaffHistoryStepV1[];
+}>;
+
 export type QueueItemV1 = Order & Readonly<{ version: number; status: Status }> & (
   | Readonly<{ kind: 'review_required' }>
   | Item & Readonly<{ kind: 'task'; room: string; note: string | null; assignedTo: string | null;
-      assignedToMe: boolean; assignmentCurrent: boolean; firstAcceptedAt: number | null }>
+      assignedToMe: boolean; assignmentCurrent: boolean; firstAcceptedAt: number | null;
+      history?: StaffHistoryV1 }>
 );
 export type QueueResultV1 = Failure | Readonly<{
   kind: 'queue'; asOf: number; items: readonly QueueItemV1[]; more: boolean;

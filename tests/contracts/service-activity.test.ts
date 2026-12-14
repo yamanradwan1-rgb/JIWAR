@@ -71,3 +71,16 @@ test('dispatch selection pins a current grant; stale membership cannot silently 
   assert.equal(resolveTask(task, 4, start, staff).kind, 'review_required');
   assert.equal(resolveTask(task, 5, { ...assigned, expectedVersion: 3 }, dispatcher).kind, 'invalid_transition');
 });
+
+test('staff history is opt-in on one exact reference and cannot widen, filter or page the scope', () => {
+  const request = { reference, includeHistory: true };
+  assert.deepEqual(parseQueue(request), { ...request, limit: 1 });
+  assert.deepEqual(parseQueue({ reference }), { reference, limit: 20 });
+  for (const bad of [
+    { includeHistory: true }, { ...request, reference: '' }, { ...request, includeHistory: false },
+    { ...request, includeHistory: 1 }, { ...request, includeHistory: 'true' },
+    { ...request, limit: 1 }, { ...request, status: 'new' }, { ...request, before: { reference, createdAt: 1 } },
+    { ...request, department: 'housekeeping' }, { ...request, version: 1 }
+  ]) assert.equal(parseQueue(bad), null);
+  assert.equal(parseActivity(request), null);
+});

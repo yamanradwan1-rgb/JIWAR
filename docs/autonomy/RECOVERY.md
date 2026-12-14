@@ -1,13 +1,13 @@
 # JIWAR · recovery index
 
-**Generation 2 · W13 · synchronize live journey checks after a failed hosted run · 2026-12-14 UTC**
+**Generation 2 · W13 · service history, isolation and local development controls · 2026-12-14 UTC**
 Canonical reference: [recovery/g2-w03-integration](https://github.com/yamanradwan1-rgb/JIWAR/blob/recovery/g2-w03-integration/docs/autonomy/RECOVERY.md). Prime is the sole writer. [Promotion ledger and remaining gates](PROMOTIONS.md). Read [AGENTS](../../AGENTS.md), [the operating index](README.md), the matching role histories and remote refs before claiming work. Compare current remote heads to these pins; never reset a newer one. This branch is a recovery candidate, not a release or deployment channel.
 
 ## Latest verified Generation 2 checkpoints before this update
 
 | Role | Branch | Last completed publication |
 |---|---|---|
-| Prime | recovery/g2-w03-integration | 02c48a350e9942295e5b459ff2e27465040ffdf8 |
+| Prime | recovery/g2-w03-integration | 33d71a244e9a9540b4f4f0000d1de55d460d3cd9 |
 | Prime identity | recovery/g2-w06-identity | c8489f36dc91d2ba63a297e6bbd2f08ed7f03e94 |
 | Worker 1 | recovery/g2-w13-staff-history | 14be65777a8f5c5d687889734776ab92783e3684 |
 | Worker 1 wakes | recovery/g2-w13-wakes | 4cbab65781565f5ab53b5992bd64ad4868100a70 |
@@ -51,9 +51,9 @@ The previous sessions stopped. All 18 published branches and one tag were read; 
 
 | Role | Task and exclusive destination | Next eligible action / reviewer |
 |---|---|---|
-| Prime | G2-W13-CI-TRACE · recovery/g2-w03-integration | Verify hosted result on the new pin before integrating 015 with the namesake-hotel check. Keep main and integration on hold. |
-| Worker 1 | G2-W13-RECOVERY-R · private audit | Confirm exact recipient checks after restart. Staff history is published separately, not yet integrated here. Private S13 study only. |
-| Worker 2 | G2-W13-CI-TRACE / G2-S04-R2 · private | Check delayed acknowledgements and the corrected local access marker; verify single-task history prior to a separate release. |
+| Prime | G2-W13-015 · recovery/g2-w03-integration | Recheck the hosted result. Verify staff UI, recovery, late signals and actual guest display intervals on the next pin. |
+| Worker 1 | G2-W13-CI14-R / G2-W14-CATALOG-PREP · private | Reviewed isolation and CI checks. Separate bounded, reversible menu study only. No product or migration registration. |
+| Worker 2 | G2-W13-HISTORY-UI · recovery/g2-w13-staff-chronology | Only after this merge is verified: the exact-task history panel and parser, test and own records. Prime reviews. |
 
 [W04 boundary evidence](evidence/W04-boundaries.md): server and guard scoped reviews complete. [Frontend review](evidence/W04-integrated.md): language correction passed seven new cases. Complete first run 255/277; 10 photography failures and 12 environment blocks. No skips or retries. Separate 12/12 launch diagnostic passed. Frontend recovery branch recovery/g2-w04-frontend at 2ee9ebbc1c55015eab03fc9120e5c965f18271f2 is a parent of the client. The two preparation commits a2ad00a4 and 781122a9 remain preserved in 1d6ab0d; the source branches above preserve both parents.
 
@@ -101,3 +101,8 @@ No simultaneous writers on a task. Only Prime publishes, verifying each canonica
 ### 2026-12-14 UTC · recovery during the panels handoff
 
 Cloud execution became unavailable around 02:01. No underlying cause was verified. The same three roles reconciled their own working state. The remote candidate and the first parent both still pointed to db18f8be; the other reviewed parent was 727799a1. The original 17 staged paths, parent order and tree 8fcf3b3430216224bba9eda63ea19e3a2150850f were intact. After verifying no intervening update, Prime completed the pending handoff and fetched the same tree at 02c48a35. No reset, new writer or reused branch. Worker 1 discarded no files and counted only a separate complete 83/83 PG run after the first stopped with 65 results and no receipt. The later 015 ref creation timed out during permission review. It was still absent on readback; a single retry used the original commit and verified its parent and tree e14e37d20c421ddace82a86914fe714dd0872fef. Never recreate that commit on resume. This incident is evidence of supervised recovery in the same workspace, not guaranteed platform durability.
+
+### 2026-12-14 UTC · exact-read history and isolation
+
+- [Hosted correction](https://github.com/yamanradwan1-rgb/JIWAR/actions/runs/49198286968/job/151349463633): 12/12 operational. Reviewed 015 parent 14be65777a8f5c5d687889734776ab92783e3684 and candidate 33d71a244e9a9540b4f4f0000d1de55d460d3cd9; [combined test record](evidence/W13-delivery.md) adds property and reoccupancy checks and [one local rehearsal](evidence/W03-transition.md). The staff timeline display remains separate.
+- Reconstruct by fetching the latest branch first; compare both parents, then compare non-record files with the isolated tree d1ba44c0bf667322b997e977c82e04d73217e428. Never replay a parent if the resulting commit is present already. The next independent role must start from the fetched result. No further unverified publication or official-branch action is authorized by a local green run alone. No hosted access or production.

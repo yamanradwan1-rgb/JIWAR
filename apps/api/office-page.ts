@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
@@ -13,11 +14,24 @@ const types={
 
 /** Load only the two trusted entries and their compiled assets. Never serve a requested disk path. */
 export async function createOfficePage(composition:Parameters<typeof createOfficeApi>[0]) {
+  const {serve}=await prepareOfficePage(composition);
+  return (req:IncomingMessage,res:ServerResponse)=>serve(req,res);
+}
+
+/** Hash exactly what was read into memory. A review pin is supplied independently. */
+export async function prepareOfficePage(composition:Parameters<typeof createOfficeApi>[0]) {
+  const files:string[]=[];
+  async function load(root:string,path:string){
+    const name=join(root,path);
+    const body=await readFile(name);
+    files.push(name.split('\\').join('/')+' '+body.length+' '+createHash('sha256').update(body).digest('hex'));
+    return body;
+  }
   const api=createOfficeApi(composition);
   const host=new URL(composition.origin).host;
   const assets=new Map<string,{type:string;body:Buffer}>();
   async function add(root:string,path:string,format:keyof typeof types) {
-    const body=await readFile(join(root,path));
+    const body=await load(root,path);
     const prev=assets.get(path);
     if(prev && (!body.equals(prev.body)||types[format]!==prev.type))
       throw Error('Mismatched shared hotel asset: '+path);
@@ -27,7 +41,7 @@ export async function createOfficePage(composition:Parameters<typeof createOffic
     ['build/office','apps/hotel-web/index.html','/'],
     ['build/guest','apps/guest-web/index.html','/guest']
   ] as const) {
-    let html=await readFile(join(root,entry));
+    let html=await load(root,entry);
     if(composition.notices){
       const text=html.toString('utf8');
       if(text.split('</head>').length!==2)throw Error('Expected one document head');
@@ -47,7 +61,8 @@ export async function createOfficePage(composition:Parameters<typeof createOffic
       await add(root,'/brand/compact-'+lang+'-'+kind+'.svg','svg');
     }
   }
-  return (req:IncomingMessage,res:ServerResponse)=>{
+  const artifact=createHash('sha256').update(files.sort().join('\n')+'\n').digest('hex');
+  function serve(req:IncomingMessage,res:ServerResponse,badge?:string){
     if(req.url?.startsWith('/api/')) return api(req,res);
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
@@ -66,7 +81,20 @@ export async function createOfficePage(composition:Parameters<typeof createOffic
       res.end();
       return;
     }
-    res.writeHead(200,{'Content-Type':file.type,'Content-Length':file.body.length});
-    res.end(req.method==='HEAD'?undefined:file.body);
-  };
+    let body=file.body;
+    if(badge && file.type===types.html){
+      const text=body.toString('utf8');
+      const target='<div id="root"></div>';
+      if(text.split(target).length!==2){res.writeHead(503);res.end();return}
+      const safe=badge.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+        // Keep both immutable revision labels readable on narrow RTL and LTR
+        // screens without inline styles or interrupting selectable SHA text.
+        .replace(/\b[a-f0-9]{40}\b/g,sha=>'<bdi dir="ltr" aria-label="'+sha+'">'+
+          sha.match(/.{8}/g)!.join('<wbr>')+'</bdi>');
+      body=Buffer.from(text.replace(target,()=>'<aside role="note" dir="ltr">'+safe+'</aside>'+target));
+    }
+    res.writeHead(200,{'Content-Type':file.type,'Content-Length':body.length});
+    res.end(req.method==='HEAD'?undefined:body);
+  }
+  return {artifact,serve};
 }

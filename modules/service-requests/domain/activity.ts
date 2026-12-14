@@ -30,9 +30,16 @@ function page(o: Record<string, unknown>) {
   return integer(o.limit) && o.limit >= 1 && o.limit <= 50 ? o.limit : null;
 }
 
-export function parseQueue(raw: unknown): Page<QueueQueryV1> | null {
+type QueuePage = Page<QueueQueryV1>
+  | Readonly<{ reference: string; includeHistory: true; limit: 1 }>;
+
+export function parseQueue(raw: unknown): QueuePage | null {
   const o = fields(raw);
   if (!o) return null;
+  if (Object.hasOwn(o, 'includeHistory')) {
+    return o.includeHistory === true && uuid(o.reference) && keys(o) === 2
+      ? { reference: o.reference, includeHistory: true, limit: 1 } : null;
+  }
   const limit = page(o);
   const { status, reference } = o;
   if (!limit) return null;
